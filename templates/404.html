@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 — Not Found</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-base:       #0a0b0f;
+            --bg-surface:    #111318;
+            --bg-elevated:   #181c24;
+            --bg-hover:      #1e2330;
+            --border:        #1f2535;
+            --border-bright: #2a3248;
+
+            --accent:        #4f8ef7;
+            --accent-glow:   rgba(79,142,247,0.18);
+            --accent-dim:    rgba(79,142,247,0.07);
+
+            --danger:        #f75f5f;
+            --danger-glow:   rgba(247,95,95,0.12);
+
+            --text-primary:  #e8ecf5;
+            --text-secondary:#7a8399;
+            --text-dim:      #3d4560;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-variant-numeric: oldstyle-nums;}
+
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg-base);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* ─── BACKGROUND EFFECTS ──────────────────────── */
+        .bg-glow-1 {
+            position: fixed;
+            top: -180px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 900px;
+            height: 500px;
+            background: radial-gradient(ellipse, rgba(79,142,247,0.055) 0%, transparent 65%);
+            pointer-events: none;
+        }
+
+        .bg-glow-2 {
+            position: fixed;
+            bottom: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 600px;
+            height: 400px;
+            background: radial-gradient(ellipse, rgba(247,95,95,0.04) 0%, transparent 65%);
+            pointer-events: none;
+        }
+
+        /* Grid texture */
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(var(--border) 1px, transparent 1px),
+                linear-gradient(90deg, var(--border) 1px, transparent 1px);
+            background-size: 48px 48px;
+            opacity: 0.35;
+            pointer-events: none;
+            mask-image: radial-gradient(ellipse 80% 70% at 50% 50%, black 20%, transparent 100%);
+        }
+
+        /* ─── MAIN CONTENT ────────────────────────────── */
+        .wrapper {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 40px 24px;
+            max-width: 560px;
+            width: 100%;
+        }
+
+        /* ─── GIANT 404 ───────────────────────────────── */
+        .error-code-wrap {
+            position: relative;
+            margin-bottom: 8px;
+            user-select: none;
+        }
+
+        .error-code {
+            font-family: 'Space Mono', monospace;
+            font-size: clamp(7rem, 22vw, 11rem);
+            font-weight: 700;
+            line-height: 1;
+            letter-spacing: -0.06em;
+            background: linear-gradient(160deg, #e8ecf5 0%, #4f8ef7 50%, #7b5cf7 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(0 0 40px rgba(79,142,247,0.25));
+            animation: floatCode 5s ease-in-out infinite;
+        }
+
+        @keyframes floatCode {
+            0%,100% { transform: translateY(0); }
+            50%      { transform: translateY(-10px); }
+        }
+
+        /* Reflection */
+        .error-code-reflect {
+            font-family: 'Space Mono', monospace;
+            font-size: clamp(7rem, 22vw, 11rem);
+            font-weight: 700;
+            line-height: 1;
+            letter-spacing: -0.06em;
+            background: linear-gradient(160deg, rgba(79,142,247,0.12) 0%, transparent 60%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            transform: scaleY(-1);
+            opacity: 0.35;
+            display: block;
+            animation: floatCode 5s ease-in-out infinite;
+            margin-top: -4px;
+            pointer-events: none;
+            filter: blur(1px);
+        }
+
+        /* Glitch layers */
+        .error-code-wrap::before,
+        .error-code-wrap::after {
+            content: '404';
+            font-family: 'Space Mono', monospace;
+            font-size: clamp(7rem, 22vw, 11rem);
+            font-weight: 700;
+            line-height: 1;
+            letter-spacing: -0.06em;
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            pointer-events: none;
+        }
+
+        .error-code-wrap::before {
+            color: rgba(79,142,247,0.18);
+            animation: glitch1 4s infinite;
+            clip-path: polygon(0 20%, 100% 20%, 100% 40%, 0 40%);
+        }
+
+        .error-code-wrap::after {
+            color: rgba(247,95,95,0.12);
+            animation: glitch2 4s infinite;
+            clip-path: polygon(0 60%, 100% 60%, 100% 75%, 0 75%);
+        }
+
+        @keyframes glitch1 {
+            0%,90%,100% { transform: translateX(0); opacity: 0; }
+            92%         { transform: translateX(-4px); opacity: 1; }
+            94%         { transform: translateX(4px); opacity: 1; }
+            96%         { transform: translateX(-2px); opacity: 1; }
+            98%         { transform: translateX(0); opacity: 0; }
+        }
+
+        @keyframes glitch2 {
+            0%,90%,100% { transform: translateX(0); opacity: 0; }
+            93%         { transform: translateX(5px); opacity: 1; }
+            95%         { transform: translateX(-3px); opacity: 1; }
+            97%         { transform: translateX(2px); opacity: 1; }
+            99%         { transform: translateX(0); opacity: 0; }
+        }
+
+        /* ─── DIVIDER LINE ────────────────────────────── */
+        .divider {
+            width: 100%;
+            max-width: 320px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border-bright), transparent);
+            margin: 8px auto 32px;
+        }
+
+        /* ─── TEXT ────────────────────────────────────── */
+        .error-title {
+            font-family: 'Space Mono', monospace;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
+            margin-bottom: 12px;
+        }
+
+        .error-message {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            max-width: 380px;
+            margin-bottom: 36px;
+        }
+
+        .error-code-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.7rem;
+            padding: 5px 12px;
+            background: var(--danger-glow);
+            border: 1px solid rgba(247,95,95,0.2);
+            color: var(--danger);
+            border-radius: 20px;
+            margin-bottom: 32px;
+        }
+
+        .error-code-tag::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--danger);
+            box-shadow: 0 0 6px var(--danger);
+            animation: pulse-dot 2s ease infinite;
+        }
+
+        @keyframes pulse-dot {
+            0%,100% { opacity: 1; }
+            50%      { opacity: 0.3; }
+        }
+
+        /* ─── BUTTONS ─────────────────────────────────── */
+        .actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 22px;
+            border-radius: 8px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.22s ease;
+            border: 1px solid;
+        }
+
+        .btn svg { width: 15px; height: 15px; fill: currentColor; flex-shrink: 0; }
+
+        .btn-primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+            box-shadow: 0 0 24px rgba(79,142,247,0.28);
+        }
+
+        .btn-primary:hover {
+            background: #6ba3ff;
+            box-shadow: 0 0 36px rgba(79,142,247,0.45);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--bg-elevated);
+            border-color: var(--border-bright);
+            color: var(--text-secondary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-hover);
+            border-color: var(--border-bright);
+            color: var(--text-primary);
+            transform: translateY(-2px);
+        }
+
+        /* ─── FOOTER NOTE ─────────────────────────────── */
+        .footer-note {
+            margin-top: 52px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.72rem;
+            color: var(--text-dim);
+            font-family: 'Space Mono', monospace;
+        }
+
+        .footer-note::before,
+        .footer-note::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+            max-width: 60px;
+        }
+
+        /* ─── SCAN LINE ANIMATION ─────────────────────── */
+        .scan-line {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(79,142,247,0.4), transparent);
+            animation: scan 6s linear infinite;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        @keyframes scan {
+            from { top: -2px; }
+            to   { top: 100vh; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-glow-1"></div>
+    <div class="bg-glow-2"></div>
+    <div class="bg-grid"></div>
+    <div class="scan-line"></div>
+
+    <div class="wrapper">
+
+        <!-- Giant glitchy 404 -->
+        <div class="error-code-wrap">
+            <span class="error-code">404</span>
+            <span class="error-code-reflect" aria-hidden="true">404</span>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Status tag -->
+        <div class="error-code-tag">HTTP 404 · PAGE_NOT_FOUND</div>
+
+        <!-- Copy -->
+        <h1 class="error-title">Lost in the void</h1>
+        <p class="error-message">
+            The page you're looking for doesn't exist or has been moved.
+            Double-check the URL, or head back somewhere safe.
+        </p>
+
+        <!-- Actions -->
+        <div class="actions">
+            <a href="/" class="btn btn-primary">
+                <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                Go Home
+            </a>
+            <a href="javascript:history.back()" class="btn btn-secondary">
+                <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+                Go Back
+            </a>
+        </div>
+
+        <div class="footer-note">error · 404 · not found</div>
+
+    </div>
+
+</body>
+</html>

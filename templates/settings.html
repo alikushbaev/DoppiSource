@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - Doppi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #06b6d4;
+            --primary-glow: rgba(6, 182, 212, 0.4);
+            --bg-dark: #070b14;
+            --card-bg: rgba(13, 18, 30, 0.8);
+            --border: rgba(255, 255, 255, 0.08);
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --success: #10b981;
+            --error: #ef4444;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Cyberpunk/Premium Theme Bases */
+        [data-theme="light"] {
+            --bg-dark: #f8fafc;
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --border: rgba(0, 0, 0, 0.08);
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+        }
+
+        [data-theme="cyberpunk"] {
+            --primary: #f0abfc;
+            --primary-glow: rgba(240, 171, 252, 0.5);
+            --bg-dark: #000;
+            --card-bg: rgba(20, 0, 20, 0.85);
+            --border: rgba(240, 171, 252, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image:
+                radial-gradient(circle at 0% 0%, rgba(6, 182, 212, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 100% 100%, rgba(129, 140, 248, 0.05) 0%, transparent 50%);
+        }
+
+        .settings-container {
+            max-width: 1000px;
+            margin: 100px auto 40px;
+            padding: 0 20px;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .settings-header {
+            margin-bottom: 2rem;
+        }
+
+        .settings-header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, var(--primary), #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .settings-header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        .settings-layout {
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            gap: 2rem;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .settings-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Sidebar Tabs */
+        .settings-sidebar {
+            padding: 2rem 1.5rem;
+            background: rgba(255, 255, 255, 0.02);
+            border-right: 1px solid var(--border);
+        }
+
+        .tab-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            font-weight: 500;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-bottom: 0.5rem;
+            text-align: left;
+        }
+
+        .tab-btn i {
+            font-size: 1.1rem;
+            transition: var(--transition);
+        }
+
+        .tab-btn:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+        }
+
+        .tab-btn.active {
+            background: rgba(6, 182, 212, 0.1);
+            color: var(--primary);
+            box-shadow: inset 0 0 0 1px rgba(6, 182, 212, 0.2);
+        }
+
+        .tab-btn.active i {
+            color: var(--primary);
+            filter: drop-shadow(0 0 5px var(--primary-glow));
+        }
+
+        /* Content Area */
+        .settings-content {
+            padding: 3rem;
+            min-height: 500px;
+        }
+
+        .tab-content {
+            display: none;
+            animation: tabFade 0.4s ease-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes tabFade {
+            from {
+                opacity: 0;
+                transform: translateX(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* Inputs & Form Elements */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        select {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 16px;
+            color: var(--text-main);
+            font-size: 1rem;
+            transition: var(--transition);
+            outline: none;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-glow);
+            background: rgba(255, 255, 255, 0.07);
+        }
+
+        .save-btn {
+            background: linear-gradient(135deg, var(--primary), #818cf8);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 24px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 1rem;
+        }
+
+        .save-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(6, 182, 212, 0.3);
+            filter: brightness(1.1);
+        }
+
+        .save-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Promocode Section */
+        .promocode-card {
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.1), rgba(129, 140, 248, 0.1));
+            border: 1px dashed rgba(6, 182, 212, 0.3);
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .promocode-card i {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        /* Theme Grid */
+        .theme-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 1rem;
+        }
+
+        .theme-option {
+            cursor: pointer;
+            border: 2px solid transparent;
+            border-radius: 16px;
+            padding: 1rem;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.03);
+            transition: var(--transition);
+        }
+
+        .theme-option:hover {
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .theme-option.active {
+            border-color: var(--primary);
+            background: rgba(6, 182, 212, 0.08);
+        }
+
+        .theme-preview {
+            height: 60px;
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .theme-preview.dark {
+            background: #070b14;
+        }
+
+        .theme-preview.light {
+            background: #f8fafc;
+            border: 1px solid #ddd;
+        }
+
+        .theme-preview.cyberpunk {
+            background: #140014;
+        }
+
+        .theme-preview::after {
+            content: '';
+            position: absolute;
+            top: 20%;
+            left: 20%;
+            width: 20%;
+            height: 10px;
+            background: var(--primary);
+            border-radius: 2px;
+        }
+
+        /* Toast Notification */
+        #toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            padding: 12px 24px;
+            border-radius: 12px;
+            background: rgba(13, 18, 30, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            color: white;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        #toast.visible {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        #toast.success {
+            border-left: 4px solid var(--success);
+        }
+
+        #toast.error {
+            border-left: 4px solid var(--error);
+        }
+    </style>
+</head>
+
+<body data-theme="{{ user.theme or 'dark' }}">
+
+    {% include 'header.html' %}
+
+    <div class="settings-container">
+        <div class="settings-header">
+            <h1 class="translatable" data-original="Account Settings">Account Settings</h1>
+            <p class="translatable" data-original="Manage your profile, appearance, and generic preferences.">Manage
+                your profile, appearance, and generic preferences.</p>
+        </div>
+
+        <div class="settings-layout">
+            <div class="settings-sidebar">
+                <button class="tab-btn active" data-tab="profile">
+                    <i class="fas fa-user-circle"></i>
+                    <span class="translatable" data-original="Profile">Profile</span>
+                </button>
+
+                <button class="tab-btn" data-tab="rewards">
+                    <i class="fas fa-gift"></i>
+                    <span class="translatable" data-original="Rewards">Rewards</span>
+                </button>
+            </div>
+
+            <div class="settings-content">
+                <!-- Profile Tab -->
+                <div id="profile" class="tab-content active">
+                    <h2 class="translatable" data-original="Profile Settings"><i class="fas fa-user-circle"></i> Profile
+                        Settings</h2>
+
+                    <div class="form-group">
+                        <label class="translatable" data-original="Full Name">Full Name</label>
+                        <div class="input-wrapper">
+                            <input type="text" id="user-name" value="{{ user.name or '' }}"
+                                placeholder="Enter your name">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="translatable" data-original="Email Address">Email Address</label>
+                        <div class="input-wrapper">
+                            <input type="email" value="{{ user.email }}" disabled
+                                style="opacity: 0.6; cursor: not-allowed;">
+                        </div>
+                        <small style="color: var(--text-muted); font-size: 0.8rem;" class="translatable"
+                            data-original="Email cannot be changed.">Email cannot be changed.</small>
+                    </div>
+
+                    <button class="save-btn" onclick="saveGeneral()">
+                        <i class="fas fa-check"></i>
+                        <span class="translatable" data-original="Save Changes">Save Changes</span>
+                    </button>
+                </div>
+
+                <!-- Appearance Tab -->
+                <div id="appearance" class="tab-content">
+                    <h2 class="translatable" data-original="Appearance Settings"><i class="fas fa-palette"></i>
+                        Appearance Settings</h2>
+
+                    <div class="form-group">
+                        <label class="translatable" data-original="Language Preference">Language Preference</label>
+                        <select id="user-lang">
+                            <option value="en">English (UK)</option>
+                            <option value="ru">Русский (Russia)</option>
+                            <option value="uz">O'zbekcha (Uzbekistan)</option>
+                            <option value="es">Español</option>
+                            <option value="fr">Français</option>
+                            <option value="de">Deutsch</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="translatable" data-original="Theme Preference">Theme Preference</label>
+                        <div class="theme-grid">
+                            <div class="theme-option {{ 'active' if user.theme == 'dark' or not user.theme }}"
+                                data-theme-val="dark">
+                                <div class="theme-preview dark"></div>
+                                <span class="translatable" data-original="Dark Mode">Dark Mode</span>
+                            </div>
+                            <div class="theme-option {{ 'active' if user.theme == 'light' }}" data-theme-val="light">
+                                <div class="theme-preview light"></div>
+                                <span class="translatable" data-original="Light Mode">Light Mode</span>
+                            </div>
+                            <div class="theme-option {{ 'active' if user.theme == 'cyberpunk' }}"
+                                data-theme-val="cyberpunk">
+                                <div class="theme-preview cyberpunk"></div>
+                                <span class="translatable" data-original="Cyberpunk">Cyberpunk</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="save-btn" onclick="saveAppearance()">
+                        <i class="fas fa-check"></i>
+                        <span class="translatable" data-original="Apply Theme">Apply Theme</span>
+                    </button>
+                </div>
+
+                <!-- Rewards Tab -->
+                <div id="rewards" class="tab-content">
+                    <h2 class="translatable" data-original="Rewards & Promocodes"><i class="fas fa-gift"></i> Rewards &
+                        Promocodes</h2>
+
+                    <div class="promocode-card">
+                        <i class="fas fa-ticket-alt"></i>
+                        <h3 class="translatable" data-original="Have a promocode?">Have a promocode?</h3>
+                        <p class="translatable" data-original="Enter it below to claim your rewards, points, or amoney."
+                            style="color: var(--text-muted); margin-bottom: 1.5rem;">Enter it below to claim your
+                            rewards, points, or amoney.</p>
+
+                        <div class="form-group">
+                            <input type="text" id="promocode-input" placeholder="e.g. WELCOME2026"
+                                style="text-align: center; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;">
+                        </div>
+
+                        <button class="save-btn" style="margin: 0 auto;" onclick="redeemPromo()">
+                            <i class="fas fa-bolt"></i>
+                            <span class="translatable" data-original="Redeem Code">Redeem Code</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast">
+        <i id="toast-icon"></i>
+        <span id="toast-msg"></span>
+    </div>
+
+    <script>
+        // Tab Switching
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tabId = btn.getAttribute('data-tab');
+
+                // Update buttons
+                tabBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                // Update contents
+                tabContents.forEach(c => c.classList.remove('active'));
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+
+        // Theme Selection
+        const themeOptions = document.querySelectorAll('.theme-option');
+        let selectedTheme = document.body.getAttribute('data-theme') || 'dark';
+
+        themeOptions.forEach(opt => {
+            opt.addEventListener('click', () => {
+                themeOptions.forEach(o => o.classList.remove('active'));
+                opt.classList.add('active');
+                selectedTheme = opt.getAttribute('data-theme-val');
+                document.body.setAttribute('data-theme', selectedTheme);
+            });
+        });
+
+        // API Interactions
+        async function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toast-icon');
+            const msgSpan = document.getElementById('toast-msg');
+
+            toast.className = `visible ${type}`;
+            icon.className = type === 'success' ? 'fas fa-check-circle' : 'fas fa-exclamation-circle';
+            msgSpan.textContent = msg;
+
+            setTimeout(() => {
+                toast.classList.remove('visible');
+            }, 3000);
+        }
+
+        async function saveGeneral() {
+            const name = document.getElementById('user-name').value;
+            const res = await fetch('/api/save-settings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name })
+            });
+            const data = await res.json();
+            if (data.success) {
+                showToast(data.message);
+                // Update header if possible
+                const headerUsername = document.getElementById('doppi-username');
+                if (headerUsername) headerUsername.textContent = name;
+            } else {
+                showToast(data.message, 'error');
+            }
+        }
+
+        async function saveAppearance() {
+            const lang = document.getElementById('user-lang').value;
+            const res = await fetch('/api/save-settings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ language: lang, theme: selectedTheme })
+            });
+            const data = await res.json();
+            if (data.success) {
+                showToast(data.message);
+                localStorage.setItem('doppi_theme', selectedTheme);
+                // If language changed, we might want to refresh after a delay
+                if (lang !== '{{ user.language }}') {
+                    showToast("Reloading to apply language...", "success");
+                    setTimeout(() => location.reload(), 1500);
+                }
+            } else {
+                showToast(data.message, 'error');
+            }
+        }
+
+        async function redeemPromo() {
+            const code = document.getElementById('promocode-input').value;
+            if (!code) return showToast("Please enter a code", "error");
+
+            const res = await fetch('/api/ispromocodevalid', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ promocode: code })
+            });
+            const data = await res.json();
+            if (data.valid) {
+                showToast(data.message, 'success');
+                document.getElementById('promocode-input').value = '';
+            } else {
+                showToast(data.message || "Invalid promocode", "error");
+            }
+        }
+
+        // Set current language in dropdown on load
+        window.addEventListener('load', () => {
+            const currentLang = '{{ user.language or "en" }}';
+            document.getElementById('user-lang').value = currentLang;
+        });
+
+    </script>
+</body>
+
+</html>

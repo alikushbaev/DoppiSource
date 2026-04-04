@@ -1,0 +1,515 @@
+{% include 'header.html' %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Doppi — Centers</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg:        #070b14;
+            --surface:   #0d1220;
+            --elevated:  #111827;
+            --border:    rgba(255,255,255,0.07);
+            --border2:   rgba(99,102,241,0.28);
+            --cyan:      #06b6d4;
+            --cyan2:     #67e8f9;
+            --indigo:    #6366f1;
+            --indigo2:   #818cf8;
+            --purple:    #a78bfa;
+            --gold:      #fbbf24;
+            --green:     #34d399;
+            --text:      #f1f5f9;
+            --muted:     #475569;
+            --muted2:    #94a3b8;
+            --radius:    14px;
+            --radius-lg: 20px;
+            --safe-b:    env(safe-area-inset-bottom, 0px);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            font-variant-numeric: oldstyle-nums;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            padding-bottom: calc(80px + var(--safe-b));
+        }
+
+        body::before {
+            content: '';
+            position: fixed; inset: 0; z-index: 0; pointer-events: none;
+            background:
+                radial-gradient(ellipse 90% 50% at 50% -10%, rgba(6,182,212,0.08) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 40% at 90% 80%, rgba(99,102,241,0.06) 0%, transparent 55%);
+        }
+
+        .page { position: relative; z-index: 1; padding: 0 18px; }
+
+        .hero { padding: 24px 0 20px; animation: fadeUp .5s ease both; }
+
+        .hero-top {
+            display: flex; align-items: center;
+            justify-content: space-between; margin-bottom: 10px;
+        }
+
+        .hero-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem; color: var(--muted);
+            letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px;
+        }
+
+        .hero-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.9rem; font-weight: 800;
+            letter-spacing: -1px; line-height: 1.1;
+            background: linear-gradient(90deg, var(--cyan) 0%, var(--indigo2) 60%, var(--purple) 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text; margin-bottom: 18px;
+        }
+
+        .icon-btn {
+            width: 36px; height: 36px; border-radius: 10px;
+            background: var(--elevated); border: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: center;
+            color: var(--muted2); text-decoration: none; cursor: pointer;
+            transition: border-color .2s, color .2s;
+        }
+        .icon-btn:active { border-color: var(--border2); color: var(--cyan2); }
+        .icon-btn svg { width: 17px; height: 17px; }
+
+        .search-wrap { position: relative; margin-bottom: 16px; }
+
+        .search-input {
+            width: 100%; background: var(--surface);
+            border: 1px solid var(--border); border-radius: var(--radius);
+            padding: 12px 14px 12px 44px;
+            font-family: 'DM Sans', sans-serif; font-size: 0.88rem;
+            color: var(--text); outline: none;
+            transition: border-color .2s, box-shadow .2s;
+        }
+        .search-input::placeholder { color: var(--muted); }
+        .search-input:focus {
+            border-color: rgba(6,182,212,0.4);
+            box-shadow: 0 0 0 3px rgba(6,182,212,0.08);
+        }
+
+        .search-icon {
+            position: absolute; left: 14px; top: 50%;
+            transform: translateY(-50%); color: var(--muted); pointer-events: none;
+        }
+
+        .pills-scroll {
+            display: flex; gap: 8px; overflow-x: auto;
+            margin: 0 -18px 22px; padding: 4px 18px 4px; scrollbar-width: none;
+        }
+        .pills-scroll::-webkit-scrollbar { display: none; }
+
+        .pill {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 7px 14px; background: var(--surface);
+            border: 1px solid var(--border); border-radius: 999px;
+            font-size: 0.78rem; font-weight: 500; color: var(--muted2);
+            white-space: nowrap; flex-shrink: 0; cursor: pointer; transition: all .2s;
+        }
+        .pill.active, .pill:active {
+            background: rgba(6,182,212,0.12);
+            border-color: rgba(6,182,212,0.35); color: var(--cyan2);
+        }
+
+        .sort-row {
+            display: flex; align-items: center;
+            justify-content: space-between; margin-bottom: 16px;
+        }
+
+        .results-count {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem; color: var(--muted);
+        }
+
+        .sort-btn {
+            display: flex; align-items: center; gap: 6px;
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 10px; padding: 6px 12px;
+            font-size: 0.75rem; font-weight: 500; color: var(--muted2);
+            cursor: pointer; font-family: 'DM Sans', sans-serif;
+            transition: border-color .2s;
+        }
+        .sort-btn svg { width: 13px; height: 13px; }
+
+        .centers-grid { display: flex; flex-direction: column; gap: 14px; }
+
+        .center-card {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: var(--radius-lg); padding: 18px;
+            position: relative; overflow: hidden; cursor: pointer;
+            transition: border-color .2s, transform .15s;
+            animation: fadeUp .4s ease both;
+        }
+        .center-card::before {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(135deg, rgba(6,182,212,0.03) 0%, transparent 60%);
+            opacity: 0; transition: opacity .2s;
+            z-index: 0; pointer-events: none;
+        }
+        .center-card:active { transform: scale(0.985); border-color: var(--border2); }
+        .center-card:active::before { opacity: 1; }
+
+        .center-card-top {
+            display: flex; align-items: flex-start; gap: 14px; margin-bottom: 12px;
+        }
+
+        .center-avatar {
+            width: 46px; height: 46px; border-radius: 14px;
+            background: linear-gradient(135deg, rgba(6,182,212,0.2), rgba(99,102,241,0.15));
+            border: 1px solid rgba(6,182,212,0.2);
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'Syne', sans-serif; font-size: 1.1rem;
+            font-weight: 800; color: var(--cyan2); flex-shrink: 0;
+        }
+
+        .center-meta { flex: 1; min-width: 0; }
+
+        .center-name-row {
+            display: flex; align-items: center; gap: 7px; margin-bottom: 3px;
+        }
+
+        .center-name {
+            font-family: 'Syne', sans-serif; font-size: 0.95rem;
+            font-weight: 700; color: var(--text);
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+
+        .verified-badge {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 17px; height: 17px;
+            background: linear-gradient(135deg, var(--cyan), var(--indigo));
+            border-radius: 50%; flex-shrink: 0; font-size: 9px;
+        }
+
+        .center-teacher { font-size: 0.75rem; color: var(--muted2); margin-bottom: 4px; }
+
+        .center-location {
+            display: flex; align-items: center; gap: 4px;
+            font-size: 0.72rem; color: var(--muted);
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .center-location svg { width: 11px; height: 11px; flex-shrink: 0; }
+
+        .center-follow-btn {
+            display: flex; align-items: center; justify-content: center;
+            width: 34px; height: 34px; border-radius: 10px;
+            border: 1px solid var(--border); background: var(--elevated);
+            color: var(--muted); cursor: pointer; flex-shrink: 0;
+            transition: all .2s; align-self: flex-start;
+            pointer-events: auto;
+            position: relative;
+            z-index: 2;
+        }
+        .center-follow-btn svg { width: 16px; height: 16px; }
+        .center-follow-btn.following {
+            background: rgba(6,182,212,0.12);
+            border-color: rgba(6,182,212,0.35); color: var(--cyan2);
+        }
+        .center-follow-btn.loading {
+            opacity: 0.5;
+            pointer-events: none;
+            cursor: not-allowed;
+        }
+        .center-follow-btn.loading svg {
+            animation: spin .7s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .center-desc {
+            font-size: 0.78rem; color: var(--muted2); line-height: 1.5;
+            margin-bottom: 12px; display: -webkit-box;
+            -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+        }
+
+        .center-stats {
+            display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+        }
+
+        .c-stat {
+            display: flex; align-items: center; gap: 5px;
+            font-size: 0.72rem; color: var(--muted);
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .c-stat svg { width: 12px; height: 12px; color: var(--muted); }
+        .c-stat.stars-stat { color: var(--gold); }
+        .c-stat.stars-stat svg { color: var(--gold); }
+
+        .skeleton {
+            background: linear-gradient(90deg, var(--elevated) 25%, rgba(255,255,255,0.04) 50%, var(--elevated) 75%);
+            background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: 10px;
+        }
+        @keyframes shimmer { to { background-position: -200% 0; } }
+
+        .skeleton-card {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: var(--radius-lg); padding: 18px;
+        }
+
+        .empty {
+            display: flex; flex-direction: column; align-items: center;
+            gap: 12px; padding: 48px 24px; text-align: center;
+            color: var(--muted); font-size: 0.82rem;
+        }
+        .empty-icon {
+            width: 52px; height: 52px; border-radius: 14px;
+            background: var(--elevated); border: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: center; font-size: 22px;
+        }
+        .empty h3 { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; color: var(--muted2); }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <div class="hero">
+            <div class="hero-top">
+                <div class="hero-label">Explore</div>
+                <button class="icon-btn" id="refresh-btn" title="Refresh">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
+                        <path d="M21 3v5h-5"></path>
+                    </svg>
+                </button>
+            </div>
+            <div class="hero-title">Learning Centers</div>
+            <div class="search-wrap">
+                <span class="search-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.3-4.3"></path>
+                    </svg>
+                </span>
+                <input class="search-input" type="search" id="search-input" placeholder="Search centers…">
+            </div>
+        </div>
+
+        <div class="pills-scroll" id="filter-pills">
+            <button class="pill active" data-filter="all">✦ All</button>
+            <button class="pill" data-filter="verified">✔ Verified</button>
+            <button class="pill" data-filter="top-rated">⭐ Top Rated</button>
+            <button class="pill" data-filter="most-followers">👥 Most Followed</button>
+        </div>
+
+        <div class="sort-row">
+            <span class="results-count" id="results-count">Loading…</span>
+            <button class="sort-btn" id="sort-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 6h18M7 12h10M11 18h2"></path>
+                </svg>
+                <span id="sort-label">Stars ↓</span>
+            </button>
+        </div>
+
+        <div class="centers-grid" id="centers-grid">
+            <div class="skeleton-card">
+                <div style="display:flex;gap:14px">
+                    <div class="skeleton" style="width:46px;height:46px"></div>
+                    <div style="flex:1">
+                        <div class="skeleton" style="height:14px;width:60%;margin-bottom:8px"></div>
+                        <div class="skeleton" style="height:11px;width:40%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var allCenters = [];
+        var activeFilter = 'all';
+        var activeSort = 'stars';
+        var searchQuery = '';
+        var followingSet = new Set();
+
+        function getInitials(name) {
+            if (!name) return '?';
+            return name.split(' ').slice(0,2).map(function(w){ return w[0]; }).join('').toUpperCase();
+        }
+
+        function renderCenters(list) {
+            var grid = document.getElementById('centers-grid');
+            document.getElementById('results-count').textContent = list.length + ' center' + (list.length !== 1 ? 's' : '');
+
+            if (!list.length) {
+                grid.innerHTML = '<div class="empty"><div class="empty-icon">🏫</div><h3>No centers found</h3></div>';
+                return;
+            }
+
+            grid.innerHTML = '';
+            for (var i = 0; i < list.length; i++) {
+                var c = list[i];
+                var id = String(c.id || c._id);
+                var isFollowing = followingSet.has(id);
+
+                var card = document.createElement('div');
+                card.className = 'center-card';
+
+                var html = '<div class="center-card-top">';
+                html += '<div class="center-avatar">' + getInitials(c.name) + '</div>';
+                html += '<div class="center-meta">';
+                html += '<div class="center-name-row">';
+                html += '<span class="center-name">' + (c.name || 'Center') + '</span>';
+                if (c.verified) html += '<span class="verified-badge">✓</span>';
+                html += '</div>';
+                if (c.name_teacher) html += '<div class="center-teacher">' + c.name_teacher + '</div>';
+                if (c.location) html += '<div class="center-location"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 1 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>' + c.location + '</div>';
+                html += '</div>';
+                html += '<button class="center-follow-btn ' + (isFollowing ? 'following' : '') + '" data-id="' + id + '" type="button">';
+                html += isFollowing
+                    ? '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>'
+                    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><line x1="19" y1="8" x2="19" y2="14"></line><line x1="22" y1="11" x2="16" y2="11"></line></svg>';
+                html += '</button></div>';
+                if (c.description) html += '<div class="center-desc">' + c.description + '</div>';
+                html += '<div class="center-stats">';
+                html += '<div class="c-stat stars-stat"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg> ' + (parseFloat(c.stars) || 0).toFixed(1) + '</div>';
+                html += '<div class="c-stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg> <span class="follower-count" data-id="' + id + '">' + (c.follower || 0) + '</span> followers</div>';
+                html += '<div class="c-stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg> ' + (c.views || 0) + ' views</div>';
+                html += '</div>';
+
+                card.innerHTML = html;
+                grid.appendChild(card);
+            }
+        }
+
+        var ICON_ADD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><line x1="19" y1="8" x2="19" y2="14"></line><line x1="22" y1="11" x2="16" y2="11"></line></svg>';
+        var ICON_FOLLOWING = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>';
+        var ICON_LOADING = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>';
+
+        function handleFollow(id, btn) {
+            var was = followingSet.has(id);
+
+            // показываем loading
+            btn.classList.add('loading');
+            btn.innerHTML = ICON_LOADING;
+
+            fetch('/api/follow_center/' + id, { method: 'POST' })
+                .then(function(r) { return r.json(); })
+                .then(function(d) {
+                    btn.classList.remove('loading');
+                    if (was) {
+                        followingSet.delete(id);
+                        btn.classList.remove('following');
+                        btn.innerHTML = ICON_ADD;
+                    } else {
+                        followingSet.add(id);
+                        btn.classList.add('following');
+                        btn.innerHTML = ICON_FOLLOWING;
+                    }
+                    var counter = document.querySelector('.follower-count[data-id="' + id + '"]');
+                    if (counter) counter.textContent = d.follower_count;
+                    for (var i = 0; i < allCenters.length; i++) {
+                        if (String(allCenters[i].id || allCenters[i]._id) === id) {
+                            allCenters[i].follower = d.follower_count;
+                            break;
+                        }
+                    }
+                })
+                .catch(function() {
+                    // откатываем при ошибке
+                    btn.classList.remove('loading');
+                    if (was) {
+                        btn.classList.add('following');
+                        btn.innerHTML = ICON_FOLLOWING;
+                    } else {
+                        btn.classList.remove('following');
+                        btn.innerHTML = ICON_ADD;
+                    }
+                });
+        }
+
+        function applyFilters() {
+            var list = allCenters.slice();
+            if (searchQuery) {
+                var q = searchQuery.toLowerCase();
+                list = list.filter(function(c) {
+                    return (c.name || '').toLowerCase().indexOf(q) !== -1 ||
+                           (c.location || '').toLowerCase().indexOf(q) !== -1;
+                });
+            }
+            if (activeFilter === 'verified') list = list.filter(function(c) { return c.verified; });
+            if (activeFilter === 'top-rated') list = list.filter(function(c) { return parseFloat(c.stars) >= 4; });
+            if (activeFilter === 'most-followers') list.sort(function(a,b) { return (b.follower||0) - (a.follower||0); });
+            if (activeSort === 'stars') list.sort(function(a,b) { return (parseFloat(b.stars)||0) - (parseFloat(a.stars)||0); });
+            else if (activeSort === 'followers') list.sort(function(a,b) { return (b.follower||0) - (a.follower||0); });
+            else if (activeSort === 'views') list.sort(function(a,b) { return (b.views||0) - (a.views||0); });
+            renderCenters(list);
+        }
+
+        function load() {
+            document.getElementById('centers-grid').innerHTML =
+                '<div class="skeleton-card"><div style="display:flex;gap:14px"><div class="skeleton" style="width:46px;height:46px"></div><div style="flex:1"><div class="skeleton" style="height:14px;width:60%;margin-bottom:8px"></div><div class="skeleton" style="height:11px;width:40%"></div></div></div></div>';
+            fetch('/api/get_centers')
+                .then(function(r) { return r.json(); })
+                .then(function(d) {
+                    allCenters = d;
+                    followingSet = new Set(
+                        d.filter(function(c) { return c.ismefollower; })
+                         .map(function(c) { return String(c.id || c._id); })
+                    );
+                    applyFilters();
+                })
+                .catch(function() {
+                    document.getElementById('centers-grid').innerHTML =
+                        '<div class="empty"><div class="empty-icon">⚠️</div><h3>Failed to load</h3></div>';
+                });
+        }
+
+        // Делегирование — один listener на весь grid
+        document.getElementById('centers-grid').addEventListener('click', function(e) {
+            var btn = e.target.closest('.center-follow-btn');
+            if (btn) {
+                e.stopPropagation();
+                handleFollow(btn.getAttribute('data-id'), btn);
+                return;
+            }
+            var card = e.target.closest('.center-card');
+            if (card) {
+                var id = card.querySelector('.center-follow-btn').getAttribute('data-id');
+                window.location.href = '/center/' + id;
+            }
+        });
+
+        document.getElementById('filter-pills').addEventListener('click', function(e) {
+            var pill = e.target.closest('.pill');
+            if (!pill) return;
+            document.querySelectorAll('.pill').forEach(function(p) { p.classList.remove('active'); });
+            pill.classList.add('active');
+            activeFilter = pill.getAttribute('data-filter');
+            applyFilters();
+        });
+
+        var timer;
+        document.getElementById('search-input').addEventListener('input', function(e) {
+            clearTimeout(timer);
+            var val = e.target.value;
+            timer = setTimeout(function() { searchQuery = val.trim(); applyFilters(); }, 250);
+        });
+
+        var sorts = [{key:'stars',label:'Stars ↓'},{key:'followers',label:'Followers ↓'},{key:'views',label:'Views ↓'}];
+        var sortIdx = 0;
+        document.getElementById('sort-btn').addEventListener('click', function() {
+            sortIdx = (sortIdx + 1) % sorts.length;
+            activeSort = sorts[sortIdx].key;
+            document.getElementById('sort-label').textContent = sorts[sortIdx].label;
+            applyFilters();
+        });
+
+        document.getElementById('refresh-btn').addEventListener('click', load);
+        load();
+    </script>
+</body>
+</html>

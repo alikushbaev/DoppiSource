@@ -1,0 +1,193 @@
+{% include "header.html" %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sent Test Requests - Doppi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-variant-numeric: oldstyle-nums;
+        }
+        .glass-card {
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(6, 182, 212, 0.12);
+            border-radius: 16px;
+            transition: all 0.3s ease;
+        }
+        .glass-card:hover {
+            border-color: rgba(6, 182, 212, 0.28);
+            box-shadow: 0 8px 32px rgba(6, 182, 212, 0.15);
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .status-pending {
+            background: rgba(245, 158, 11, 0.15);
+            color: #f59e0b;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+        .status-approved {
+            background: rgba(34, 211, 160, 0.15);
+            color: #22d3a0;
+            border: 1px solid rgba(34, 211, 160, 0.3);
+        }
+        .status-rejected {
+            background: rgba(248, 113, 113, 0.15);
+            color: #f87171;
+            border: 1px solid rgba(248, 113, 113, 0.3);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-b from-slate-950 to-slate-900 text-slate-100 min-h-screen pt-20">
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        <!-- Header -->
+        <div class="mb-12">
+            <h1 class="text-4xl font-bold mb-2 bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">
+                Sent Test Requests
+            </h1>
+            <p class="text-slate-400">Track your submitted tests and their review status</p>
+        </div>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+            <div class="glass-card p-4 text-center">
+                <div class="text-2xl font-bold text-cyan-400" id="total-count">0</div>
+                <div class="text-xs text-slate-400 mt-1">Total Requests</div>
+            </div>
+            <div class="glass-card p-4 text-center">
+                <div class="text-2xl font-bold text-yellow-400" id="pending-count">0</div>
+                <div class="text-xs text-slate-400 mt-1">Pending</div>
+            </div>
+            <div class="glass-card p-4 text-center">
+                <div class="text-2xl font-bold text-green-400" id="approved-count">0</div>
+                <div class="text-xs text-slate-400 mt-1">Approved</div>
+            </div>
+            <div class="glass-card p-4 text-center">
+                <div class="text-2xl font-bold text-red-400" id="rejected-count">0</div>
+                <div class="text-xs text-slate-400 mt-1">Rejected</div>
+            </div>
+        </div>
+
+        <!-- Requests List -->
+        <div id="requestsList" class="space-y-4">
+            {% for req in requests %}
+            <div class="glass-card p-6">
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <h3 class="text-lg font-semibold text-slate-100 mb-1">{{ req.test.title }}</h3>
+                        <p class="text-sm text-slate-400">{{ req.test.description or 'No description' }}</p>
+                    </div>
+                    <span class="status-badge status-{{ req.status }}">{{ req.status }}</span>
+                </div>
+
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4 text-sm">
+                    <div>
+                        <div class="text-xs text-slate-500 mb-1">Questions</div>
+                        <div class="text-cyan-400 font-semibold">{{ req.test.questions|length }}</div>
+                    </div>
+                    <div>
+                        <div class="text-xs text-slate-500 mb-1">Submitted</div>
+                        <div class="text-slate-300">{{ req.submitted_at.strftime('%b %d, %Y') }}</div>
+                    </div>
+                    <div>
+                        <div class="text-xs text-slate-500 mb-1">Reviewed</div>
+                        <div class="text-slate-300">
+                            {% if req.reviewed_at %}
+                                {{ req.reviewed_at.strftime('%b %d, %Y') }}
+                            {% else %}
+                                Pending...
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div>
+                        <div class="text-xs text-slate-500 mb-1">Status</div>
+                        <div class="{% if req.status == 'approved' %}text-green-400{% elif req.status == 'pending' %}text-yellow-400{% else %}text-red-400{% endif %} font-semibold">
+                            {{ req.status|upper }}
+                        </div>
+                    </div>
+                </div>
+
+                {% if req.rejection_reason %}
+                <div class="bg-red-500/10 border border-red-500/30 rounded-lg p-4 mb-4">
+                    <div class="text-sm font-semibold text-red-400 mb-2">Rejection Reason</div>
+                    <p class="text-sm text-slate-300">{{ req.rejection_reason }}</p>
+                </div>
+                {% endif %}
+
+                <div class="flex gap-2">
+                    {% if req.status == 'approved' %}
+                    <button onclick="viewTest({{ req.test_id }})" class="flex-1 bg-green-600/20 hover:bg-green-600/30 text-green-400 py-2 rounded-lg transition font-medium">
+                        View Test
+                    </button>
+                    {% elif req.status == 'rejected' %}
+                    <button onclick="editTest({{ req.test_id }})" class="flex-1 bg-yellow-600/20 hover:bg-yellow-600/30 text-yellow-400 py-2 rounded-lg transition font-medium">
+                        Edit & Resubmit
+                    </button>
+                    {% else %}
+                    <div class="flex-1 bg-slate-700/50 text-slate-400 py-2 rounded-lg text-center font-medium">
+                        Awaiting Review
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if not requests %}
+        <div class="text-center py-16">
+            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" class="mx-auto text-slate-600 mb-4"><path d="M12 17h.01"/><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/></svg>
+            <p class="text-slate-400 text-lg">No test requests yet</p>
+            <p class="text-slate-500 text-sm mt-2">Create and submit a test to see it here</p>
+            <a href="/createtests" class="inline-block mt-4 bg-cyan-600 hover:bg-cyan-700 text-white px-6 py-2 rounded-lg transition font-medium">
+                Create Test
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        async function loadRequests() {
+            try {
+                const res = await fetch('/api/get-user-test-requests');
+                const data = await res.json();
+                
+                let pending = 0, approved = 0, rejected = 0;
+                
+                data.forEach(req => {
+                    if (req.status === 'pending') pending++;
+                    if (req.status === 'approved') approved++;
+                    if (req.status === 'rejected') rejected++;
+                });
+                
+                document.getElementById('total-count').textContent = data.length;
+                document.getElementById('pending-count').textContent = pending;
+                document.getElementById('approved-count').textContent = approved;
+                document.getElementById('rejected-count').textContent = rejected;
+            } catch (error) {
+                console.error('Error loading requests:', error);
+            }
+        }
+
+        function viewTest(testId) {
+            window.location.href = `/test/${testId}`;
+        }
+
+        function editTest(testId) {
+            // In future: allow editing rejected tests
+            alert('Editing rejected tests coming soon');
+        }
+
+        loadRequests();
+    </script>
+</body>
+</html>

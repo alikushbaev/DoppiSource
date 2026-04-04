@@ -1,0 +1,2102 @@
+<!-- DOPPI header.html — Fixed Version -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style id="doppi-header-styles">
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+    }
+
+    body {
+        font-variant-numeric: oldstyle-nums;
+    }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   NAV BAR SHELL
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    #doppi-nav-bar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 50;
+        font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+
+        background:
+            linear-gradient(180deg,
+                rgba(6, 182, 212, 0.035) 0%,
+                rgba(7, 11, 20, 0.78) 40%,
+                rgba(7, 11, 20, 0.82) 100%);
+        backdrop-filter: blur(28px) saturate(200%) brightness(0.95);
+        -webkit-backdrop-filter: blur(28px) saturate(200%) brightness(0.95);
+
+        border-bottom: 1px solid transparent;
+        background-clip: padding-box;
+
+        box-shadow:
+            0 0 0 1px rgba(6, 182, 212, 0.1),
+            0 1px 0 rgba(6, 182, 212, 0.12),
+            0 4px 24px rgba(0, 0, 0, 0.4),
+            0 12px 48px rgba(0, 0, 0, 0.25),
+            inset 0 1px 0 rgba(255, 255, 255, 0.055);
+
+        animation: navSlideDown .45s cubic-bezier(.16, 1, .3, 1) both;
+    }
+
+    @keyframes navSlideDown {
+        from {
+            transform: translateY(-100%);
+            opacity: 0;
+        }
+
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    #doppi-nav-bar::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: repeating-linear-gradient(0deg,
+                transparent,
+                transparent 2px,
+                rgba(255, 255, 255, 0.008) 2px,
+                rgba(255, 255, 255, 0.008) 4px);
+        pointer-events: none;
+    }
+
+    #doppi-nav-bar::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(90deg,
+                transparent 0%,
+                rgba(6, 182, 212, 0) 10%,
+                rgba(6, 182, 212, 0.7) 35%,
+                rgba(129, 140, 248, 0.8) 50%,
+                rgba(167, 139, 250, 0.7) 65%,
+                rgba(6, 182, 212, 0) 90%,
+                transparent 100%);
+        filter: blur(.5px);
+        animation: accentPan 6s ease-in-out infinite;
+    }
+
+    @keyframes accentPan {
+
+        0%,
+        100% {
+            opacity: .6;
+            transform: scaleX(.7) translateX(-10%);
+        }
+
+        50% {
+            opacity: 1;
+            transform: scaleX(1) translateX(0);
+        }
+    }
+
+    #doppi-nav-inner {
+        position: relative;
+        z-index: 1;
+        max-width: 1300px;
+        margin: 0 auto;
+        padding: 0 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 68px;
+    }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   LOGO
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    #doppi-logo-link {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        text-decoration: none;
+        flex-shrink: 0;
+    }
+
+    #doppi-logo-gem {
+        width: 40px;
+        height: 40px;
+        border-radius: 13px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        background: linear-gradient(145deg, #06b6d4 0%, #3b82f6 50%, #8b5cf6 100%);
+        box-shadow:
+            0 0 0 1px rgba(6, 182, 212, 0.35),
+            0 0 20px rgba(6, 182, 212, 0.5),
+            0 0 50px rgba(6, 182, 212, 0.15),
+            inset 0 1px 0 rgba(255, 255, 255, 0.35),
+            inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+        transition: transform .3s cubic-bezier(.34, 1.56, .64, 1), box-shadow .3s ease;
+        animation: gemBreath 4s ease-in-out infinite;
+        position: relative;
+    }
+
+    #doppi-logo-gem::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: 13px;
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.25) 0%, transparent 50%);
+        pointer-events: none;
+    }
+
+    #doppi-logo-link:hover #doppi-logo-gem {
+        transform: rotate(-6deg) scale(1.08);
+        box-shadow:
+            0 0 0 1px rgba(6, 182, 212, 0.5),
+            0 0 28px rgba(6, 182, 212, 0.7),
+            0 0 60px rgba(6, 182, 212, 0.25),
+            inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    @keyframes gemBreath {
+
+        0%,
+        100% {
+            box-shadow: 0 0 0 1px rgba(6, 182, 212, .35), 0 0 20px rgba(6, 182, 212, .5), 0 0 50px rgba(6, 182, 212, .15), inset 0 1px 0 rgba(255, 255, 255, .35), inset 0 -1px 0 rgba(0, 0, 0, .2);
+        }
+
+        50% {
+            box-shadow: 0 0 0 1px rgba(6, 182, 212, .5), 0 0 30px rgba(6, 182, 212, .75), 0 0 70px rgba(6, 182, 212, .25), inset 0 1px 0 rgba(255, 255, 255, .35), inset 0 -1px 0 rgba(0, 0, 0, .2);
+        }
+    }
+
+    #doppi-logo-text {
+        font-size: 21px;
+        font-weight: 900;
+        letter-spacing: -0.8px;
+        background: linear-gradient(90deg, #06b6d4 0%, #818cf8 55%, #a78bfa 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        transition: filter .25s ease;
+    }
+
+    #doppi-logo-link:hover #doppi-logo-text {
+        filter: brightness(1.2) drop-shadow(0 0 8px rgba(6, 182, 212, 0.4));
+    }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   DESKTOP NAV
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    #doppi-desktop-nav {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        background: rgba(255, 255, 255, 0.025);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        border-radius: 16px;
+        padding: 4px;
+        backdrop-filter: blur(8px);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 2px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .doppi-nav-link {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 13px;
+        border-radius: 11px;
+        font-size: 13.5px;
+        font-weight: 500;
+        color: rgba(148, 163, 184, 0.75);
+        text-decoration: none;
+        transition: color .2s ease, transform .2s ease, background .2s ease;
+        white-space: nowrap;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .doppi-nav-link svg {
+        transition: color .2s ease, filter .2s ease, transform .2s ease;
+        flex-shrink: 0;
+    }
+
+    .doppi-nav-link:hover {
+        color: #e2e8f0;
+        background: rgba(255, 255, 255, 0.055);
+        transform: translateY(-1px);
+    }
+
+    .doppi-nav-link:hover svg {
+        color: #06b6d4;
+        filter: drop-shadow(0 0 5px rgba(6, 182, 212, .6));
+        transform: scale(1.1);
+    }
+
+    .doppi-nav-link.active {
+        color: #e2e8f0;
+        background: linear-gradient(135deg,
+                rgba(6, 182, 212, 0.18) 0%,
+                rgba(99, 102, 241, 0.12) 100%);
+        border: 1px solid rgba(6, 182, 212, 0.2);
+        box-shadow:
+            0 0 16px rgba(6, 182, 212, 0.1),
+            inset 0 1px 0 rgba(255, 255, 255, 0.08),
+            inset 0 -1px 0 rgba(6, 182, 212, 0.08);
+    }
+
+    .doppi-nav-link.active svg {
+        color: #06b6d4;
+        filter: drop-shadow(0 0 5px rgba(6, 182, 212, .65));
+    }
+
+    .doppi-nav-link.active::after {
+        content: '';
+        position: absolute;
+        bottom: 3px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: #06b6d4;
+        box-shadow: 0 0 6px rgba(6, 182, 212, 0.9);
+    }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   RIGHT ACTION BUTTONS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    #doppi-right-actions {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .doppi-icon-btn {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        border-radius: 11px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        color: rgba(148, 163, 184, 0.8);
+        cursor: pointer;
+        transition: all .22s cubic-bezier(.34, 1.56, .64, 1);
+        -webkit-tap-highlight-color: transparent;
+        outline: none;
+    }
+
+    .doppi-icon-btn svg {
+        transition: all .22s ease;
+    }
+
+    .doppi-icon-btn:hover {
+        background: rgba(6, 182, 212, 0.1);
+        border-color: rgba(6, 182, 212, 0.3);
+        color: #67e8f9;
+        transform: translateY(-2px) scale(1.05);
+        box-shadow: 0 4px 20px rgba(6, 182, 212, 0.2), 0 0 0 1px rgba(6, 182, 212, 0.1);
+    }
+
+    .doppi-icon-btn:hover svg {
+        filter: drop-shadow(0 0 5px rgba(6, 182, 212, .55));
+        transform: scale(1.1);
+    }
+
+    .doppi-icon-btn:active {
+        transform: scale(.95);
+    }
+
+    .doppi-icon-btn.screenshot-active {
+        background: rgba(6, 182, 212, 0.15) !important;
+        border-color: rgba(6, 182, 212, 0.45) !important;
+        color: #67e8f9 !important;
+        box-shadow: 0 0 20px rgba(6, 182, 212, 0.3), 0 0 0 1px rgba(6, 182, 212, 0.2) !important;
+    }
+
+    #doppi-notif-badge {
+        position: absolute;
+        top: 4px;
+        right: 4px;
+        min-width: 16px;
+        height: 16px;
+        font-size: 9px;
+        font-weight: 800;
+        color: #fff;
+        padding: 0 4px;
+        border-radius: 99px;
+        line-height: 16px;
+        text-align: center;
+        background: linear-gradient(135deg, #f43f5e, #e11d48);
+        box-shadow: 0 0 8px rgba(244, 63, 94, .6), 0 0 0 2px rgba(7, 11, 20, 0.8);
+        animation: badgePop .3s cubic-bezier(.34, 1.56, .64, 1);
+        display: none;
+    }
+
+    #doppi-notif-badge.visible {
+        display: block;
+    }
+
+    @keyframes badgePop {
+        from {
+            transform: scale(0);
+        }
+
+        to {
+            transform: scale(1);
+        }
+    }
+
+    .doppi-btn-sep {
+        width: 1px;
+        height: 22px;
+        background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+        margin: 0 3px;
+    }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   USER BUTTON
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    #doppi-user-btn {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 5px 12px 5px 6px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 13px;
+        cursor: pointer;
+        transition: all .22s ease;
+        -webkit-tap-highlight-color: transparent;
+        outline: none;
+    }
+
+    #doppi-user-btn:hover {
+        background: rgba(255, 255, 255, 0.07);
+        border-color: rgba(6, 182, 212, 0.25);
+        box-shadow: 0 0 16px rgba(6, 182, 212, 0.08);
+    }
+
+    #doppi-avatar {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-weight: 900;
+        font-size: 13px;
+        background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 60%, #8b5cf6 100%);
+        box-shadow: 0 0 12px rgba(6, 182, 212, 0.4), 0 0 0 2px rgba(6, 182, 212, 0.15);
+        transition: box-shadow .22s ease;
+    }
+
+    #doppi-user-btn:hover #doppi-avatar {
+        box-shadow: 0 0 18px rgba(6, 182, 212, 0.6), 0 0 0 2px rgba(6, 182, 212, 0.3);
+    }
+
+    #doppi-username {
+        font-size: 13.5px;
+        font-weight: 600;
+        color: rgba(226, 232, 240, 0.88);
+        max-width: 90px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    #doppi-chevron {
+        color: rgba(100, 116, 139, 0.6);
+        transition: transform .25s cubic-bezier(.34, 1.2, .64, 1), color .2s;
+        flex-shrink: 0;
+    }
+
+    #doppi-chevron.open {
+        transform: rotate(180deg);
+        color: #67e8f9;
+    }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   DROPDOWN MENU
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    #doppi-dropdown {
+        position: absolute;
+        right: 0;
+        top: calc(100% + 10px);
+        width: 264px;
+        border-radius: 20px;
+        overflow: hidden;
+        background: rgba(8, 12, 24, 0.96);
+        backdrop-filter: blur(40px) saturate(200%);
+        -webkit-backdrop-filter: blur(40px) saturate(200%);
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        box-shadow:
+            0 0 0 1px rgba(6, 182, 212, 0.07),
+            0 24px 64px rgba(0, 0, 0, 0.7),
+            0 8px 24px rgba(0, 0, 0, 0.4),
+            inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        opacity: 0;
+        transform: translateY(-6px) scale(0.97);
+        transform-origin: top right;
+        transition: opacity .22s cubic-bezier(.16, 1, .3, 1), transform .22s cubic-bezier(.16, 1, .3, 1);
+        pointer-events: none;
+        z-index: 300;
+    }
+
+    #doppi-dropdown.active {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        pointer-events: auto;
+    }
+
+    #doppi-dropdown::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 15%;
+        right: 15%;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(6, 182, 212, 0.5), transparent);
+    }
+
+    #doppi-dd-header {
+        padding: 16px 18px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        background: linear-gradient(135deg, rgba(6, 182, 212, 0.07), rgba(99, 102, 241, 0.04));
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .doppi-dd-avatar-lg {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 900;
+        font-size: 17px;
+        color: #fff;
+        background: linear-gradient(135deg, #06b6d4, #3b82f6, #8b5cf6);
+        box-shadow: 0 0 16px rgba(6, 182, 212, 0.35);
+    }
+
+    .doppi-dd-info {
+        min-width: 0;
+    }
+
+    #doppi-dd-name {
+        font-weight: 700;
+        font-size: 14px;
+        color: #e2e8f0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    #doppi-dd-email {
+        font-size: 11.5px;
+        color: rgba(100, 116, 139, 0.85);
+        margin-top: 2px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    #doppi-dd-body {
+        padding: 8px;
+    }
+
+    .doppi-dd-item {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 9px 11px;
+        border-radius: 11px;
+        color: rgba(148, 163, 184, 0.82);
+        font-size: 13.5px;
+        font-weight: 500;
+        text-decoration: none;
+        cursor: pointer;
+        background: none;
+        border: none;
+        width: 100%;
+        transition: all .18s ease;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .doppi-dd-item:hover {
+        background: rgba(6, 182, 212, 0.09);
+        color: #e2e8f0;
+        transform: translateX(2px);
+    }
+
+    .doppi-dd-item:hover svg {
+        color: #06b6d4;
+        filter: drop-shadow(0 0 4px rgba(6, 182, 212, .5));
+    }
+
+    #doppi-dd-divider {
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.07), transparent);
+        margin: 6px 0;
+    }
+
+    #doppi-dd-logout {
+        color: rgba(248, 113, 113, 0.8) !important;
+    }
+
+    #doppi-dd-logout:hover {
+        background: rgba(239, 68, 68, 0.1) !important;
+        color: #fca5a5 !important;
+        transform: translateX(2px) !important;
+    }
+
+    #doppi-dd-logout:hover svg {
+        color: #f87171 !important;
+        filter: drop-shadow(0 0 4px rgba(248, 113, 113, .5)) !important;
+    }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   MOBILE MENU
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    #doppi-mobile-menu {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height .38s cubic-bezier(.4, 0, .2, 1), padding .38s ease;
+        border-top: 1px solid rgba(255, 255, 255, 0.055);
+        background: rgba(7, 11, 20, 0.6);
+    }
+
+    #doppi-mobile-menu.active {
+        max-height: 680px;
+    }
+
+    #doppi-mobile-nav {
+        padding: 10px 12px 14px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px;
+    }
+
+    .doppi-mobile-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 11px 14px;
+        border-radius: 12px;
+        font-size: 13.5px;
+        font-weight: 500;
+        color: rgba(148, 163, 184, 0.78);
+        text-decoration: none;
+        transition: all .18s ease;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .doppi-mobile-item:hover,
+    .doppi-mobile-item.active {
+        background: rgba(6, 182, 212, 0.09);
+        color: #e2e8f0;
+        border: 1px solid rgba(6, 182, 212, 0.12);
+    }
+
+    .doppi-mobile-item.active svg {
+        color: #06b6d4;
+    }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   SCROLL SHRINK
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    #doppi-nav-bar.scrolled {
+        height: auto;
+        background:
+            linear-gradient(180deg,
+                rgba(6, 182, 212, 0.02) 0%,
+                rgba(7, 11, 20, 0.88) 100%);
+        box-shadow:
+            0 0 0 1px rgba(6, 182, 212, 0.08),
+            0 2px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    #doppi-nav-bar.scrolled #doppi-nav-inner {
+        height: 58px;
+    }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   SCREENSHOT TOOL
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    #doppi-ss-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 9998;
+        cursor: crosshair;
+        background: rgba(0, 0, 0, 0.38);
+        display: none;
+        user-select: none;
+    }
+
+    #doppi-ss-overlay.active {
+        display: block;
+    }
+
+    #doppi-ss-box {
+        position: fixed;
+        border: 2px solid #06b6d4;
+        background: rgba(6, 182, 212, 0.07);
+        pointer-events: none;
+        display: none;
+        z-index: 9999;
+        box-shadow: 0 0 0 1px rgba(6, 182, 212, 0.3), 0 0 24px rgba(6, 182, 212, 0.2);
+    }
+
+    #doppi-ss-box.drawing {
+        display: block;
+    }
+
+    #doppi-ss-box::before,
+    #doppi-ss-box::after {
+        content: '';
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        border-color: #06b6d4;
+        border-style: solid;
+    }
+
+    #doppi-ss-box::before {
+        top: -2px;
+        left: -2px;
+        border-width: 2px 0 0 2px;
+    }
+
+    #doppi-ss-box::after {
+        bottom: -2px;
+        right: -2px;
+        border-width: 0 2px 2px 0;
+    }
+
+    #doppi-ss-hint {
+        position: fixed;
+        bottom: 32px;
+        left: 50%;
+        transform: translateX(-50%) translateY(16px);
+        background: rgba(8, 12, 24, 0.94);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(6, 182, 212, 0.28);
+        border-radius: 32px;
+        padding: 10px 24px;
+        color: rgba(148, 163, 184, 0.9);
+        font-size: 13px;
+        font-weight: 500;
+        z-index: 10000;
+        display: none;
+        gap: 8px;
+        align-items: center;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), 0 0 20px rgba(6, 182, 212, 0.08);
+        transition: opacity .25s ease, transform .25s ease;
+        opacity: 0;
+        font-family: 'Outfit', sans-serif;
+    }
+
+    #doppi-ss-hint.active {
+        display: flex;
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+
+    #doppi-ss-hint .hint-key {
+        background: rgba(6, 182, 212, 0.12);
+        border: 1px solid rgba(6, 182, 212, 0.22);
+        border-radius: 7px;
+        padding: 2px 9px;
+        color: #67e8f9;
+        font-size: 11.5px;
+    }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   EXPLAIN MODAL
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    #doppi-explain-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 10001;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        background: rgba(0, 0, 0, 0.87);
+        backdrop-filter: blur(14px);
+    }
+
+    #doppi-explain-modal.active {
+        display: flex;
+    }
+
+    #doppi-explain-box {
+        background: rgba(8, 12, 24, 0.98);
+        border: 1px solid rgba(6, 182, 212, 0.22);
+        border-radius: 22px;
+        box-shadow: 0 0 0 1px rgba(6, 182, 212, 0.06), 0 0 60px rgba(6, 182, 212, 0.12), 0 40px 80px rgba(0, 0, 0, 0.7);
+        max-width: 580px;
+        width: 92%;
+        max-height: 72vh;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        animation: doppiSlideUp .3s cubic-bezier(.16, 1, .3, 1);
+    }
+
+    @keyframes doppiSlideUp {
+        from {
+            transform: translateY(40px) scale(.96);
+            opacity: 0;
+        }
+
+        to {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+    }
+
+    #doppi-explain-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 18px 22px;
+        flex-shrink: 0;
+        border-bottom: 1px solid rgba(6, 182, 212, 0.1);
+        background: linear-gradient(135deg, rgba(6, 182, 212, 0.07), rgba(99, 102, 241, 0.04));
+    }
+
+    #doppi-explain-header h2 {
+        color: #e2e8f0;
+        font-size: 15.5px;
+        font-weight: 700;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-family: 'Outfit', sans-serif;
+    }
+
+    #doppi-explain-header h2::before {
+        content: '';
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #06b6d4;
+        box-shadow: 0 0 8px rgba(6, 182, 212, .8);
+    }
+
+    #doppi-explain-close {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        color: #64748b;
+        cursor: pointer;
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all .2s;
+        font-size: 18px;
+    }
+
+    #doppi-explain-close:hover {
+        background: rgba(248, 113, 113, 0.12);
+        border-color: rgba(248, 113, 113, .25);
+        color: #fca5a5;
+    }
+
+    #doppi-explain-scroll {
+        overflow-y: auto;
+        flex: 1;
+        padding: 22px 24px;
+    }
+
+    #doppi-explain-content {
+        color: #cbd5e1;
+        line-height: 1.75;
+        font-size: 14px;
+        font-family: 'Outfit', sans-serif;
+    }
+
+    #doppi-explain-content.md p {
+        margin-bottom: 12px;
+    }
+
+    #doppi-explain-content.md h1,
+    #doppi-explain-content.md h2,
+    #doppi-explain-content.md h3 {
+        color: #e2e8f0;
+        margin: 16px 0 10px;
+        font-weight: 700;
+    }
+
+    #doppi-explain-content.md ul,
+    #doppi-explain-content.md ol {
+        margin-bottom: 12px;
+        padding-left: 22px;
+    }
+
+    #doppi-explain-content.md li {
+        margin-bottom: 5px;
+    }
+
+    #doppi-explain-content.md code {
+        background: rgba(6, 182, 212, 0.13);
+        color: #67e8f9;
+        padding: 2px 7px;
+        border-radius: 5px;
+        font-family: monospace;
+        font-size: 13px;
+    }
+
+    #doppi-explain-content.md pre {
+        background: rgba(0, 0, 0, 0.45);
+        border: 1px solid rgba(6, 182, 212, 0.18);
+        border-radius: 10px;
+        padding: 14px;
+        margin: 12px 0;
+        overflow-x: auto;
+    }
+
+    #doppi-explain-content.md pre code {
+        background: none;
+        padding: 0;
+    }
+
+    #doppi-explain-content.md strong {
+        color: #e2e8f0;
+        font-weight: 700;
+    }
+
+    #doppi-explain-content.md a {
+        color: #06b6d4;
+        text-decoration: none;
+    }
+
+    #doppi-explain-content.md a:hover {
+        color: #67e8f9;
+        text-decoration: underline;
+    }
+
+    #doppi-explain-content.md blockquote {
+        border-left: 3px solid #06b6d4;
+        padding-left: 14px;
+        margin: 0 0 12px;
+        color: #94a3b8;
+    }
+
+    #doppi-explain-content.md table {
+        border-collapse: collapse;
+        width: 100%;
+        margin: 12px 0;
+    }
+
+    #doppi-explain-content.md th,
+    #doppi-explain-content.md td {
+        border: 1px solid rgba(6, 182, 212, 0.2);
+        padding: 8px 12px;
+    }
+
+    #doppi-explain-content.md th {
+        background: rgba(6, 182, 212, 0.1);
+        color: #e2e8f0;
+        font-weight: 700;
+    }
+
+    #doppi-explain-content.md hr {
+        border: none;
+        border-top: 1px solid rgba(6, 182, 212, 0.2);
+        margin: 16px 0;
+    }
+
+    .doppi-loading {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 50px 30px;
+        color: #94a3b8;
+        text-align: center;
+        gap: 14px;
+    }
+
+    .doppi-spinner {
+        width: 38px;
+        height: 38px;
+        border: 3px solid rgba(6, 182, 212, 0.15);
+        border-top: 3px solid #06b6d4;
+        border-radius: 50%;
+        animation: doppiSpin .85s linear infinite;
+    }
+
+    @keyframes doppiSpin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   TRANSLATION LOADING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    #doppi-translate-loading {
+        position: fixed;
+        bottom: 32px;
+        right: 32px;
+        background: rgba(8, 12, 24, 0.95);
+        border: 1px solid rgba(6, 182, 212, 0.3);
+        border-radius: 16px;
+        padding: 12px 20px;
+        display: none;
+        align-items: center;
+        gap: 12px;
+        z-index: 10002;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), 0 0 20px rgba(6, 182, 212, 0.1);
+        font-family: 'Outfit', sans-serif;
+        opacity: 0;
+        transform: translateY(20px);
+        transition: opacity .3s ease, transform .3s ease;
+    }
+
+    #doppi-translate-loading.active {
+        display: flex;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    #doppi-translate-loading .spinner-sm {
+        width: 20px;
+        height: 20px;
+        border: 2px solid rgba(6, 182, 212, 0.2);
+        border-top: 2px solid #06b6d4;
+        border-radius: 50%;
+        animation: doppiSpin .7s linear infinite;
+    }
+
+    #doppi-translate-loading span {
+        color: #67e8f9;
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   SCROLLBAR
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    ::-webkit-scrollbar {
+        width: 5px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: rgba(6, 182, 212, 0.25);
+        border-radius: 99px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: rgba(6, 182, 212, 0.45);
+    }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   LANGUAGE SELECTOR
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    #doppi-lang-btn {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 6px 14px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 11px;
+        cursor: pointer;
+        transition: all .22s ease;
+        -webkit-tap-highlight-color: transparent;
+        outline: none;
+        font-size: 13.5px;
+        font-weight: 600;
+        color: rgba(226, 232, 240, 0.88);
+    }
+
+    #doppi-lang-btn:hover {
+        background: rgba(255, 255, 255, 0.07);
+        border-color: rgba(6, 182, 212, 0.25);
+        box-shadow: 0 0 16px rgba(6, 182, 212, 0.08);
+    }
+
+    #doppi-lang-flag {
+        font-size: 18px;
+        line-height: 1;
+    }
+
+    #doppi-lang-text {
+        font-size: 13px;
+    }
+
+    #doppi-lang-chevron {
+        color: rgba(100, 116, 139, 0.6);
+        transition: transform .25s cubic-bezier(.34, 1.2, .64, 1), color .2s;
+        flex-shrink: 0;
+    }
+
+    #doppi-lang-chevron.open {
+        transform: rotate(180deg);
+        color: #67e8f9;
+    }
+
+    /* Language Dropdown */
+    #doppi-lang-dropdown {
+        position: absolute;
+        right: 0;
+        top: calc(100% + 10px);
+        width: 240px;
+        border-radius: 18px;
+        overflow: hidden;
+        background: rgba(8, 12, 24, 0.96);
+        backdrop-filter: blur(40px) saturate(200%);
+        -webkit-backdrop-filter: blur(40px) saturate(200%);
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        box-shadow:
+            0 0 0 1px rgba(6, 182, 212, 0.07),
+            0 24px 64px rgba(0, 0, 0, 0.7),
+            0 8px 24px rgba(0, 0, 0, 0.4),
+            inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        opacity: 0;
+        transform: translateY(-6px) scale(0.97);
+        transform-origin: top right;
+        transition: opacity .22s cubic-bezier(.16, 1, .3, 1), transform .22s cubic-bezier(.16, 1, .3, 1);
+        pointer-events: none;
+        z-index: 300;
+    }
+
+    #doppi-lang-dropdown.active {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        pointer-events: auto;
+    }
+
+    #doppi-lang-dropdown::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 15%;
+        right: 15%;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(6, 182, 212, 0.5), transparent);
+    }
+
+    #doppi-lang-list {
+        padding: 8px;
+        max-height: 400px;
+        overflow-y: auto;
+    }
+
+    .doppi-lang-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 12px;
+        border-radius: 11px;
+        color: rgba(148, 163, 184, 0.82);
+        font-size: 13.5px;
+        font-weight: 500;
+        cursor: pointer;
+        background: none;
+        border: none;
+        width: 100%;
+        transition: all .18s ease;
+        -webkit-tap-highlight-color: transparent;
+        text-align: left;
+    }
+
+    .doppi-lang-item:hover {
+        background: rgba(6, 182, 212, 0.09);
+        color: #e2e8f0;
+        transform: translateX(2px);
+    }
+
+    .doppi-lang-item.active {
+        background: linear-gradient(135deg,
+                rgba(6, 182, 212, 0.15) 0%,
+                rgba(99, 102, 241, 0.1) 100%);
+        color: #67e8f9;
+        border: 1px solid rgba(6, 182, 212, 0.2);
+    }
+
+    .doppi-lang-flag {
+        font-size: 20px;
+        width: 24px;
+        text-align: center;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 480px) {
+        #doppi-lang-dropdown {
+            right: -10px;
+            width: 200px;
+        }
+    }
+</style>
+
+<!-- ══ NAV BAR ══ -->
+<div id="doppi-nav-bar">
+    <div id="doppi-nav-inner">
+
+        <!-- Logo -->
+        <a id="doppi-logo-link" href="/Home">
+            <div id="doppi-logo-gem">
+                <span style="color:white;font-weight:900;font-size:19px;position:relative;z-index:1">D</span>
+            </div>
+            <span id="doppi-logo-text">Doppi</span>
+        </a>
+
+        <!-- Desktop Nav -->
+        <nav id="doppi-desktop-nav">
+
+            <a class="doppi-nav-link translatable" href="/news" data-page="news" data-original="News">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h10l4 4v10a2 2 0 0 1-2 2z" />
+                    <path d="M14 2v6h6" />
+                    <path d="M16 13H8" />
+                    <path d="M16 17H8" />
+                    <path d="M10 9H8" />
+                </svg>
+                News
+            </a>
+            <a class="doppi-nav-link translatable" href="/Tests" data-page="tests" data-original="Tests">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 17h.01" />
+                    <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z" />
+                    <path d="M9.1 9a3 3 0 0 1 5.82 1c0 2-3 3-3 3" />
+                </svg>
+                Tests
+            </a>
+            <a class="doppi-nav-link translatable" href="/Courses" data-page="courses" data-original="Courses">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 7v14" />
+                    <path
+                        d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" />
+                </svg>
+                Courses
+            </a>
+            <a class="doppi-nav-link translatable" href="/Reels" data-page="reels" data-original="Reels">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="18" height="18" x="3" y="3" rx="2" />
+                    <path d="M7 3v18" />
+                    <path d="M3 7.5h4" />
+                    <path d="M3 12h18" />
+                    <path d="M3 16.5h4" />
+                    <path d="M17 3v18" />
+                    <path d="M17 7.5h4" />
+                    <path d="M17 16.5h4" />
+                </svg>
+                Reels
+            </a>
+            <a class="doppi-nav-link translatable" href="/Centers" data-page="centers" data-original="Centers">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" />
+                    <path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" />
+                    <path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" />
+                    <path d="M10 6h4" />
+                    <path d="M10 10h4" />
+                    <path d="M10 14h4" />
+                    <path d="M10 18h4" />
+                </svg>
+                Centers
+            </a>
+            <a class="doppi-nav-link translatable" href="/Olympiads" data-page="olympiads" data-original="Olympiads">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+                    <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+                    <path d="M4 22h16" />
+                    <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+                    <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+                    <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+                </svg>
+                Olympiads
+            </a>
+            <a class="doppi-nav-link translatable" href="/Games" data-page="games" data-original="Games">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="6" x2="10" y1="11" y2="11" />
+                    <line x1="8" x2="8" y1="9" y2="13" />
+                    <line x1="15" x2="15.01" y1="12" y2="12" />
+                    <line x1="18" x2="18.01" y1="10" y2="10" />
+                    <path
+                        d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z" />
+                </svg>
+                Games
+            </a>
+            <a class="doppi-nav-link translatable" href="/Authors" data-page="authors" data-original="Authors">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                </svg>
+                Authors
+            </a>
+        </nav>
+
+        <!-- Right actions -->
+        <div id="doppi-right-actions">
+            <a href="/notifications" style="position:relative;display:inline-flex">
+                <button class="doppi-icon-btn" id="doppi-notif-btn" title="Notifications">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                    </svg>
+                    <span id="doppi-notif-badge"></span>
+                </button>
+            </a>
+            <a href="/AI">
+                <button class="doppi-icon-btn" id="doppi-ai-btn" title="AI Assistant">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 8V4H8" />
+                        <rect width="16" height="12" x="4" y="8" rx="2" />
+                        <path d="M2 14h2" />
+                        <path d="M20 14h2" />
+                        <path d="M15 13v2" />
+                        <path d="M9 13v2" />
+                    </svg>
+                </button>
+            </a>
+            <button class="doppi-icon-btn" id="doppi-ss-btn" title="Screenshot & Analyze">
+                <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z" />
+                    <circle cx="9" cy="13" r="3" />
+                    <path d="M20 4v5h5" />
+                    <path d="M15 9l5-5" />
+                </svg>
+            </button>
+            <div style="position:relative">
+                <button id="doppi-lang-btn">
+                    <span id="doppi-lang-flag">🇬🇧</span>
+                    <span id="doppi-lang-text">EN</span>
+                    <svg id="doppi-lang-chevron" xmlns="http://www.w3.org/2000/svg" width="11" height="11"
+                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <polyline points="6 9 12 15 18 9" />
+                    </svg>
+                </button>
+
+                <div id="doppi-lang-dropdown">
+                    <div id="doppi-lang-list">
+                        <button class="doppi-lang-item active" data-lang="en" data-flag="🇬🇧" data-name="English">
+                            <span class="doppi-lang-flag">🇬🇧</span>
+                            <span>English</span>
+                        </button>
+                        <button class="doppi-lang-item" data-lang="es" data-flag="🇪🇸" data-name="Español">
+                            <span class="doppi-lang-flag">🇪🇸</span>
+                            <span>Español</span>
+                        </button>
+                        <button class="doppi-lang-item" data-lang="fr" data-flag="🇫🇷" data-name="Français">
+                            <span class="doppi-lang-flag">🇫🇷</span>
+                            <span>Français</span>
+                        </button>
+                        <button class="doppi-lang-item" data-lang="de" data-flag="🇩🇪" data-name="Deutsch">
+                            <span class="doppi-lang-flag">🇩🇪</span>
+                            <span>Deutsch</span>
+                        </button>
+                        <button class="doppi-lang-item" data-lang="it" data-flag="🇮🇹" data-name="Italiano">
+                            <span class="doppi-lang-flag">🇮🇹</span>
+                            <span>Italiano</span>
+                        </button>
+                        <button class="doppi-lang-item" data-lang="pt" data-flag="🇵🇹" data-name="Português">
+                            <span class="doppi-lang-flag">🇵🇹</span>
+                            <span>Português</span>
+                        </button>
+                        <button class="doppi-lang-item" data-lang="ru" data-flag="🇷🇺" data-name="Русский">
+                            <span class="doppi-lang-flag">🇷🇺</span>
+                            <span>Русский</span>
+                        </button>
+                        <button class="doppi-lang-item" data-lang="ja" data-flag="🇯🇵" data-name="日本語">
+                            <span class="doppi-lang-flag">🇯🇵</span>
+                            <span>日本語</span>
+                        </button>
+                        <button class="doppi-lang-item" data-lang="zh-CN" data-flag="🇨🇳" data-name="中文">
+                            <span class="doppi-lang-flag">🇨🇳</span>
+                            <span>中文</span>
+                        </button>
+                        <button class="doppi-lang-item" data-lang="ar" data-flag="🇸🇦" data-name="العربية">
+                            <span class="doppi-lang-flag">🇸🇦</span>
+                            <span>العربية</span>
+                        </button>
+                        <button class="doppi-lang-item" data-lang="ko" data-flag="🇰🇷" data-name="한국어">
+                            <span class="doppi-lang-flag">🇰🇷</span>
+                            <span>한국어</span>
+                        </button>
+                        <button class="doppi-lang-item" data-lang="hi" data-flag="🇮🇳" data-name="हिन्दी">
+                            <span class="doppi-lang-flag">🇮🇳</span>
+                            <span>हिन्दी</span>
+                        </button>
+                        <button class="doppi-lang-item" data-lang="uz" data-flag="🇺🇿" data-name="O'zbekcha">
+                            <span class="doppi-lang-flag">🇺🇿</span>
+                            <span>O'zbekcha</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="doppi-btn-sep"></div>
+            <div style="position:relative">
+                <button id="doppi-user-btn">
+                    <div id="doppi-avatar">U</div>
+                    <span id="doppi-username"></span>
+                    <svg id="doppi-chevron" xmlns="http://www.w3.org/2000/svg" width="12" height="12"
+                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <polyline points="6 9 12 15 18 9" />
+                    </svg>
+                </button>
+
+                <div id="doppi-dropdown">
+                    <div id="doppi-dd-header">
+                        <div class="doppi-dd-avatar-lg" id="doppi-dd-avatar-lg">U</div>
+                        <div class="doppi-dd-info">
+                            <div id="doppi-dd-name">User</div>
+                            <div id="doppi-dd-email"><a href="/cdn-cgi/l/email-protection" class="__cf_email__"
+                                    data-cfemail="370877524f565a475b521954585a">[email&#160;protected]</a></div>
+                        </div>
+                    </div>
+                    <div id="doppi-dd-body">
+                        <a href="/profile" class="doppi-dd-item translatable" data-original="Profile">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                                <circle cx="12" cy="7" r="4" />
+                            </svg>
+                            Profile
+                        </a>
+                        <a href="/settings" class="doppi-dd-item translatable" data-original="Settings">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path
+                                    d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+                                <circle cx="12" cy="12" r="3" />
+                            </svg>
+                            Settings
+                        </a>
+                        <a href="/mycenter" class="doppi-dd-item translatable" id="doppi-dd-center" style="display:none"
+                            data-original="My Center">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M12 7v14" />
+                                <path
+                                    d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3" />
+                            </svg>
+                            My Center
+                        </a>
+                        <a href="/manger-panel" class="doppi-dd-item translatable" id="doppi-dd-manager"
+                            style="display:none" data-original="Dashboard Manager">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M3 12h18" />
+                                <path d="M3 6h18" />
+                                <path d="M3 18h18" />
+                            </svg>
+                            Dashboard Manager
+                        </a>
+                        <!-- If have owner, HeadAdmin -->
+                        <a href="/admin" class="doppi-dd-item translatable" id="doppi-dd-admin" style="display:none"
+                            data-original="Admin Panel">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z" />
+                                <path d="M2.05 12h19.9" />
+                                <path d="M12 2.05v19.9" />
+                            </svg>
+                            Admin Panel
+                        </a>
+                        <div id="doppi-dd-divider"></div>
+                        <button class="doppi-dd-item translatable" id="doppi-dd-logout" onclick="doppiLogout()"
+                            data-original="Logout">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                                <polyline points="16 17 21 12 16 7" />
+                                <line x1="21" x2="9" y1="12" y2="12" />
+                            </svg>
+                            Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <button class="doppi-icon-btn" id="doppi-mobile-toggle" style="display:none">
+                <svg id="doppi-mobile-icon" xmlns="http://www.w3.org/2000/svg" width="17" height="17"
+                    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <line x1="4" x2="20" y1="12" y2="12" />
+                    <line x1="4" x2="20" y1="6" y2="6" />
+                    <line x1="4" x2="20" y1="18" y2="18" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- Mobile Nav -->
+    <div id="doppi-mobile-menu">
+        <nav id="doppi-mobile-nav">
+            d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0
+            1-2-2z" />
+            </svg>Home</a>
+            <a class="doppi-mobile-item translatable" href="/news" data-original="News"><svg
+                    xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h10l4 4v10a2 2 0 0 1-2 2z" />
+                    <path d="M14 2v6h6" />
+                    <path d="M16 13H8" />
+                    <path d="M16 17H8" />
+                    <path d="M10 9H8" />
+                </svg>News</a>
+            <a class="doppi-mobile-item translatable" href="/Tests" data-original="Tests"><svg
+                    xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 17h.01" />
+                    <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z" />
+                    <path d="M9.1 9a3 3 0 0 1 5.82 1c0 2-3 3-3 3" />
+                </svg>Tests</a>
+            <a class="doppi-mobile-item translatable" href="/Courses" data-original="Courses"><svg
+                    xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 7v14" />
+                    <path
+                        d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" />
+                </svg>Courses</a>
+            <a class="doppi-mobile-item translatable" href="/Reels" data-original="Reels"><svg
+                    xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="18" height="18" x="3" y="3" rx="2" />
+                    <path d="M7 3v18" />
+                    <path d="M3 7.5h4" />
+                    <path d="M3 12h18" />
+                    <path d="M3 16.5h4" />
+                    <path d="M17 3v18" />
+                    <path d="M17 7.5h4" />
+                    <path d="M17 16.5h4" />
+                </svg>Reels</a>
+            <a class="doppi-mobile-item translatable" href="/Centers" data-original="Centers"><svg
+                    xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" />
+                    <path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" />
+                    <path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" />
+                    <path d="M10 6h4" />
+                    <path d="M10 10h4" />
+                    <path d="M10 14h4" />
+                    <path d="M10 18h4" />
+                </svg>Centers</a>
+            <a class="doppi-mobile-item translatable" href="/Olympiads" data-original="Olympiads"><svg
+                    xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+                    <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+                    <path d="M4 22h16" />
+                    <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+                    <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+                    <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+                </svg>Olympiads</a>
+            <a class="doppi-mobile-item translatable" href="/Games" data-original="Games"><svg
+                    xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="6" x2="10" y1="11" y2="11" />
+                    <line x1="8" x2="8" y1="9" y2="13" />
+                    <line x1="15" x2="15.01" y1="12" y2="12" />
+                    <line x1="18" x2="18.01" y1="10" y2="10" />
+                    <path
+                        d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z" />
+                </svg>Games</a>
+            <a class="doppi-mobile-item translatable" href="/Authors" data-original="Authors"><svg
+                    xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                </svg>Authors</a>
+        </nav>
+    </div>
+</div>
+
+<!-- Translation Loading Indicator -->
+<div id="doppi-translate-loading">
+    <div class="spinner-sm"></div>
+    <span class="translatable" data-original="Translating...">Translating...</span>
+</div>
+
+<!-- Screenshot tool -->
+<div id="doppi-ss-overlay"></div>
+<div id="doppi-ss-box"></div>
+<div id="doppi-ss-hint">
+    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#06b6d4"
+        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 3a2 2 0 0 0-2 2" />
+        <path d="M19 3a2 2 0 0 1 2 2" />
+        <path d="M21 19a2 2 0 0 1-2 2" />
+        <path d="M5 21a2 2 0 0 1-2-2" />
+        <path d="M9 3h1" />
+        <path d="M9 21h1" />
+        <path d="M14 3h1" />
+        <path d="M14 21h1" />
+        <path d="M3 9v1" />
+        <path d="M21 9v1" />
+        <path d="M3 14v1" />
+        <path d="M21 14v1" />
+    </svg>
+    <span class="translatable" data-original="Click and drag to select · Esc to cancel">Click and drag to select · Esc
+        to cancel</span>
+</div>
+
+<!-- Analysis modal -->
+<div id="doppi-explain-modal">
+    <div id="doppi-explain-box">
+        <div id="doppi-explain-header">
+            <h2 class="translatable" data-original="Image Analysis">Image Analysis</h2>
+            <button id="doppi-explain-close" onclick="doppiCloseExplain()">×</button>
+        </div>
+        <div id="doppi-explain-scroll">
+            <div id="doppi-explain-content">
+                <div class="doppi-loading">
+                    <div class="doppi-spinner"></div>
+                    <p class="translatable" data-original="Analyzing image...">Analyzing image...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/markdown-it@13.0.1/dist/markdown-it.min.js"></script>
+<script>
+
+    (function () {
+        'use strict';
+        if (window.__doppiHeaderInit) return;
+        window.__doppiHeaderInit = true;
+
+        const langBtn = document.getElementById('doppi-lang-btn');
+        const langDropdown = document.getElementById('doppi-lang-dropdown');
+        const langChevron = document.getElementById('doppi-lang-chevron');
+        const langFlag = document.getElementById('doppi-lang-flag');
+        const langText = document.getElementById('doppi-lang-text');
+        const langItems = document.querySelectorAll('.doppi-lang-item');
+        const loadingIndicator = document.getElementById('doppi-translate-loading');
+
+        // Toggle language dropdown
+        langBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isOpen = langDropdown.classList.toggle('active');
+            langChevron.classList.toggle('open', isOpen);
+        });
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', () => {
+            langDropdown.classList.remove('active');
+            langChevron.classList.remove('open');
+        });
+
+        // Handle language selection
+        langItems.forEach(item => {
+            item.addEventListener('click', async (e) => {
+                e.stopPropagation();
+
+                const lang = item.dataset.lang;
+                const flag = item.dataset.flag;
+
+                // Close dropdown
+                langDropdown.classList.remove('active');
+                langChevron.classList.remove('open');
+
+                // Save the new language and reload
+                changeLanguage(lang, flag);
+            });
+        });
+
+        // ==========================================
+        // LANGUAGE CHANGE WITH RELOAD
+        // ==========================================
+
+        function changeLanguage(lang, flag) {
+            // Save the new language before reload
+            localStorage.setItem('doppi_current_lang', lang);
+            localStorage.setItem('doppi_current_flag', flag);
+
+            // Reload the page to apply language cleanly
+            location.reload();
+        }
+
+        // ==========================================
+        // ULTRA-FAST GOOGLE TRANSLATE API
+        // ==========================================
+
+        let currentLang = 'en';
+        let isTranslating = false;
+
+        // Load saved language on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedLang = localStorage.getItem('doppi_current_lang');
+            const savedFlag = localStorage.getItem('doppi_current_flag');
+
+            if (savedLang && savedLang !== 'en') {
+                const langItem = document.querySelector(`.doppi-lang-item[data-lang="${savedLang}"]`);
+                if (langItem) {
+                    // Update UI to show selected language
+                    langItems.forEach(i => i.classList.remove('active'));
+                    langItem.classList.add('active');
+
+                    if (savedFlag) {
+                        langFlag.textContent = savedFlag;
+                    } else {
+                        langFlag.textContent = langItem.dataset.flag;
+                    }
+                    langText.textContent = savedLang.toUpperCase();
+                }
+
+                // Translate the page
+                setTimeout(() => translatePageFast(savedLang), 50);
+            }
+        });
+
+        async function translatePageFast(targetLang) {
+            if (targetLang === currentLang || isTranslating) return;
+
+            console.log(`[Translation] Fast translate to ${targetLang}`);
+            isTranslating = true;
+            loadingIndicator.classList.add('active');
+
+            if (targetLang === 'en') {
+                restoreOriginal();
+                localStorage.removeItem('doppi_current_lang');
+                currentLang = 'en';
+                isTranslating = false;
+                loadingIndicator.classList.remove('active');
+                return;
+            }
+
+            try {
+                localStorage.setItem('doppi_current_lang', targetLang);
+
+                // Get ALL translatable elements
+                const elements = document.querySelectorAll('.translatable');
+                const textNodes = [];
+
+                // Also get all text nodes in body
+                const walker = document.createTreeWalker(
+                    document.body,
+                    NodeFilter.SHOW_TEXT,
+                    {
+                        acceptNode: function (node) {
+                            const text = node.textContent.trim();
+                            if (!text || text.length < 2) return NodeFilter.FILTER_REJECT;
+
+                            const parent = node.parentElement;
+                            if (!parent) return NodeFilter.FILTER_REJECT;
+
+                            const tagName = parent.tagName;
+                            if (tagName === 'SCRIPT' || tagName === 'STYLE') {
+                                return NodeFilter.FILTER_REJECT;
+                            }
+
+                            // Skip if already marked as translatable
+                            if (parent.classList.contains('translatable')) {
+                                return NodeFilter.FILTER_REJECT;
+                            }
+
+                            if (parent.closest('svg, #doppi-lang-dropdown')) {
+                                return NodeFilter.FILTER_REJECT;
+                            }
+
+                            return NodeFilter.FILTER_ACCEPT;
+                        }
+                    }
+                );
+
+                let node;
+                while (node = walker.nextNode()) {
+                    const text = node.textContent.trim();
+                    if (text.length >= 2) {
+                        textNodes.push({ node, text });
+                    }
+                }
+
+                // Collect all texts
+                const allTexts = [];
+                const allElements = [];
+
+                // Add marked translatable elements
+                elements.forEach(el => {
+                    const original = el.dataset.original || el.textContent.trim();
+                    if (original && original.length >= 2) {
+                        allTexts.push(original);
+                        allElements.push({ type: 'element', el, original });
+                    }
+                });
+
+                // Add text nodes
+                textNodes.forEach(({ node, text }) => {
+                    allTexts.push(text);
+                    allElements.push({ type: 'node', node, text });
+                });
+
+                console.log(`[Translation] Translating ${allTexts.length} items`);
+
+                // Translate in MASSIVE batches using Google Translate API
+                const translations = await translateBulk(allTexts, targetLang);
+
+                // Apply translations
+                translations.forEach((translation, i) => {
+                    const item = allElements[i];
+                    if (!item || !translation) return;
+
+                    if (item.type === 'element') {
+                        item.el.textContent = translation;
+                    } else {
+                        item.node.textContent = translation;
+                    }
+                });
+
+                currentLang = targetLang;
+                console.log(`[Translation] Complete!`);
+            } catch (error) {
+                console.error('[Translation] Error:', error);
+                doppiToast('Translation failed', true);
+            } finally {
+                isTranslating = false;
+                loadingIndicator.classList.remove('active');
+            }
+        }
+
+        async function translateBulk(texts, targetLang) {
+            // Use Google Translate API - FAST batch translation
+            const batchSize = 50; // Large batches
+            const results = new Array(texts.length);
+            const promises = [];
+
+            for (let i = 0; i < texts.length; i += batchSize) {
+                const batch = texts.slice(i, i + batchSize);
+                const startIdx = i;
+
+                // Fire all batches in parallel
+                promises.push(
+                    (async () => {
+                        try {
+                            // Join texts with special separator
+                            const combined = batch.join('|||');
+                            const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${targetLang}&dt=t&q=${encodeURIComponent(combined)}`;
+
+                            const response = await fetch(url);
+                            const data = await response.json();
+
+                            // Parse response
+                            let translated = '';
+                            if (data && data[0]) {
+                                data[0].forEach(item => {
+                                    if (item[0]) translated += item[0];
+                                });
+                            }
+
+                            // Split back
+                            const translatedBatch = translated.split('|||');
+                            translatedBatch.forEach((tr, j) => {
+                                results[startIdx + j] = tr.trim() || batch[j];
+                            });
+                        } catch (e) {
+                            // Fallback - keep original
+                            batch.forEach((text, j) => {
+                                results[startIdx + j] = text;
+                            });
+                        }
+                    })()
+                );
+            }
+
+            await Promise.all(promises);
+            return results;
+        }
+
+        function restoreOriginal() {
+            // Clear saved language and reload to English
+            localStorage.removeItem('doppi_current_lang');
+            localStorage.removeItem('doppi_current_flag');
+            location.reload();
+        }
+
+        /* ── Responsive ── */
+        function applyLayout() {
+            const w = window.innerWidth;
+            const el = id => document.getElementById(id);
+            if (el('doppi-desktop-nav')) el('doppi-desktop-nav').style.display = w >= 1100 ? 'flex' : 'none';
+            if (el('doppi-mobile-toggle')) el('doppi-mobile-toggle').style.display = w < 1100 ? 'inline-flex' : 'none';
+            if (el('doppi-username')) el('doppi-username').style.display = w >= 768 ? 'block' : 'none';
+            if (el('doppi-logo-text')) el('doppi-logo-text').style.display = w >= 440 ? 'block' : 'none';
+            const sep = document.querySelector('.doppi-btn-sep');
+            if (sep) sep.style.display = w >= 480 ? 'block' : 'none';
+        }
+        applyLayout();
+        window.addEventListener('resize', applyLayout);
+
+        /* ── Scroll shrink ── */
+        const navBar = document.getElementById('doppi-nav-bar');
+        window.addEventListener('scroll', () => {
+            navBar.classList.toggle('scrolled', window.scrollY > 20);
+        }, { passive: true });
+
+        /* ── Active link ── */
+        const path = window.location.pathname;
+        document.querySelectorAll('.doppi-nav-link, .doppi-mobile-item').forEach(a => {
+            const h = a.getAttribute('href');
+            if (!h) return;
+            const isHome = (h === '/Home' || h === '/') && (path === '/' || path === '/Home');
+            const isOther = h !== '/' && h !== '/Home' && path.startsWith(h);
+            if (isHome || isOther) a.classList.add('active');
+        });
+
+        /* ── User profile ── */
+        function setProfile(name, email) {
+            const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+            const fl = (name || 'U').charAt(0).toUpperCase();
+            set('doppi-avatar', fl);
+            set('doppi-dd-avatar-lg', fl);
+            set('doppi-username', name || '');
+            set('doppi-dd-name', name || 'User');
+            set('doppi-dd-email', email || '?@example.com');
+        }
+        fetch('/getinfo').then(r => r.json()).then(d => {
+            setProfile(d.name, d.email);
+            const show = (id, v) => { const e = document.getElementById(id); if (e) e.style.display = v ? 'flex' : 'none'; };
+            show('doppi-dd-manager', d.role === 'manger');
+            show('doppi-dd-admin', d.role === 'owner' || d.role === 'headadmin');
+            show('doppi-dd-center', d.role === 'center');
+            if (d.notifications > 0) {
+                const b = document.getElementById('doppi-notif-badge');
+                if (b) { b.textContent = d.notifications > 99 ? '99+' : d.notifications; b.classList.add('visible'); }
+            }
+        }).catch(() => setProfile('User', ''));
+
+        /* ── Dropdown ── */
+        const userBtn = document.getElementById('doppi-user-btn');
+        const dropdown = document.getElementById('doppi-dropdown');
+        const chevron = document.getElementById('doppi-chevron');
+        userBtn && userBtn.addEventListener('click', e => {
+            e.stopPropagation();
+            const open = dropdown.classList.toggle('active');
+            chevron.classList.toggle('open', open);
+        });
+        document.addEventListener('click', () => {
+            dropdown && dropdown.classList.remove('active');
+            chevron && chevron.classList.remove('open');
+        });
+
+        /* ── Mobile menu ── */
+        const mobBtn = document.getElementById('doppi-mobile-toggle');
+        const mobMenu = document.getElementById('doppi-mobile-menu');
+        const mobIcon = document.getElementById('doppi-mobile-icon');
+        mobBtn && mobBtn.addEventListener('click', () => {
+            const open = mobMenu.classList.toggle('active');
+            mobIcon.innerHTML = open
+                ? '<line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/>'
+                : '<line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/>';
+        });
+
+        /* ══════════════════════════════════════
+           SCREENSHOT TOOL
+        ══════════════════════════════════════ */
+        const md = window.markdownit ? window.markdownit({ html: true, linkify: true, typographer: true }) : null;
+        const overlay = document.getElementById('doppi-ss-overlay');
+        const selBox = document.getElementById('doppi-ss-box');
+        const hint = document.getElementById('doppi-ss-hint');
+        const ssBtn = document.getElementById('doppi-ss-btn');
+        const modal = document.getElementById('doppi-explain-modal');
+        const content = document.getElementById('doppi-explain-content');
+        let ssMode = false, selecting = false, selStart = null;
+
+        function deactivateSS() {
+            ssMode = false; selecting = false; selStart = null;
+            overlay.classList.remove('active');
+            hint.classList.remove('active');
+            selBox.classList.remove('drawing');
+            selBox.style.width = '0';
+            selBox.style.height = '0';
+            if (ssBtn) ssBtn.classList.remove('screenshot-active');
+        }
+
+        ssBtn && ssBtn.addEventListener('click', () => {
+            ssMode = !ssMode;
+            if (ssMode) {
+                ssBtn.classList.add('screenshot-active');
+                setTimeout(() => {
+                    overlay.classList.add('active');
+                    hint.classList.add('active');
+                }, 120);
+            } else {
+                deactivateSS();
+            }
+        });
+
+        overlay.addEventListener('mousedown', e => {
+            if (!ssMode) return;
+            e.preventDefault();
+            selecting = true;
+            selStart = { x: e.clientX, y: e.clientY };
+            Object.assign(selBox.style, {
+                left: e.clientX + 'px', top: e.clientY + 'px',
+                width: '0', height: '0'
+            });
+            selBox.classList.add('drawing');
+        });
+
+        overlay.addEventListener('mousemove', e => {
+            if (!selecting || !selStart) return;
+            selBox.style.left = Math.min(e.clientX, selStart.x) + 'px';
+            selBox.style.top = Math.min(e.clientY, selStart.y) + 'px';
+            selBox.style.width = Math.abs(e.clientX - selStart.x) + 'px';
+            selBox.style.height = Math.abs(e.clientY - selStart.y) + 'px';
+        });
+
+        overlay.addEventListener('mouseup', async e => {
+            if (!selecting || !selStart) return;
+            selecting = false;
+            const w = Math.abs(e.clientX - selStart.x);
+            const h = Math.abs(e.clientY - selStart.y);
+            if (w < 20 || h < 20) {
+                doppiToast('Select larger area', true);
+                deactivateSS();
+                return;
+            }
+            const x = Math.min(e.clientX, selStart.x);
+            const y = Math.min(e.clientY, selStart.y);
+            deactivateSS();
+            await new Promise(r => setTimeout(r, 120));
+            captureRegion(x, y, w, h);
+        });
+
+        async function captureRegion(x, y, w, h) {
+            const navEl = document.getElementById('doppi-nav-bar');
+            if (navEl) navEl.style.visibility = 'hidden';
+
+            try {
+                const canvas = await html2canvas(document.body, {
+                    x: x + window.scrollX,
+                    y: y + window.scrollY,
+                    width: w,
+                    height: h,
+                    scale: window.devicePixelRatio || 1,
+                    useCORS: true,
+                    allowTaint: true,
+                    logging: false,
+                    backgroundColor: null,
+                    ignoreElements: el => el.id === 'doppi-nav-bar' || el.id === 'doppi-ss-overlay' || el.id === 'doppi-ss-box' || el.id === 'doppi-ss-hint'
+                });
+
+                if (!canvas || canvas.width === 0 || canvas.height === 0) {
+                    throw new Error('Empty canvas');
+                }
+
+                canvas.toBlob(blob => {
+                    if (!blob) {
+                        doppiToast('Capture failed', true);
+                        return;
+                    }
+                    uploadBlob(blob);
+                }, 'image/png');
+
+            } catch (err) {
+                console.error('[Screenshot]', err);
+                doppiToast('Capture failed', true);
+            } finally {
+                if (navEl) navEl.style.visibility = '';
+            }
+        }
+
+        async function uploadBlob(blob) {
+            showModal();
+            const fd = new FormData();
+            fd.append('screenshot', blob, 'screenshot.png');
+            try {
+                const res = await fetch('/uploadscreenshot', { method: 'POST', body: fd });
+                if (!res.ok) throw new Error('Upload failed');
+                const data = await res.json();
+                if (!data.explanation) throw new Error('No explanation');
+                if (md) {
+                    content.innerHTML = md.render(data.explanation);
+                    content.classList.add('md');
+                } else {
+                    content.textContent = data.explanation;
+                    content.classList.remove('md');
+                }
+            } catch (err) {
+                content.innerHTML = `<div style="text-align:center;padding:24px"><div style="font-size:2rem;margin-bottom:12px">⚠️</div><div style="color:#f87171;font-weight:600">Upload Failed</div></div>`;
+            }
+        }
+
+        function showModal() {
+            content.innerHTML = `<div class="doppi-loading"><div class="doppi-spinner"></div><p>Analyzing...</p></div>`;
+            modal.classList.add('active');
+        }
+
+        modal.addEventListener('click', e => {
+            if (e.target === modal) doppiCloseExplain();
+        });
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                if (ssMode) { deactivateSS(); return; }
+                doppiCloseExplain();
+            }
+        });
+
+        window.doppiToast = function (msg, isError, duration = 2500) {
+            const t = document.createElement('div');
+            t.textContent = msg;
+            Object.assign(t.style, {
+                position: 'fixed', bottom: '32px', left: '50%', transform: 'translateX(-50%)',
+                background: 'rgba(8,12,24,0.95)',
+                border: `1px solid ${isError ? 'rgba(248,113,113,0.3)' : 'rgba(6,182,212,0.3)'}`,
+                color: isError ? '#fca5a5' : '#67e8f9',
+                borderRadius: '32px', padding: '10px 24px', fontSize: '13px', zIndex: '10002',
+                fontFamily: "'Outfit',sans-serif", fontWeight: '500', transition: 'opacity .3s'
+            });
+            document.body.appendChild(t);
+            setTimeout(() => { t.style.opacity = '0'; }, duration - 400);
+            setTimeout(() => t.remove(), duration);
+        };
+    })();
+
+    function doppiLogout() {
+        if (confirm('Are you sure you sure you want to logout?')) window.location.href = '/logout';
+    }
+    function doppiCloseExplain() {
+        const m = document.getElementById('doppi-explain-modal');
+        if (m) m.classList.remove('active');
+    }
+</script>

@@ -1,0 +1,704 @@
+{% include 'header.html' %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>✕ ○ XOXO</title>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #05080f;
+  --bg2: #080d18;
+  --grid: #0f1e3a;
+  --x-col: #ff2d6b;
+  --o-col: #00e5ff;
+  --x-glow: rgba(255,45,107,0.5);
+  --o-glow: rgba(0,229,255,0.5);
+  --line-col: #1a3060;
+  --win-col: #ffe600;
+  --win-glow: rgba(255,230,0,0.6);
+  --text: #c8d8f8;
+  --muted: #3a5080;
+  --panel: #080e1e;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Silkscreen', monospace;
+  color: var(--text);
+  overflow: hidden;
+  position: relative;
+  font-variant-numeric: oldstyle-nums;
+}
+
+/* CRT scanlines */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 3px,
+    rgba(0,0,0,0.12) 3px,
+    rgba(0,0,0,0.12) 4px
+  );
+  pointer-events: none;
+  z-index: 999;
+}
+
+/* Vignette */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse 75% 75% at 50% 50%, transparent 40%, rgba(0,0,0,0.75) 100%);
+  pointer-events: none;
+  z-index: 998;
+}
+
+/* Floating background particles */
+.stars {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+.star {
+  position: absolute;
+  border-radius: 50%;
+  animation: twinkle linear infinite;
+}
+@keyframes twinkle {
+  0%,100% { opacity: 0.1; }
+  50% { opacity: 0.5; }
+}
+
+/* ── TITLE ── */
+.title-block {
+  position: relative;
+  z-index: 10;
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.title {
+  font-family: 'VT323', monospace;
+  font-size: clamp(3rem, 8vw, 5rem);
+  letter-spacing: 0.12em;
+  line-height: 1;
+  color: var(--text);
+  text-shadow:
+    0 0 10px var(--o-col),
+    0 0 30px rgba(0,229,255,0.3);
+  animation: title-flicker 6s ease-in-out infinite;
+}
+.title .x { color: var(--x-col); text-shadow: 0 0 10px var(--x-col), 0 0 30px rgba(255,45,107,0.4); }
+.title .o { color: var(--o-col); text-shadow: 0 0 10px var(--o-col), 0 0 30px rgba(0,229,255,0.4); }
+
+@keyframes title-flicker {
+  0%,96%,98%,100% { opacity: 1; }
+  97% { opacity: 0.6; }
+  99% { opacity: 0.85; }
+}
+
+.subtitle {
+  font-size: 0.55rem;
+  letter-spacing: 0.4em;
+  color: var(--muted);
+  margin-top: 6px;
+  text-transform: uppercase;
+}
+
+/* ── SCORE BAR ── */
+.score-bar {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 20px;
+  background: var(--panel);
+  border: 1px solid var(--line-col);
+  padding: 10px 20px;
+  border-radius: 3px;
+}
+
+.score-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 64px;
+}
+
+.score-label {
+  font-size: 0.5rem;
+  letter-spacing: 0.2em;
+  color: var(--muted);
+}
+
+.score-val {
+  font-family: 'VT323', monospace;
+  font-size: 2rem;
+  line-height: 1;
+  transition: all 0.2s;
+}
+.score-val.x-score { color: var(--x-col); text-shadow: 0 0 8px var(--x-col); }
+.score-val.o-score { color: var(--o-col); text-shadow: 0 0 8px var(--o-col); }
+.score-val.tie-score { color: var(--muted); }
+
+.score-divider {
+  width: 1px;
+  height: 36px;
+  background: var(--line-col);
+}
+
+/* ── GAME BOARD ── */
+.board-container {
+  position: relative;
+  z-index: 10;
+}
+
+#board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  position: relative;
+  width: min(340px, 90vw);
+  height: min(340px, 90vw);
+}
+
+/* SVG grid lines drawn on canvas */
+.grid-lines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  z-index: 2;
+  transition: background 0.15s;
+  aspect-ratio: 1;
+}
+
+.cell::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border-radius: 4px;
+  background: transparent;
+  transition: background 0.15s;
+}
+
+.cell:hover::before:not(.taken) {
+  background: rgba(255,255,255,0.02);
+}
+
+.cell.hoverable:hover::before {
+  background: rgba(255,255,255,0.03);
+}
+
+/* X and O drawn via SVG */
+.cell svg {
+  width: 62%;
+  height: 62%;
+  position: relative;
+  z-index: 3;
+}
+
+/* X strokes */
+.x-path {
+  stroke: var(--x-col);
+  stroke-width: 6;
+  stroke-linecap: round;
+  fill: none;
+  filter: drop-shadow(0 0 6px var(--x-col));
+  stroke-dasharray: 200;
+  stroke-dashoffset: 200;
+  animation: draw-stroke 0.3s ease forwards;
+}
+
+/* O stroke */
+.o-path {
+  stroke: var(--o-col);
+  stroke-width: 6;
+  stroke-linecap: round;
+  fill: none;
+  filter: drop-shadow(0 0 6px var(--o-col));
+  stroke-dasharray: 300;
+  stroke-dashoffset: 300;
+  animation: draw-stroke 0.4s ease forwards;
+}
+
+@keyframes draw-stroke {
+  to { stroke-dashoffset: 0; }
+}
+
+/* Win line overlay */
+#win-line {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+.win-stroke {
+  stroke: var(--win-col);
+  stroke-width: 5;
+  stroke-linecap: round;
+  fill: none;
+  filter: drop-shadow(0 0 8px var(--win-col)) drop-shadow(0 0 20px var(--win-col));
+  stroke-dasharray: 600;
+  stroke-dashoffset: 600;
+  animation: draw-win 0.5s ease forwards;
+}
+@keyframes draw-win { to { stroke-dashoffset: 0; } }
+
+/* ── STATUS ── */
+.status-row {
+  position: relative;
+  z-index: 10;
+  margin-top: 20px;
+  text-align: center;
+  min-height: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+#status-msg {
+  font-family: 'VT323', monospace;
+  font-size: 1.6rem;
+  letter-spacing: 0.1em;
+  transition: all 0.3s;
+  animation: msg-in 0.3s ease;
+}
+@keyframes msg-in { from{transform:translateY(-8px);opacity:0} to{transform:translateY(0);opacity:1} }
+
+#status-msg.x-turn { color: var(--x-col); text-shadow: 0 0 12px var(--x-col); }
+#status-msg.o-turn { color: var(--o-col); text-shadow: 0 0 12px var(--o-col); }
+#status-msg.win { color: var(--win-col); text-shadow: 0 0 12px var(--win-col); animation: win-pulse 0.8s ease infinite alternate; }
+#status-msg.draw { color: var(--muted); }
+@keyframes win-pulse { from{text-shadow:0 0 8px var(--win-col)} to{text-shadow:0 0 28px var(--win-col),0 0 50px var(--win-glow)} }
+
+/* ── CONTROLS ── */
+.controls {
+  position: relative;
+  z-index: 10;
+  margin-top: 18px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.btn {
+  font-family: 'Silkscreen', monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.15em;
+  padding: 9px 16px;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: all 0.12s;
+  border: 1px solid var(--line-col);
+  background: var(--panel);
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.btn:hover { border-color: var(--text); color: var(--text); }
+.btn.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+.btn.restart {
+  background: transparent;
+  border-color: var(--x-col);
+  color: var(--x-col);
+  box-shadow: 0 0 10px rgba(255,45,107,0.15);
+}
+.btn.restart:hover { background: rgba(255,45,107,0.1); box-shadow: 0 0 18px rgba(255,45,107,0.3); }
+
+.diff-group { display: flex; gap: 0; }
+.diff-group .btn { border-radius: 0; margin-right: -1px; }
+.diff-group .btn:first-child { border-radius: 2px 0 0 2px; }
+.diff-group .btn:last-child { border-radius: 0 2px 2px 0; margin-right: 0; }
+.diff-group .btn.active { z-index: 1; background: var(--o-col); border-color: var(--o-col); color: #000; box-shadow: 0 0 12px rgba(0,229,255,0.3); }
+
+/* ── AI THINKING ── */
+.ai-thinking {
+  font-size: 0.52rem;
+  color: var(--o-col);
+  letter-spacing: 0.3em;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.ai-thinking.show { opacity: 1; animation: blink-dots 1s steps(3) infinite; }
+@keyframes blink-dots {
+  0% { content: 'AI THINKING.  '; }
+  33% { opacity: 0.6; }
+  66% { opacity: 1; }
+}
+
+/* Cell flash on win */
+.cell.win-cell::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 4px;
+  background: rgba(255,230,0,0.08);
+  animation: win-cell-pulse 0.8s ease-in-out infinite alternate;
+}
+@keyframes win-cell-pulse {
+  from { background: rgba(255,230,0,0.04); }
+  to { background: rgba(255,230,0,0.14); }
+}
+</style>
+</head>
+<body>
+
+<!-- Stars bg -->
+<div class="stars" id="stars"></div>
+
+<div class="title-block">
+  <div class="title"><span class="x">X</span> <span class="o">O</span> <span class="x">X</span> <span class="o">O</span></div>
+  <div class="subtitle translatable" data-original="single player · vs ai">single player · vs ai</div>
+</div>
+
+<!-- Score -->
+<div class="score-bar">
+  <div class="score-block">
+    <div class="score-label translatable" data-original="YOU (X)">YOU (X)</div>
+    <div class="score-val x-score" id="score-x">0</div>
+  </div>
+  <div class="score-divider"></div>
+  <div class="score-block">
+    <div class="score-label translatable" data-original="TIES">TIES</div>
+    <div class="score-val tie-score" id="score-t">0</div>
+  </div>
+  <div class="score-divider"></div>
+  <div class="score-block">
+    <div class="score-label translatable" data-original="AI (O)">AI (O)</div>
+    <div class="score-val o-score" id="score-o">0</div>
+  </div>
+</div>
+
+<!-- Board -->
+<div class="board-container">
+  <svg class="grid-lines" viewBox="0 0 340 340" xmlns="http://www.w3.org/2000/svg">
+    <!-- Vertical lines -->
+    <line x1="113" y1="12" x2="113" y2="328" stroke="#1a3060" stroke-width="2" stroke-linecap="round"/>
+    <line x1="227" y1="12" x2="227" y2="328" stroke="#1a3060" stroke-width="2" stroke-linecap="round"/>
+    <!-- Horizontal lines -->
+    <line x1="12" y1="113" x2="328" y2="113" stroke="#1a3060" stroke-width="2" stroke-linecap="round"/>
+    <line x1="12" y1="227" x2="328" y2="227" stroke="#1a3060" stroke-width="2" stroke-linecap="round"/>
+  </svg>
+
+  <svg id="win-line" viewBox="0 0 340 340" xmlns="http://www.w3.org/2000/svg"></svg>
+
+  <div id="board">
+    <!-- 9 cells generated by JS -->
+  </div>
+</div>
+
+<!-- Status -->
+<div class="status-row">
+  <div id="status-msg" class="x-turn translatable" data-original="YOUR TURN">YOUR TURN</div>
+  <div class="ai-thinking translatable" id="ai-thinking" data-original="AI THINKING...">AI THINKING...</div>
+</div>
+
+<!-- Controls -->
+<div class="controls">
+  <div class="diff-group">
+    <button class="btn translatable" data-original="EASY" onclick="setDiff('easy',this)">EASY</button>
+    <button class="btn active translatable" data-original="MED" onclick="setDiff('medium',this)">MED</button>
+    <button class="btn translatable" data-original="HARD" onclick="setDiff('hard',this)">HARD</button>
+  </div>
+  <button class="btn restart translatable" data-original="NEW GAME" onclick="resetGame()">↺ NEW GAME</button>
+</div>
+
+<script>
+// ── Stars background ──────────────────────────────────
+const starsEl = document.getElementById('stars');
+for (let i = 0; i < 60; i++) {
+  const s = document.createElement('div');
+  s.className = 'star';
+  const size = 1 + Math.random() * 2;
+  s.style.cssText = `
+    width:${size}px; height:${size}px;
+    left:${Math.random()*100}%;
+    top:${Math.random()*100}%;
+    background:${Math.random()>0.5?'#00e5ff':'#ff2d6b'};
+    opacity:${0.1+Math.random()*0.3};
+    animation-duration:${2+Math.random()*4}s;
+    animation-delay:${Math.random()*4}s;
+  `;
+  starsEl.appendChild(s);
+}
+
+// ── Game State ────────────────────────────────────────
+const WINS = [
+  [0,1,2],[3,4,5],[6,7,8], // rows
+  [0,3,6],[1,4,7],[2,5,8], // cols
+  [0,4,8],[2,4,6]          // diags
+];
+
+// Win line coordinates [x1,y1, x2,y2] in 340x340 viewBox
+const WIN_COORDS = [
+  [12,57,328,57],   // row 0
+  [12,170,328,170], // row 1
+  [12,283,328,283], // row 2
+  [57,12,57,328],   // col 0
+  [170,12,170,328], // col 1
+  [283,12,283,328], // col 2
+  [18,18,322,322],  // diag TL-BR
+  [322,18,18,322],  // diag TR-BL
+];
+
+const G = {
+  board: Array(9).fill(null), // null|'X'|'O'
+  turn: 'X',          // X = human, O = AI
+  over: false,
+  diff: 'medium',
+  score: {X:0,O:0,T:0},
+  aiDelay: null,
+};
+
+// ── Board render ──────────────────────────────────────
+function buildBoard() {
+  const el = document.getElementById('board');
+  el.innerHTML = '';
+  for (let i = 0; i < 9; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'cell hoverable';
+    cell.dataset.i = i;
+    cell.addEventListener('click', () => onCellClick(i));
+    el.appendChild(cell);
+  }
+}
+
+function renderCell(i, mark, animate=true) {
+  const cell = document.querySelector(`.cell[data-i="${i}"]`);
+  if (!cell) return;
+  cell.classList.remove('hoverable');
+  cell.innerHTML = '';
+
+  if (mark === 'X') {
+    cell.innerHTML = `
+      <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <line class="x-path" x1="15" y1="15" x2="65" y2="65"/>
+        <line class="x-path" x1="65" y1="15" x2="15" y2="65" style="animation-delay:0.08s"/>
+      </svg>`;
+  } else if (mark === 'O') {
+    cell.innerHTML = `
+      <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <circle class="o-path" cx="40" cy="40" r="26"/>
+      </svg>`;
+  }
+}
+
+// ── Click handler ─────────────────────────────────────
+function onCellClick(i) {
+  if (G.over || G.turn !== 'X' || G.board[i]) return;
+  placeMove(i, 'X');
+}
+
+function placeMove(i, mark) {
+  G.board[i] = mark;
+  renderCell(i, mark);
+
+  const win = checkWin(G.board, mark);
+  if (win) {
+    endGame(mark, win);
+    return;
+  }
+  if (G.board.every(v => v)) {
+    endGame(null, null);
+    return;
+  }
+
+  G.turn = mark === 'X' ? 'O' : 'X';
+  updateStatus();
+
+  if (G.turn === 'O') {
+    const thinking = document.getElementById('ai-thinking');
+    thinking.classList.add('show');
+    const delay = G.diff === 'easy' ? 400 : G.diff === 'medium' ? 600 : 700;
+    G.aiDelay = setTimeout(() => {
+      thinking.classList.remove('show');
+      aiMove();
+    }, delay);
+  }
+}
+
+// ── AI ─────────────────────────────────────────────────
+function aiMove() {
+  if (G.over) return;
+  let idx;
+  if (G.diff === 'easy') {
+    idx = aiEasy();
+  } else if (G.diff === 'medium') {
+    idx = Math.random() < 0.7 ? aiMinimax() : aiEasy();
+  } else {
+    idx = aiMinimax();
+  }
+  placeMove(idx, 'O');
+}
+
+function aiEasy() {
+  // Random empty cell, slightly prefer center/corners
+  const empty = G.board.map((v,i)=>v?null:i).filter(v=>v!==null);
+  return empty[Math.floor(Math.random()*empty.length)];
+}
+
+function aiMinimax() {
+  let bestScore = -Infinity, bestMove = -1;
+  for (let i = 0; i < 9; i++) {
+    if (!G.board[i]) {
+      G.board[i] = 'O';
+      const score = minimax(G.board, 0, false, -Infinity, Infinity);
+      G.board[i] = null;
+      if (score > bestScore) { bestScore = score; bestMove = i; }
+    }
+  }
+  return bestMove;
+}
+
+function minimax(board, depth, isMax, alpha, beta) {
+  const winner = checkWin(board, 'O') ? 'O' : checkWin(board, 'X') ? 'X' : null;
+  if (winner === 'O') return 10 - depth;
+  if (winner === 'X') return depth - 10;
+  if (board.every(v => v)) return 0;
+
+  if (isMax) {
+    let best = -Infinity;
+    for (let i = 0; i < 9; i++) {
+      if (!board[i]) {
+        board[i] = 'O';
+        best = Math.max(best, minimax(board, depth+1, false, alpha, beta));
+        board[i] = null;
+        alpha = Math.max(alpha, best);
+        if (beta <= alpha) break;
+      }
+    }
+    return best;
+  } else {
+    let best = Infinity;
+    for (let i = 0; i < 9; i++) {
+      if (!board[i]) {
+        board[i] = 'X';
+        best = Math.min(best, minimax(board, depth+1, true, alpha, beta));
+        board[i] = null;
+        beta = Math.min(beta, best);
+        if (beta <= alpha) break;
+      }
+    }
+    return best;
+  }
+}
+
+// ── Win check ─────────────────────────────────────────
+function checkWin(board, mark) {
+  for (let i = 0; i < WINS.length; i++) {
+    const [a,b,c] = WINS[i];
+    if (board[a]===mark && board[b]===mark && board[c]===mark) return i;
+  }
+  return null;
+}
+
+// ── End game ──────────────────────────────────────────
+function endGame(winner, winLineIdx) {
+  G.over = true;
+  clearTimeout(G.aiDelay);
+  document.getElementById('ai-thinking').classList.remove('show');
+
+  if (winner) {
+    G.score[winner]++;
+    updateScoreDisplay();
+    // Highlight winning cells
+    WINS[winLineIdx].forEach(i => {
+      document.querySelector(`.cell[data-i="${i}"]`).classList.add('win-cell');
+    });
+    // Draw win line
+    drawWinLine(winLineIdx);
+    setStatus(winner === 'X' ? getTrans('🏆 YOU WIN!') : getTrans('🤖 AI WINS!'), winner === 'X' ? 'win' : 'win');
+    if (winner === 'O') {
+      document.getElementById('status-msg').style.color = 'var(--o-col)';
+      document.getElementById('status-msg').style.textShadow = '0 0 12px var(--o-col)';
+    }
+  } else {
+    G.score.T++;
+    updateScoreDisplay();
+    setStatus(getTrans('DRAW!'), 'draw');
+  }
+}
+
+function drawWinLine(idx) {
+  const [x1,y1,x2,y2] = WIN_COORDS[idx];
+  const svg = document.getElementById('win-line');
+  svg.innerHTML = `<line class="win-stroke" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+}
+
+// ── Status ────────────────────────────────────────────
+function setStatus(msg, cls) {
+  const el = document.getElementById('status-msg');
+  el.textContent = msg;
+  el.className = cls;
+}
+
+function updateStatus() {
+  if (G.over) return;
+  if (G.turn === 'X') setStatus(getTrans('YOUR TURN'), 'x-turn');
+  else setStatus(getTrans('AI THINKING...'), 'o-turn');
+}
+
+function updateScoreDisplay() {
+  document.getElementById('score-x').textContent = G.score.X;
+  document.getElementById('score-o').textContent = G.score.O;
+  document.getElementById('score-t').textContent = G.score.T;
+
+  // Score pop animation
+  ['score-x','score-o','score-t'].forEach(id => {
+    const el = document.getElementById(id);
+    el.style.transform = 'scale(1.4)';
+    setTimeout(() => el.style.transform = '', 300);
+  });
+}
+
+// ── Reset ─────────────────────────────────────────────
+function resetGame() {
+  clearTimeout(G.aiDelay);
+  G.board = Array(9).fill(null);
+  G.turn = 'X';
+  G.over = false;
+  document.getElementById('ai-thinking').classList.remove('show');
+  document.getElementById('win-line').innerHTML = '';
+  buildBoard();
+  setStatus(getTrans('YOUR TURN'), 'x-turn');
+}
+
+function setDiff(diff, btn) {
+  G.diff = diff;
+  document.querySelectorAll('.diff-group .btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  resetGame();
+}
+
+// ── Init ──────────────────────────────────────────────
+buildBoard();
+setStatus('YOUR TURN', 'x-turn');
+</script>
+</body>
+</html>

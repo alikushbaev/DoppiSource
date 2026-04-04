@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Create Olympiad — Doppi</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070b14;--surface:#0d1220;--elevated:#111827;
+  --border:rgba(255,255,255,.07);
+  --gold:#fbbf24;--rose:#f43f5e;--green:#22c55e;--indigo2:#818cf8;
+  --text:#f1f5f9;--muted:#475569;--muted2:#94a3b8;
+  --radius:14px;--radius-lg:20px;--safe-b:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:'DM Sans',sans-serif;font-variant-numeric: oldstyle-nums;background:var(--bg);color:var(--text);
+  min-height:100vh;overflow-x:hidden;padding-bottom:calc(80px + var(--safe-b))}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 80% 40% at 30% -10%,rgba(251,191,36,.07) 0%,transparent 55%),
+             radial-gradient(ellipse 50% 35% at 85% 85%,rgba(99,102,241,.06) 0%,transparent 50%)}
+
+/* TOP BAR */
+.top-bar{position:sticky;top:0;z-index:50;background:rgba(7,11,20,.92);
+  backdrop-filter:blur(20px);border-bottom:1px solid var(--border);
+  padding:14px 18px;display:flex;align-items:center;gap:12px}
+.back-btn{display:flex;align-items:center;gap:5px;color:var(--muted2);
+  text-decoration:none;font-size:.78rem;font-family:'JetBrains Mono',monospace;
+  background:var(--elevated);border:1px solid var(--border);
+  padding:6px 12px;border-radius:10px;flex-shrink:0}
+.top-title{font-family:'Syne',sans-serif;font-weight:700;font-size:.95rem}
+
+/* PAGE */
+.page{position:relative;z-index:1;padding:18px 18px 36px;max-width:600px;margin:0 auto}
+
+/* SECTIONS */
+.section{background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:20px;margin-bottom:14px;
+  animation:fadeUp .4s ease both}
+.section:nth-child(2){animation-delay:.06s}
+.section:nth-child(3){animation-delay:.12s}
+.section:nth-child(4){animation-delay:.18s}
+
+.sec-label{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--gold);
+  letter-spacing:1.5px;text-transform:uppercase;margin-bottom:14px;
+  display:flex;align-items:center;gap:8px}
+.sec-label::after{content:'';flex:1;height:1px;background:rgba(251,191,36,.12)}
+
+/* FIELDS */
+.field{margin-bottom:13px}
+.field:last-child{margin-bottom:0}
+label{display:block;font-size:.72rem;color:var(--muted2);
+  font-family:'JetBrains Mono',monospace;letter-spacing:.3px;margin-bottom:5px}
+input,textarea,select{width:100%;background:var(--elevated);border:1px solid var(--border);
+  border-radius:var(--radius);padding:10px 13px;color:var(--text);
+  font-family:'DM Sans',sans-serif;font-size:.85rem;outline:none;
+  transition:border-color .2s;appearance:none;-webkit-appearance:none}
+input::placeholder,textarea::placeholder{color:var(--muted)}
+input:focus,textarea:focus,select:focus{
+  border-color:rgba(251,191,36,.38);
+  box-shadow:0 0 0 3px rgba(251,191,36,.07)}
+select option{background:var(--elevated)}
+textarea{resize:vertical;min-height:70px;line-height:1.5}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hint{font-size:.68rem;color:var(--muted);margin-top:4px;
+  font-family:'JetBrains Mono',monospace;line-height:1.4}
+
+/* END TIME SPECIAL */
+.end-time-box{background:rgba(244,63,94,.04);border:1px solid rgba(244,63,94,.14);
+  border-radius:var(--radius);padding:13px;margin-bottom:13px}
+.end-time-box label{color:rgba(244,63,94,.85)}
+.end-time-box input:focus{
+  border-color:rgba(244,63,94,.4);
+  box-shadow:0 0 0 3px rgba(244,63,94,.07)}
+.end-time-hint{font-size:.67rem;color:rgba(244,63,94,.55);
+  margin-top:5px;font-family:'JetBrains Mono',monospace;line-height:1.45}
+
+/* QUESTIONS */
+.q-counter{font-family:'JetBrains Mono',monospace;font-size:.67rem;
+  color:var(--muted2);text-align:right;margin-bottom:8px}
+.q-card{background:var(--elevated);border:1px solid var(--border);
+  border-radius:var(--radius);padding:15px;margin-bottom:10px;
+  animation:fadeUp .3s ease both}
+.q-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px}
+.q-num{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--gold);letter-spacing:.8px}
+.q-del{width:26px;height:26px;border-radius:8px;background:rgba(244,63,94,.1);
+  border:1px solid rgba(244,63,94,.2);color:var(--rose);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0}
+.q-del:hover{background:rgba(244,63,94,.22)}
+
+.opts-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:9px 0}
+.opt-row{display:flex;align-items:center;gap:6px}
+.opt-letter{width:26px;height:26px;border-radius:7px;background:var(--surface);
+  border:1px solid var(--border);display:flex;align-items:center;justify-content:center;
+  font-family:'JetBrains Mono',monospace;font-size:.68rem;font-weight:600;
+  color:var(--muted2);flex-shrink:0}
+.opt-row input{flex:1}
+
+.q-bottom{display:flex;gap:12px;align-items:center;margin-top:9px;flex-wrap:wrap}
+.q-bottom label{margin-bottom:0;flex-shrink:0}
+.correct-sel{width:auto;min-width:64px;padding:7px 10px;
+  border-color:rgba(34,197,94,.2);color:var(--green)}
+.correct-sel:focus{border-color:rgba(34,197,94,.4);box-shadow:0 0 0 3px rgba(34,197,94,.06)}
+.pts-input{width:72px;padding:7px 10px}
+
+.btn-add-q{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;
+  padding:11px;border-radius:var(--radius);background:rgba(251,191,36,.05);
+  border:1px dashed rgba(251,191,36,.22);color:var(--gold);font-family:'Syne',sans-serif;
+  font-weight:600;font-size:.83rem;cursor:pointer;transition:all .2s;margin-top:2px}
+.btn-add-q:hover{background:rgba(251,191,36,.1);border-color:rgba(251,191,36,.4)}
+
+/* SUBMIT */
+.btn-submit{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+  padding:13px;border-radius:var(--radius);
+  background:linear-gradient(135deg,var(--gold),#f59e0b);
+  color:#1c0f00;font-family:'Syne',sans-serif;font-weight:700;font-size:.92rem;
+  border:none;cursor:pointer;transition:opacity .2s,transform .15s;margin-top:4px}
+.btn-submit:hover{opacity:.9}
+.btn-submit:active{transform:scale(.98)}
+.btn-submit:disabled{opacity:.42;pointer-events:none}
+
+/* TOAST */
+.toast{position:fixed;bottom:calc(88px + var(--safe-b));left:50%;
+  transform:translateX(-50%) translateY(18px);background:var(--elevated);
+  border:1px solid var(--border);border-radius:11px;padding:8px 16px;
+  font-size:.78rem;color:var(--text);z-index:999;opacity:0;transition:all .28s;
+  pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.ok{border-color:rgba(34,197,94,.35);color:var(--green)}
+.toast.err{border-color:rgba(244,63,94,.35);color:var(--rose)}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <a href="/Olympiads" class="back-btn">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+    Back
+  </a>
+  <span class="top-title">✦ Create Olympiad</span>
+</div>
+
+<div class="page">
+
+  <!-- SECTION 1: Basic Info -->
+  <div class="section">
+    <div class="sec-label">Basic Info</div>
+
+    <div class="field">
+      <label>TITLE *</label>
+      <input type="text" id="f-title" placeholder="Physics Olympiad 2025" maxlength="120">
+    </div>
+
+    <div class="field">
+      <label>DESCRIPTION</label>
+      <textarea id="f-desc" placeholder="Brief description of the olympiad…"></textarea>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label>ICON</label>
+        <input type="text" id="f-icon" placeholder="🏆" maxlength="4" value="🏆">
+      </div>
+      <div class="field">
+        <label>PRIZE (top 3)</label>
+        <input type="text" id="f-prize" placeholder="Certificate + 500 XP" maxlength="200">
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2: Timing -->
+  <div class="section">
+    <div class="sec-label">Timing</div>
+
+    <div class="end-time-box">
+      <label>🏁 END DATE & TIME <span style="opacity:.5;font-size:.6rem">(optional)</span></label>
+      <input type="datetime-local" id="f-end-time">
+      <div class="end-time-hint">
+        Optional — if set, participation locks automatically at this time and emails are sent.<br>
+        If left empty, only an admin can manually end the olympiad.
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 3: Questions -->
+  <div class="section">
+    <div class="sec-label">Questions</div>
+    <div class="q-counter"><span id="q-count">0</span> questions added</div>
+    <div id="q-list"></div>
+    <button class="btn-add-q" onclick="addQuestion()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+      Add Question
+    </button>
+    <div class="hint" style="margin-top:8px">// Options A and B are required · C and D are optional · minimum 1 question</div>
+  </div>
+
+  <button class="btn-submit" id="btn-submit" onclick="submitForm()">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/><path d="m9 12 2 2 4-4"/></svg>
+    Publish Olympiad
+  </button>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let qIdx = 0;
+
+/* ── TOAST ── */
+function toast(msg, type='') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast show ' + type;
+  setTimeout(() => el.className = 'toast', 3000);
+}
+
+/* ── QUESTION COUNTER ── */
+function refreshCounter() {
+  document.getElementById('q-count').textContent =
+    document.querySelectorAll('.q-card').length;
+}
+
+/* ── ADD QUESTION ── */
+function addQuestion() {
+  const idx = qIdx++;
+  const n   = document.querySelectorAll('.q-card').length + 1;
+  const list = document.getElementById('q-list');
+
+  const card = document.createElement('div');
+  card.className = 'q-card';
+  card.id = `qc-${idx}`;
+  card.innerHTML = `
+    <div class="q-head">
+      <div class="q-num">QUESTION #<span class="qn">${n}</span></div>
+      <button class="q-del" onclick="removeQ(${idx})" title="Remove">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="field">
+      <label>QUESTION TEXT *</label>
+      <textarea class="q-text" placeholder="Enter your question…" rows="2"></textarea>
+    </div>
+
+    <div class="opts-grid">
+      <div class="opt-row">
+        <div class="opt-letter">A</div>
+        <input type="text" class="opt-a" placeholder="Option A">
+      </div>
+      <div class="opt-row">
+        <div class="opt-letter">B</div>
+        <input type="text" class="opt-b" placeholder="Option B">
+      </div>
+      <div class="opt-row">
+        <div class="opt-letter" style="color:var(--muted)">C</div>
+        <input type="text" class="opt-c" placeholder="Option C (optional)">
+      </div>
+      <div class="opt-row">
+        <div class="opt-letter" style="color:var(--muted)">D</div>
+        <input type="text" class="opt-d" placeholder="Option D (optional)">
+      </div>
+    </div>
+
+    <div class="q-bottom">
+      <label style="color:var(--green)">✅ CORRECT:</label>
+      <select class="correct-sel">
+        <option value="A">A</option>
+        <option value="B">B</option>
+        <option value="C">C</option>
+        <option value="D">D</option>
+      </select>
+      <label style="color:var(--muted2);margin-left:8px">💎 POINTS:</label>
+      <input type="number" class="pts-input" value="10" min="1" max="1000">
+    </div>`;
+
+  list.appendChild(card);
+  refreshCounter();
+  card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+/* ── REMOVE QUESTION ── */
+function removeQ(idx) {
+  const card = document.getElementById(`qc-${idx}`);
+  if (card) card.remove();
+  refreshCounter();
+  // Re-number remaining
+  document.querySelectorAll('.q-card .qn').forEach((el, i) => {
+    el.textContent = i + 1;
+  });
+}
+
+/* ── SUBMIT ── */
+async function submitForm() {
+  const title   = document.getElementById('f-title').value.trim();
+  const desc    = document.getElementById('f-desc').value.trim();
+  const endVal  = document.getElementById('f-end-time').value;
+  const icon    = document.getElementById('f-icon').value.trim() || '🏆';
+  const prize   = document.getElementById('f-prize').value.trim();
+
+  // Validate basic fields
+  if (!title)   { toast('Please enter a title', 'err'); return; }
+
+
+  // Validate questions
+  const cards = document.querySelectorAll('.q-card');
+  if (!cards.length) { toast('Add at least 1 question', 'err'); return; }
+
+  const questions = [];
+  let valid = true;
+
+  cards.forEach((c, i) => {
+    if (!valid) return;
+    const text    = c.querySelector('.q-text').value.trim();
+    const optA    = c.querySelector('.opt-a').value.trim();
+    const optB    = c.querySelector('.opt-b').value.trim();
+    const optC    = c.querySelector('.opt-c').value.trim();
+    const optD    = c.querySelector('.opt-d').value.trim();
+    const correct = c.querySelector('.correct-sel').value;
+    const pts     = parseInt(c.querySelector('.pts-input').value) || 10;
+
+    if (!text) { toast(`Question #${i+1}: text is required`, 'err'); valid = false; return; }
+    if (!optA) { toast(`Question #${i+1}: Option A is required`, 'err'); valid = false; return; }
+    if (!optB) { toast(`Question #${i+1}: Option B is required`, 'err'); valid = false; return; }
+    if (correct === 'C' && !optC) { toast(`Question #${i+1}: Option C is empty but marked correct`, 'err'); valid = false; return; }
+    if (correct === 'D' && !optD) { toast(`Question #${i+1}: Option D is empty but marked correct`, 'err'); valid = false; return; }
+
+    questions.push({
+      text,
+      option_a: optA,
+      option_b: optB,
+      option_c: optC || null,
+      option_d: optD || null,
+      correct_option: correct,
+      points: pts,
+    });
+  });
+
+  if (!valid) return;
+
+  // Send
+  const btn = document.getElementById('btn-submit');
+  btn.disabled = true;
+  btn.innerHTML = `
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+         style="animation:spin 1s linear infinite">
+      <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+    </svg> Publishing…`;
+
+  try {
+    const r = await fetch('/api/olympiads', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title, description: desc,
+        end_time: endVal || null,
+        icon, prize, questions,
+      }),
+    });
+    const d = await r.json();
+    if (r.ok) {
+      toast('🎉 Olympiad published!', 'ok');
+      setTimeout(() => location.href = `/Olympiads/${d.id}`, 1200);
+    } else {
+      toast(d.error || 'Error', 'err');
+      btn.disabled = false;
+      btn.innerHTML = `
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/>
+          <path d="m9 12 2 2 4-4"/>
+        </svg> Publish Olympiad`;
+    }
+  } catch(e) {
+    toast('Connection error', 'err');
+    btn.disabled = false;
+    btn.innerHTML = '✦ Publish Olympiad';
+  }
+}
+
+/* ── SET MIN DATES ── */
+(function() {
+  const now = new Date();
+  now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+  const nowStr = now.toISOString().slice(0, 16);
+  document.getElementById('f-end-time').min = nowStr;
+})();
+
+// Start with 1 question already added
+addQuestion();
+</script>
+</body>
+</html>

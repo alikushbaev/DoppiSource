@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>{{ olympiad.title }} — Doppi</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070b14;--surface:#0d1220;--elevated:#111827;
+  --border:rgba(255,255,255,.07);
+  --gold:#fbbf24;--rose:#f43f5e;--green:#22c55e;--indigo:#6366f1;--indigo2:#818cf8;
+  --text:#f1f5f9;--muted:#475569;--muted2:#94a3b8;
+  --radius:14px;--radius-lg:20px;--safe-b:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:'DM Sans',sans-serif;font-variant-numeric: oldstyle-nums;background:var(--bg);color:var(--text);min-height:100vh;
+  overflow-x:hidden;padding-bottom:calc(88px + var(--safe-b))}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 80% 40% at 50% -5%,rgba(251,191,36,.1) 0%,transparent 60%),
+             radial-gradient(ellipse 50% 35% at 90% 90%,rgba(244,63,94,.06) 0%,transparent 55%)}
+
+.top-bar{position:sticky;top:0;z-index:50;background:rgba(7,11,20,.93);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);padding:14px 18px;display:flex;align-items:center;gap:10px}
+.back-btn{display:flex;align-items:center;gap:5px;color:var(--muted2);text-decoration:none;
+  font-size:.78rem;font-family:'JetBrains Mono',monospace;background:var(--elevated);
+  border:1px solid var(--border);padding:6px 12px;border-radius:10px;flex-shrink:0}
+.top-title{font-family:'Syne',sans-serif;font-weight:700;font-size:.9rem;flex:1;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.page{position:relative;z-index:1;padding:0 18px}
+
+/* HERO */
+.o-hero{padding:22px 18px 14px;text-align:center}
+.o-big-icon{font-size:2.6rem;margin-bottom:8px;filter:drop-shadow(0 0 16px rgba(251,191,36,.4))}
+.o-hero-title{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;letter-spacing:-.7px;
+  background:linear-gradient(135deg,var(--gold),var(--rose));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:6px}
+.o-hero-desc{font-size:.79rem;color:var(--muted2);line-height:1.5;max-width:310px;margin:0 auto 12px}
+.chips{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:4px 11px;border-radius:9px;
+  font-size:.68rem;font-family:'JetBrains Mono',monospace;font-weight:500}
+.chip-gold{background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.2);color:var(--gold)}
+.chip-blue{background:rgba(99,102,241,.1);border:1px solid rgba(99,102,241,.2);color:var(--indigo2)}
+.chip-rose{background:rgba(244,63,94,.1);border:1px solid rgba(244,63,94,.2);color:var(--rose)}
+.chip-green{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.2);color:var(--green)}
+.chip-muted{background:var(--elevated);border:1px solid var(--border);color:var(--muted2)}
+
+/* COUNTDOWN */
+.countdown-wrap{background:linear-gradient(135deg,#100e00,#0a0e1a);
+  border:1px solid rgba(251,191,36,.22);border-radius:var(--radius);
+  padding:13px 16px;margin-bottom:14px;display:flex;align-items:center;gap:12px}
+.cd-icon{font-size:1.3rem;flex-shrink:0}
+.cd-lbl{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--muted);
+  text-transform:uppercase;letter-spacing:1px;margin-bottom:2px}
+.cd-val{font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:800;color:var(--gold)}
+.cd-val.urgent{color:var(--rose);animation:blink 1s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.5}}
+
+/* STATUS BANNERS */
+.banner{border-radius:var(--radius-lg);padding:16px 18px;margin-bottom:14px;text-align:center}
+.banner-ended{background:linear-gradient(135deg,rgba(244,63,94,.07),rgba(17,24,39,.8));
+  border:1px solid rgba(244,63,94,.25)}
+.banner-upcoming{background:linear-gradient(135deg,rgba(251,191,36,.07),rgba(17,24,39,.8));
+  border:1px solid rgba(251,191,36,.2)}
+.banner-title{font-family:'Syne',sans-serif;font-size:.95rem;font-weight:700;margin-bottom:3px}
+.banner-ended .banner-title{color:var(--rose)}
+.banner-upcoming .banner-title{color:var(--gold)}
+.banner-sub{font-size:.76rem;color:var(--muted2)}
+
+/* TABS */
+.tabs{display:flex;gap:2px;background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:3px;margin-bottom:16px}
+.tab-btn{flex:1;padding:8px 5px;border-radius:9px;border:none;background:transparent;
+  color:var(--muted2);font-family:'JetBrains Mono',monospace;font-size:.67rem;font-weight:500;
+  cursor:pointer;transition:all .2s;letter-spacing:.2px}
+.tab-btn.active{background:var(--elevated);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.3)}
+
+.tab-pane{display:none}
+.tab-pane.active{display:block;animation:fadeUp .3s ease both}
+
+/* QUIZ */
+.quiz-start-card{background:var(--surface);border:1px solid rgba(251,191,36,.18);
+  border-radius:var(--radius-lg);padding:22px;text-align:center}
+.quiz-start-card h3{font-family:'Syne',sans-serif;font-size:.93rem;font-weight:700;margin-bottom:6px}
+.quiz-start-card p{font-size:.77rem;color:var(--muted2);margin-bottom:18px;line-height:1.5}
+.btn-start{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+  padding:12px;border-radius:var(--radius);background:linear-gradient(135deg,var(--gold),#f59e0b);
+  color:#1c0f00;font-family:'Syne',sans-serif;font-weight:700;font-size:.87rem;
+  border:none;cursor:pointer;transition:opacity .2s,transform .15s}
+.btn-start:hover{opacity:.9}
+.btn-start:active{transform:scale(.97)}
+.btn-start:disabled{opacity:.42;pointer-events:none}
+
+.q-progress{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:12px}
+.q-dot{width:18px;height:5px;border-radius:3px;background:var(--elevated);
+  border:1px solid var(--border);transition:all .2s;cursor:pointer}
+.q-dot.answered{background:rgba(251,191,36,.38);border-color:rgba(251,191,36,.5)}
+.q-dot.current{background:var(--gold);border-color:var(--gold);box-shadow:0 0 4px var(--gold)}
+
+.q-card{background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:17px;margin-bottom:10px;display:none}
+.q-card.active{display:block;animation:fadeUp .3s ease both}
+.q-num{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--gold);
+  text-transform:uppercase;letter-spacing:.8px;margin-bottom:5px}
+.q-text{font-family:'Syne',sans-serif;font-size:.9rem;font-weight:700;
+  line-height:1.4;margin-bottom:12px}
+.q-pts{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--muted);margin-bottom:12px}
+.options{display:grid;gap:7px}
+.opt-btn{display:flex;align-items:center;gap:9px;padding:10px 13px;border-radius:var(--radius);
+  background:var(--elevated);border:1px solid var(--border);color:var(--text);
+  font-size:.82rem;cursor:pointer;transition:all .2s;text-align:left}
+.opt-btn:hover{border-color:rgba(251,191,36,.38);background:rgba(251,191,36,.06)}
+.opt-btn.selected{border-color:var(--gold);background:rgba(251,191,36,.11);color:var(--gold)}
+.opt-key{width:24px;height:24px;border-radius:7px;background:var(--surface);
+  border:1px solid var(--border);display:flex;align-items:center;justify-content:center;
+  font-family:'JetBrains Mono',monospace;font-size:.68rem;font-weight:600;flex-shrink:0}
+.opt-btn.selected .opt-key{background:rgba(251,191,36,.18);border-color:var(--gold);color:var(--gold)}
+
+.q-nav{display:flex;gap:9px;margin-top:12px}
+.btn-nav{flex:1;padding:10px;border-radius:var(--radius);border:1px solid var(--border);
+  background:var(--elevated);color:var(--text);font-family:'Syne',sans-serif;
+  font-weight:600;font-size:.82rem;cursor:pointer;transition:all .2s}
+.btn-nav-next{background:rgba(251,191,36,.12);border-color:rgba(251,191,36,.25);color:var(--gold)}
+.btn-submit-quiz{width:100%;padding:11px;border-radius:var(--radius);
+  background:linear-gradient(135deg,var(--gold),#f59e0b);color:#1c0f00;border:none;
+  font-family:'Syne',sans-serif;font-weight:700;font-size:.87rem;cursor:pointer;
+  margin-top:9px;display:none;transition:opacity .2s}
+
+.result-card{background:linear-gradient(135deg,#1a1200,#0c1028);
+  border:1px solid rgba(251,191,36,.28);border-radius:var(--radius-lg);
+  padding:24px;text-align:center;display:none}
+.result-card.show{display:block;animation:fadeUp .4s ease both}
+.result-score{font-family:'Syne',sans-serif;font-size:2.7rem;font-weight:800;
+  background:linear-gradient(135deg,var(--gold),var(--rose));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.result-lbl{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--muted);
+  text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.result-rank{font-size:.8rem;color:var(--muted2);margin-top:6px}
+.result-note{font-size:.73rem;color:var(--muted);margin-top:10px;line-height:1.5}
+
+.done-card{background:linear-gradient(135deg,rgba(34,197,94,.08),rgba(6,182,212,.05));
+  border:1px solid rgba(34,197,94,.2);border-radius:var(--radius-lg);
+  padding:18px;text-align:center}
+.done-score{font-family:'Syne',sans-serif;font-size:2.3rem;font-weight:800;color:var(--green)}
+.done-lbl{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--muted);
+  text-transform:uppercase;letter-spacing:1px}
+.done-sub{font-size:.77rem;color:var(--muted2);margin-top:7px}
+
+/* LEADERBOARD */
+.leader-card{background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius-lg);overflow:hidden}
+.leader-row{display:flex;align-items:center;gap:10px;padding:11px 14px;
+  border-bottom:1px solid var(--border)}
+.leader-row:last-child{border-bottom:none}
+.rank-badge{width:25px;height:25px;border-radius:7px;display:flex;align-items:center;
+  justify-content:center;font-family:'Syne',sans-serif;font-size:.68rem;font-weight:800;flex-shrink:0}
+.r1{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#1c1000}
+.r2{background:linear-gradient(135deg,#94a3b8,#64748b);color:#fff}
+.r3{background:linear-gradient(135deg,#cd7f32,#b45309);color:#fff}
+.rn{background:var(--elevated);color:var(--muted2);border:1px solid var(--border)}
+.rme{background:rgba(99,102,241,.18);border:1px solid var(--indigo);color:var(--indigo2)}
+.ldr-av{width:33px;height:33px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--rose));
+  display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;
+  font-weight:800;font-size:.78rem;color:#fff;flex-shrink:0}
+.ldr-info{flex:1;min-width:0}
+.ldr-name{font-size:.8rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ldr-name.me::after{content:' (you)';color:var(--indigo2);font-size:.68rem}
+.ldr-pts{font-family:'JetBrains Mono',monospace;font-size:.68rem;font-weight:600;color:var(--gold);
+  background:rgba(251,191,36,.09);border:1px solid rgba(251,191,36,.16);padding:2px 7px;border-radius:7px}
+
+/* CHAT */
+.chat-wrap{display:flex;flex-direction:column;height:370px}
+.chat-body{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg) var(--radius-lg) 0 0}
+.chat-body::-webkit-scrollbar{width:3px}
+.chat-body::-webkit-scrollbar-thumb{background:var(--elevated);border-radius:3px}
+.msg-group{display:flex;flex-direction:column}
+.msg-author{font-family:'JetBrains Mono',monospace;font-size:.59rem;color:var(--muted);margin-bottom:2px}
+.bubble{max-width:80%;padding:8px 11px;border-radius:12px;font-size:.79rem;
+  line-height:1.4;word-break:break-word}
+.bubble.them{background:var(--elevated);border:1px solid var(--border);
+  align-self:flex-start;border-radius:3px 12px 12px 12px}
+.bubble.me{background:rgba(99,102,241,.16);border:1px solid rgba(99,102,241,.25);
+  align-self:flex-end;border-radius:12px 3px 12px 12px;color:var(--indigo2)}
+.msg-time{font-family:'JetBrains Mono',monospace;font-size:.57rem;color:var(--muted);margin-top:2px}
+.chat-footer{background:var(--surface);border:1px solid var(--border);border-top:none;
+  border-radius:0 0 var(--radius-lg) var(--radius-lg);padding:8px}
+.chat-input-row{display:flex;gap:7px}
+.chat-input{flex:1;background:var(--elevated);border:1px solid var(--border);border-radius:9px;
+  padding:8px 12px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.82rem;outline:none}
+.chat-input::placeholder{color:var(--muted)}
+.chat-input:disabled{opacity:.35;pointer-events:none}
+.chat-send{width:35px;height:35px;border-radius:9px;background:rgba(99,102,241,.16);
+  border:1px solid rgba(99,102,241,.28);color:var(--indigo2);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0}
+.chat-send:disabled{opacity:.3;pointer-events:none}
+.chat-closed-notice{padding:9px;text-align:center;font-family:'JetBrains Mono',monospace;
+  font-size:.63rem;color:var(--rose);border-top:1px solid rgba(244,63,94,.12)}
+
+/* ADMIN */
+.admin-panel{background:rgba(244,63,94,.04);border:1px solid rgba(244,63,94,.16);
+  border-radius:var(--radius-lg);padding:16px;margin-bottom:12px}
+.admin-lbl{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--rose);
+  letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.admin-btns{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px}
+.btn-end-ol{padding:9px;border-radius:var(--radius);background:rgba(244,63,94,.1);
+  border:1px solid rgba(244,63,94,.22);color:var(--rose);font-family:'Syne',sans-serif;
+  font-weight:600;font-size:.78rem;cursor:pointer;transition:all .2s}
+.btn-end-ol:hover{background:rgba(244,63,94,.2)}
+.btn-end-ol:disabled{opacity:.4;pointer-events:none}
+.btn-plist{padding:9px;border-radius:var(--radius);background:rgba(99,102,241,.1);
+  border:1px solid rgba(99,102,241,.22);color:var(--indigo2);font-family:'Syne',sans-serif;
+  font-weight:600;font-size:.78rem;cursor:pointer;transition:all .2s}
+.btn-plist:hover{background:rgba(99,102,241,.2)}
+.btn-del-ol{width:100%;padding:8px;border-radius:var(--radius);background:transparent;
+  border:1px dashed rgba(244,63,94,.18);color:rgba(244,63,94,.55);
+  font-family:'JetBrains Mono',monospace;font-size:.65rem;cursor:pointer;transition:all .2s}
+.btn-del-ol:hover{background:rgba(244,63,94,.1);color:var(--rose);border-style:solid}
+
+/* PARTICIPANTS TABLE */
+.p-wrap{display:none;margin-top:10px}
+.p-wrap.show{display:block;animation:fadeUp .25s ease both}
+.p-lbl{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--muted2);
+  text-transform:uppercase;letter-spacing:.7px;margin-bottom:7px}
+.p-row{display:flex;align-items:center;gap:9px;padding:8px 11px;
+  background:var(--elevated);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:5px}
+.p-rank{font-family:'JetBrains Mono',monospace;font-size:.63rem;color:var(--muted);width:18px;flex-shrink:0}
+.p-info{flex:1;min-width:0}
+.p-name{font-size:.78rem;font-weight:600;margin-bottom:1px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-email{font-family:'JetBrains Mono',monospace;font-size:.61rem;color:var(--muted2);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-score{font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--gold);flex-shrink:0}
+
+/* SEC TITLE */
+.sec-title{display:flex;align-items:center;gap:7px;font-family:'Syne',sans-serif;
+  font-size:.87rem;font-weight:700;margin-bottom:9px}
+.sdot{width:6px;height:6px;border-radius:50%}
+
+/* SKELETON */
+.sk{background:linear-gradient(90deg,var(--elevated) 25%,rgba(255,255,255,.04) 50%,var(--elevated) 75%);
+  background-size:200% 100%;animation:shimmer 1.4s infinite;border-radius:9px}
+@keyframes shimmer{to{background-position:-200% 0}}
+
+/* TOAST */
+.toast{position:fixed;bottom:calc(90px + var(--safe-b));left:50%;
+  transform:translateX(-50%) translateY(18px);background:var(--elevated);
+  border:1px solid var(--border);border-radius:11px;padding:8px 16px;
+  font-size:.78rem;color:var(--text);z-index:999;opacity:0;transition:all .28s;
+  pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.ok{border-color:rgba(34,197,94,.35);color:var(--green)}
+.toast.err{border-color:rgba(244,63,94,.35);color:var(--rose)}
+.btn-start-ol{padding:9px;border-radius:var(--radius);background:rgba(251,191,36,.1);
+  border:1px solid rgba(251,191,36,.22);color:var(--gold);font-family:'Syne',sans-serif;
+  font-weight:600;font-size:.78rem;cursor:pointer;transition:all .2s}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <a href="/Olympiads" class="back-btn">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+    Back
+  </a>
+  <span class="top-title">{{ olympiad.title }}</span>
+</div>
+
+<div class="o-hero">
+  <div class="o-big-icon">{{ olympiad.icon or '🏆' }}</div>
+  <h1 class="o-hero-title">{{ olympiad.title }}</h1>
+  {% if olympiad.description %}
+  <p class="o-hero-desc">{{ olympiad.description }}</p>
+  {% endif %}
+  <div class="chips">
+    <span class="chip chip-gold">▶ {{ olympiad.date.strftime('%d %b %Y %H:%M') }}</span>
+    {% if olympiad.end_time %}
+    <span class="chip {% if olympiad.status == 'past' %}chip-muted{% else %}chip-rose{% endif %}">
+      🏁 {{ olympiad.end_time.strftime('%d %b %Y %H:%M') }}
+    </span>
+    {% endif %}
+    <span class="chip chip-blue">❓ {{ questions_count }}q</span>
+    {% if olympiad.prize %}
+    <span class="chip chip-rose">🎁 {{ olympiad.prize }}</span>
+    {% endif %}
+  </div>
+</div>
+
+<div class="page">
+
+  {# ── STATUS BANNERS ── #}
+  {% if olympiad.status == "past" %}
+  <div class="banner banner-ended">
+    <div class="banner-title">🏁 Olympiad Ended</div>
+    <div class="banner-sub">Participation and chat are closed · Results emailed to all participants</div>
+  </div>
+
+  {% elif olympiad.status == "upcoming" %}
+  <div class="banner banner-upcoming">
+    <div class="banner-title">🕐 Starting Soon</div>
+    <div class="banner-sub">Participation opens at {{ olympiad.date.strftime('%d %b %Y · %H:%M') }}</div>
+  </div>
+
+  {% else %}
+  {# ONGOING — show live countdown #}
+  {% if olympiad.end_time %}
+  <div class="countdown-wrap">
+    <div class="cd-icon">⏳</div>
+    <div>
+      <div class="cd-lbl">Time remaining</div>
+      <div class="cd-val" id="cd">—</div>
+    </div>
+  </div>
+  {% endif %}
+  {% endif %}
+
+  {# ── ADMIN PANEL ── #}
+  {% if session.get('role') in ['manger','headadmin','owner'] %}
+  <div class="admin-panel">
+    <div class="admin-lbl">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Admin Panel
+    </div>
+    <div class="admin-btns">
+      <button class="btn-end-ol" id="btn-end-ol"
+        {% if olympiad.status == 'past' %}disabled{% endif %}
+        onclick="endOlympiad()">
+        🏁 End &amp; Email Everyone
+      </button>
+      <button class="btn-plist" onclick="toggleParticipants()">
+        👥 Participants + Email
+      </button>
+    </div>
+    <div class="p-wrap" id="p-wrap">
+      <div class="p-lbl">Finished participants</div>
+      <div id="p-list">
+        <div class="sk" style="height:40px;margin-bottom:5px"></div>
+        <div class="sk" style="height:40px;margin-bottom:5px"></div>
+      </div>
+    </div>
+    <button class="btn-del-ol" onclick="deleteOlympiad({{ olympiad.id }})">
+      🗑 Delete Olympiad
+    </button>
+  </div>
+  {% endif %}
+
+  {# ── TABS ── #}
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('quiz',this)">⚡ Participate</button>
+    <button class="tab-btn" onclick="switchTab('leaders',this)">🏆 Leaderboard</button>
+    <button class="tab-btn" onclick="switchTab('chat',this)">💬 Chat</button>
+  </div>
+
+  {# ── TAB: QUIZ ── #}
+  <div class="tab-pane active" id="tab-quiz">
+
+    {% if olympiad.status == "past" %}
+      {% if participant and participant.finished %}
+      <div class="done-card">
+        <div class="done-lbl">Your score</div>
+        <div class="done-score">{{ participant.score }}</div>
+        <div class="done-lbl">points</div>
+        <div class="done-sub">Results have been emailed to you</div>
+      </div>
+      {% else %}
+      <div class="banner banner-ended">
+        <div class="banner-title">⏰ Too Late</div>
+        <div class="banner-sub">This olympiad ended before you could participate</div>
+      </div>
+      {% endif %}
+
+    {% elif olympiad.status == "upcoming" %}
+      <div class="banner banner-upcoming">
+        <div class="banner-title">🕐 Not Started Yet</div>
+        <div class="banner-sub">Come back at {{ olympiad.date.strftime('%d %b %Y · %H:%M') }}</div>
+      </div>
+
+    {% elif participant and participant.finished %}
+      <div class="done-card">
+        <div class="done-lbl">Your score</div>
+        <div class="done-score">{{ participant.score }}</div>
+        <div class="done-lbl">points earned</div>
+        <div class="done-sub">You'll receive your results by email when the olympiad ends</div>
+      </div>
+
+    {% else %}
+      <div class="quiz-start-card" id="quiz-start-card">
+        <h3>Ready for the challenge?</h3>
+        <p>{{ questions_count }} questions · Answer all and climb the leaderboard</p>
+        <button class="btn-start" onclick="startQuiz()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Start Olympiad
+        </button>
+      </div>
+
+      <div id="quiz-container" style="display:none">
+        <div class="q-progress" id="q-progress"></div>
+        <div id="questions-wrap"></div>
+        <div class="q-nav" id="q-nav" style="display:none">
+          <button class="btn-nav" onclick="prevQ()">← Back</button>
+          <button class="btn-nav btn-nav-next" id="btn-next" onclick="nextQ()">Next →</button>
+        </div>
+        <button class="btn-submit-quiz" id="btn-submit-final" onclick="submitQuiz()">
+          🏁 Submit Answers
+        </button>
+      </div>
+
+      <div class="result-card" id="result-card">
+        <div style="font-size:2rem;margin-bottom:9px">🎉</div>
+        <div class="result-score" id="res-score">—</div>
+        <div class="result-lbl">points earned</div>
+        <div class="result-rank" id="res-rank"></div>
+        <div class="result-note">You'll receive a detailed results email when the olympiad ends</div>
+      </div>
+    {% endif %}
+  </div>
+
+  {# ── TAB: LEADERBOARD ── #}
+  <div class="tab-pane" id="tab-leaders">
+    <div class="sec-title"><span class="sdot" style="background:var(--gold)"></span> Top Participants</div>
+    <div class="leader-card" id="leaders-list">
+      <div class="sk" style="height:50px;margin:7px;border-radius:8px"></div>
+      <div class="sk" style="height:50px;margin:7px;border-radius:8px"></div>
+      <div class="sk" style="height:50px;margin:7px;border-radius:8px"></div>
+    </div>
+  </div>
+
+  {# ── TAB: CHAT ── #}
+  <div class="tab-pane" id="tab-chat">
+    <div class="sec-title"><span class="sdot" style="background:var(--indigo2)"></span> Live Chat</div>
+    <div class="chat-wrap">
+      <div class="chat-body" id="chat-body">
+        {% for msg in chat_messages %}
+        <div class="msg-group">
+          <div class="msg-author">{{ msg.user.name or msg.user.email }}</div>
+          <div class="bubble {% if msg.user_id == user.id %}me{% else %}them{% endif %}">
+            {{ msg.message }}
+            <div class="msg-time">{{ msg.timestamp.strftime('%H:%M') }}</div>
+          </div>
+        </div>
+        {% else %}
+        <div style="text-align:center;color:var(--muted);font-size:.77rem;padding:22px">
+          Say something!
+        </div>
+        {% endfor %}
+      </div>
+      <div class="chat-footer">
+        {% if olympiad.status == "past" %}
+        <div class="chat-closed-notice">🏁 Chat closed — olympiad has ended</div>
+        {% else %}
+        <div class="chat-input-row">
+          <input class="chat-input" id="chat-input" placeholder="Write a message…" maxlength="500"
+                 onkeydown="if(event.key==='Enter')sendChat()">
+          <button class="chat-send" id="chat-send" onclick="sendChat()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4 20-7z"/></svg>
+          </button>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const OID   = {{ olympiad.id }};
+const STATUS = "{{ olympiad.status }}";  // upcoming | ongoing | past
+
+{% if olympiad.end_time and olympiad.status == "ongoing" %}
+const END_UTC = new Date("{{ olympiad.end_time.isoformat() }}");
+{% else %}
+const END_UTC = null;
+{% endif %}
+
+let questions = [], answers = {}, curQ = 0;
+
+/* ── COUNTDOWN ── */
+function tickCountdown() {
+  if (!END_UTC) return;
+  const diff = END_UTC - Date.now();
+  const el = document.getElementById('cd');
+  if (!el) return;
+  
+  if (diff <= 0) {
+    // Hide countdown and show ended message
+    const countdownWrap = document.querySelector('.countdown-wrap');
+    if (countdownWrap) countdownWrap.style.display = 'none';
+    
+    // Show ended banner
+    const page = document.querySelector('.page');
+    if (page && !document.querySelector('.banner-ended')) {
+      const banner = document.createElement('div');
+      banner.className = 'banner banner-ended';
+      banner.innerHTML = `
+        <div class="banner-title">🏁 Olympiad Just Ended</div>
+        <div class="banner-sub">Participation and chat are now closed · Results will be emailed soon</div>
+      `;
+      page.insertBefore(banner, page.firstChild);
+      // we fetch /olympaid/end
+
+    }
+    
+    // Disable quiz and chat inputs
+    const quizBtn = document.querySelector('.btn-start');
+    if (quizBtn) quizBtn.disabled = true;
+    const chatInput = document.getElementById('chat-input');
+    const chatSend = document.getElementById('chat-send');
+    if (chatInput) chatInput.disabled = true;
+    if (chatSend) chatSend.disabled = true;
+    
+    return;
+  }
+  
+  const h = Math.floor(diff / 3600000);
+  const m = Math.floor((diff % 3600000) / 60000);
+  const s = Math.floor((diff % 60000) / 1000);
+  el.textContent = (h ? h + 'h ' : '') + String(m).padStart(2,'0') + 'm ' + String(s).padStart(2,'0') + 's';
+  if (diff < 300000) el.classList.add('urgent');
+}
+if (END_UTC) { tickCountdown(); setInterval(tickCountdown, 1000); }
+
+/* ── TABS ── */
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+  if (name === 'leaders') loadLeaderboard();
+  if (name === 'chat')    loadChat();
+}
+
+/* ── TOAST ── */
+function toast(msg, type='') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast show ' + type;
+  setTimeout(() => el.className = 'toast', 3000);
+}
+
+/* ── QUIZ ── */
+async function startQuiz() {
+  try {
+    const r = await fetch(`/api/olympiads/${OID}/start`, { method: 'POST' });
+    const d = await r.json();
+    if (!r.ok) { toast(d.error || 'Error', 'err'); return; }
+    questions = d.questions;
+    buildQuiz();
+    document.getElementById('quiz-start-card').style.display = 'none';
+    document.getElementById('quiz-container').style.display  = 'block';
+  } catch(e) { toast('Connection error', 'err'); }
+}
+
+function buildQuiz() {
+  const wrap = document.getElementById('questions-wrap');
+  const prog = document.getElementById('q-progress');
+  wrap.innerHTML = prog.innerHTML = '';
+  questions.forEach((q, i) => {
+    const dot = Object.assign(document.createElement('div'), { className: 'q-dot' + (i ? '' : ' current'), id: `dot-${i}` });
+    dot.onclick = () => goTo(i);
+    prog.appendChild(dot);
+
+    const card = document.createElement('div');
+    card.className = 'q-card' + (i ? '' : ' active');
+    card.id = `qc-${i}`;
+    const opts = Object.entries(q.options).map(([k, v]) =>
+      `<button class="opt-btn" id="ob-${i}-${k}" onclick="pick(${i},'${k}')"><div class="opt-key">${k}</div><span>${v}</span></button>`
+    ).join('');
+    card.innerHTML = `<div class="q-num">Question ${i+1} / ${questions.length}</div>
+      <div class="q-text">${q.text}</div>
+      <div class="q-pts">💎 ${q.points} pts</div>
+      <div class="options">${opts}</div>`;
+    wrap.appendChild(card);
+  });
+  document.getElementById('q-nav').style.display = 'flex';
+  refreshNav();
+}
+
+function goTo(idx) {
+  document.querySelectorAll('.q-card').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.q-dot').forEach(d => d.classList.remove('current'));
+  document.getElementById(`qc-${idx}`).classList.add('active');
+  document.getElementById(`dot-${idx}`).classList.add('current');
+  curQ = idx;
+  refreshNav();
+}
+function nextQ() { if (curQ < questions.length - 1) goTo(curQ + 1); }
+function prevQ() { if (curQ > 0) goTo(curQ - 1); }
+
+function pick(qi, key) {
+  answers[questions[qi].id] = key;
+  document.querySelectorAll(`[id^="ob-${qi}-"]`).forEach(b => b.classList.remove('selected'));
+  document.getElementById(`ob-${qi}-${key}`).classList.add('selected');
+  document.getElementById(`dot-${qi}`).classList.add('answered');
+}
+
+function refreshNav() {
+  const prev = document.querySelector('.btn-nav:first-child');
+  const next = document.getElementById('btn-next');
+  const sub  = document.getElementById('btn-submit-final');
+  const last = curQ === questions.length - 1;
+  if (prev) prev.style.display = curQ === 0 ? 'none' : 'flex';
+  if (next) next.style.display = last ? 'none' : 'flex';
+  if (sub)  sub.style.display  = last ? 'block' : 'none';
+}
+
+async function submitQuiz() {
+  const answered = Object.keys(answers).length;
+  if (!confirm(`Answered ${answered} / ${questions.length}. Submit now?`)) return;
+  const btn = document.getElementById('btn-submit-final');
+  btn.disabled = true; btn.textContent = 'Submitting…';
+  try {
+    const r = await fetch(`/api/olympiads/${OID}/submit`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ answers })
+    });
+    const d = await r.json();
+    if (!r.ok) { toast(d.error || 'Error', 'err'); btn.disabled = false; btn.textContent = '🏁 Submit Answers'; return; }
+    document.getElementById('quiz-container').style.display = 'none';
+    const rc = document.getElementById('result-card');
+    rc.classList.add('show');
+    document.getElementById('res-score').textContent = d.score;
+    document.getElementById('res-rank').textContent  = 'Your rank: #' + d.rank;
+    toast('🎉 Saved!', 'ok');
+  } catch(e) { toast('Error', 'err'); btn.disabled = false; }
+}
+
+/* ── LEADERBOARD ── */
+async function loadLeaderboard() {
+  const list = document.getElementById('leaders-list');
+  try {
+    const d = await (await fetch(`/api/olympiads/${OID}/leaderboard`)).json();
+    list.innerHTML = '';
+    if (!d.length) { list.innerHTML = '<div style="padding:18px;text-align:center;color:var(--muted);font-size:.8rem">No results yet</div>'; return; }
+    d.forEach(p => {
+      const rc = p.rank===1?'r1':p.rank===2?'r2':p.rank===3?'r3':p.is_me?'rme':'rn';
+      const row = document.createElement('div'); row.className = 'leader-row';
+      row.innerHTML = `<div class="rank-badge ${rc}">${p.rank}</div>
+        <div class="ldr-av">${(p.user_name||'U')[0].toUpperCase()}</div>
+        <div class="ldr-info"><div class="ldr-name ${p.is_me?'me':''}">${p.user_name}</div></div>
+        <div class="ldr-pts">${p.score}</div>`;
+      list.appendChild(row);
+    });
+  } catch(e) { list.innerHTML = '<div style="padding:18px;text-align:center;color:var(--rose);font-size:.8rem">Failed to load</div>'; }
+}
+
+/* ── CHAT ── */
+async function loadChat() {
+  const body = document.getElementById('chat-body');
+  if (!body) return;
+  try {
+    const msgs = await (await fetch(`/api/olympiads/${OID}/chat`)).json();
+    body.innerHTML = '';
+    if (!msgs.length) { body.innerHTML = '<div style="text-align:center;color:var(--muted);font-size:.77rem;padding:22px">Say something!</div>'; return; }
+    msgs.forEach(m => {
+      const t = new Date(m.timestamp).toLocaleTimeString('en',{hour:'2-digit',minute:'2-digit'});
+      const g = document.createElement('div'); g.className = 'msg-group';
+      g.innerHTML = `<div class="msg-author">${m.user_name}</div>
+        <div class="bubble ${m.is_me?'me':'them'}">${m.message}<div class="msg-time">${t}</div></div>`;
+      body.appendChild(g);
+    });
+    body.scrollTop = body.scrollHeight;
+  } catch(e) {}
+}
+
+async function sendChat() {
+  const inp = document.getElementById('chat-input');
+  const msg = (inp.value || '').trim();
+  if (!msg) return;
+  inp.value = '';
+  try {
+    const r = await fetch(`/api/olympiads/${OID}/chat`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ message: msg })
+    });
+    const d = await r.json();
+    if (!r.ok) { toast(d.error || 'Error', 'err'); return; }
+    const body = document.getElementById('chat-body');
+    const t = new Date().toLocaleTimeString('en',{hour:'2-digit',minute:'2-digit'});
+    const g = document.createElement('div'); g.className = 'msg-group';
+    g.innerHTML = `<div class="msg-author">You</div>
+      <div class="bubble me">${msg}<div class="msg-time">${t}</div></div>`;
+    body.appendChild(g);
+    body.scrollTop = body.scrollHeight;
+  } catch(e) { toast('Error', 'err'); }
+}
+
+let chatPoll;
+document.querySelectorAll('.tab-btn').forEach((btn, i) => {
+  btn.addEventListener('click', () => {
+    clearInterval(chatPoll);
+    if (i === 2 && STATUS !== 'past') chatPoll = setInterval(loadChat, 8000);
+  });
+});
+
+/* ── ADMIN ── */
+let pOpen = false;
+async function toggleParticipants() {
+  const wrap = document.getElementById('p-wrap');
+  pOpen = !pOpen;
+  wrap.classList.toggle('show', pOpen);
+  if (!pOpen) return;
+  const list = document.getElementById('p-list');
+  try {
+    const data = await (await fetch(`/api/olympiads/${OID}/participants`)).json();
+    list.innerHTML = '';
+    if (!data.length) { list.innerHTML = '<div style="color:var(--muted);font-size:.77rem">No finished participants yet</div>'; return; }
+    data.forEach(p => {
+      const row = document.createElement('div'); row.className = 'p-row';
+      row.innerHTML = `<div class="p-rank">#${p.rank}</div>
+        <div class="p-info"><div class="p-name">${p.user_name}</div><div class="p-email">${p.email}</div></div>
+        <div class="p-score">${p.score}pts</div>`;
+      list.appendChild(row);
+    });
+  } catch(e) { list.innerHTML = '<div style="color:var(--rose);font-size:.77rem">Error loading</div>'; }
+}
+async function startOlympiad() {
+  if (!confirm('Start this olympiad now? Participants will be able to join and answer questions.')) return;
+  const btn = document.getElementById('btn-end-ol');
+  btn.disabled = true; btn.textContent = 'Starting…';
+  try {
+    const r = await fetch(`/api/olympiads/${OID}/start/code`, { method: 'POST' });
+    const d = await r.json();
+    if (r.ok) { toast(d.message || 'Started!', 'ok'); setTimeout(() => location.reload(), 1600); }
+    else { toast(d.error || 'Error', 'err'); btn.disabled = false; btn.textContent = '🏁 Start Olympiad'; }
+  } catch(e) { toast('Error', 'err'); btn.disabled = false; }
+  
+}
+async function endOlympiad() {
+  if (!confirm('End this olympiad now and send results to all participants?')) return;
+  const btn = document.getElementById('btn-end-ol');
+  btn.disabled = true; btn.textContent = 'Ending…';
+  try {
+    const r = await fetch(`/api/olympiads/${OID}/end`, { method: 'POST' });
+    const d = await r.json();
+    if (r.ok) { toast(d.message || 'Done!', 'ok'); setTimeout(() => location.reload(), 1600); }
+    else { toast(d.error || 'Error', 'err'); btn.disabled = false; btn.textContent = '🏁 End & Email Everyone'; }
+  } catch(e) { toast('Error', 'err'); btn.disabled = false; }
+}
+
+async function deleteOlympiad(id) {
+  if (!confirm('Delete this olympiad? All data will be lost.')) return;
+  try {
+    const r = await fetch(`/api/olympiads/${id}`, { method: 'DELETE' });
+    const d = await r.json();
+    if (r.ok) { toast('Deleted', 'ok'); setTimeout(() => location.href='/Olympiads', 1200); }
+    else toast(d.error || 'Error', 'err');
+  } catch(e) { toast('Error', 'err'); }
+}
+
+window.addEventListener('load', () => {
+  const cb = document.getElementById('chat-body');
+  if (cb) cb.scrollTop = cb.scrollHeight;
+});
+</script>
+</body>
+</html>

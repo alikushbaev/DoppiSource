@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Courses — Doppi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #070b14;
+            --surface: #0d1424;
+            --surface2: #111827;
+            --border: rgba(255, 255, 255, 0.07);
+            --border2: rgba(6, 182, 212, 0.22);
+            --cyan: #06b6d4;
+            --cyan2: #67e8f9;
+            --indigo: #818cf8;
+            --purple: #a78bfa;
+            --text: #e2e8f0;
+            --muted: #64748b;
+            --muted2: #94a3b8;
+            --green: #22c55e;
+            --yellow: #fbbf24;
+        }
+
+        body {
+            font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            font-variant-numeric: oldstyle-nums;
+            color: var(--text);
+            min-height: 100vh;
+            padding-top: 72px;
+            overflow-x: hidden;
+        }
+
+        .bg-scene {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .bg-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(90px);
+            opacity: .28;
+        }
+
+        .bg-orb-1 {
+            width: 650px;
+            height: 550px;
+            top: -180px;
+            left: -80px;
+            background: radial-gradient(circle, rgba(6, 182, 212, 0.15), transparent 70%);
+            animation: orbDrift 22s ease-in-out infinite;
+        }
+
+        .bg-orb-2 {
+            width: 500px;
+            height: 500px;
+            top: 40%;
+            right: -140px;
+            background: radial-gradient(circle, rgba(129, 140, 248, 0.1), transparent 70%);
+            animation: orbDrift 30s ease-in-out infinite reverse;
+        }
+
+        @keyframes orbDrift {
+
+            0%,
+            100% {
+                transform: translate(0, 0)
+            }
+
+            50% {
+                transform: translate(25px, 35px)
+            }
+        }
+
+        .page {
+            position: relative;
+            z-index: 1;
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 48px 24px 110px;
+        }
+
+        .page-hero {
+            margin-bottom: 40px;
+            animation: fadeUp .5s ease both;
+        }
+
+        .page-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 5px 14px;
+            border-radius: 99px;
+            background: rgba(129, 140, 248, 0.08);
+            border: 1px solid rgba(129, 140, 248, 0.2);
+            color: #c4b5fd;
+            font-size: 12.5px;
+            font-weight: 500;
+            margin-bottom: 16px;
+        }
+
+        .eyebrow-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--purple);
+            box-shadow: 0 0 6px var(--purple);
+            animation: blink 2s ease-in-out infinite;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: .3
+            }
+        }
+
+        .page-hero h1 {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 900;
+            letter-spacing: -1px;
+            line-height: 1.1;
+            margin-bottom: 10px;
+        }
+
+        .grad-purple {
+            background: linear-gradient(90deg, var(--purple) 0%, var(--indigo) 50%, var(--cyan) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .page-hero p {
+            font-size: 1rem;
+            color: var(--muted2);
+            font-weight: 300;
+        }
+
+        .filter-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 32px;
+            animation: fadeUp .5s .08s ease both;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .filter-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 10%;
+            right: 10%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(129, 140, 248, 0.4), transparent);
+            pointer-events: none;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        @media(max-width:900px) {
+            .filter-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media(max-width:560px) {
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .filter-label {
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: .5px;
+            text-transform: uppercase;
+            color: var(--muted2);
+            margin-bottom: 7px;
+            display: block;
+        }
+
+        .filter-input,
+        .filter-select {
+            width: 100%;
+            padding: 10px 14px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            color: var(--text);
+            font-size: 13.5px;
+            font-family: 'Outfit', sans-serif;
+            outline: none;
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+        .filter-input::placeholder {
+            color: var(--muted);
+        }
+
+        .filter-input:focus,
+        .filter-select:focus {
+            border-color: rgba(129, 140, 248, 0.35);
+            box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.07);
+        }
+
+        .filter-select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 36px;
+        }
+
+        .filter-select option {
+            background: #111827;
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-filter {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 10px 22px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, var(--indigo) 0%, var(--purple) 100%);
+            color: #fff;
+            font-size: 13.5px;
+            font-weight: 700;
+            font-family: 'Outfit', sans-serif;
+            cursor: pointer;
+            transition: all .25s cubic-bezier(.34, 1.56, .64, 1);
+            box-shadow: 0 0 20px rgba(129, 140, 248, 0.25);
+        }
+
+        .btn-filter:hover {
+            transform: translateY(-2px) scale(1.03);
+            box-shadow: 0 4px 24px rgba(129, 140, 248, 0.4);
+        }
+
+        .btn-reset {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 18px;
+            border-radius: 12px;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+            color: var(--muted2);
+            font-size: 13.5px;
+            font-weight: 600;
+            font-family: 'Outfit', sans-serif;
+            transition: all .2s;
+        }
+
+        .btn-reset:hover {
+            background: rgba(255, 255, 255, 0.07);
+            color: var(--text);
+        }
+
+        .results-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 28px;
+            animation: fadeUp .5s .14s ease both;
+        }
+
+        .results-count {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13.5px;
+            color: var(--muted2);
+        }
+
+        .results-count strong {
+            color: var(--cyan2);
+            font-weight: 800;
+            font-size: 15px;
+        }
+
+        .courses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 22px;
+        }
+
+        .course-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            transition: transform .28s cubic-bezier(.34, 1.2, .64, 1), border-color .28s ease, box-shadow .28s ease;
+            animation: fadeUp .5s ease both;
+        }
+
+        .course-card:nth-child(1) {
+            animation-delay: .04s
+        }
+
+        .course-card:nth-child(2) {
+            animation-delay: .08s
+        }
+
+        .course-card:nth-child(3) {
+            animation-delay: .12s
+        }
+
+        .course-card:nth-child(4) {
+            animation-delay: .16s
+        }
+
+        .course-card:nth-child(5) {
+            animation-delay: .20s
+        }
+
+        .course-card:nth-child(6) {
+            animation-delay: .24s
+        }
+
+        .course-card:nth-child(7) {
+            animation-delay: .28s
+        }
+
+        .course-card:nth-child(8) {
+            animation-delay: .32s
+        }
+
+        .course-card:nth-child(9) {
+            animation-delay: .36s
+        }
+
+        .course-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(129, 140, 248, 0.5), transparent);
+            opacity: 0;
+            transition: opacity .28s;
+            pointer-events: none;
+        }
+
+        .course-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(129, 140, 248, 0.25);
+            box-shadow: 0 20px 50px rgba(129, 140, 248, 0.1), 0 0 0 1px rgba(129, 140, 248, 0.06);
+        }
+
+        .course-card:hover::before {
+            opacity: 1;
+        }
+
+        .card-thumb {
+            height: 176px;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, rgba(129, 140, 248, 0.12) 0%, rgba(6, 182, 212, 0.08) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .card-thumb-icon {
+            font-size: 52px;
+            transition: transform .3s ease;
+            pointer-events: none;
+        }
+
+        .course-card:hover .card-thumb-icon {
+            transform: scale(1.12) rotate(-3deg);
+        }
+
+        .card-thumb::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, transparent 40%, rgba(7, 11, 20, 0.5) 100%);
+            pointer-events: none;
+        }
+
+        .level-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            z-index: 2;
+            padding: 4px 12px;
+            border-radius: 99px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .4px;
+            text-transform: uppercase;
+            pointer-events: none;
+        }
+
+        .level-beginner {
+            background: rgba(34, 197, 94, 0.15);
+            color: #4ade80;
+            border: 1px solid rgba(34, 197, 94, 0.2);
+        }
+
+        .level-intermediate {
+            background: rgba(251, 191, 36, 0.12);
+            color: #fcd34d;
+            border: 1px solid rgba(251, 191, 36, 0.2);
+        }
+
+        .level-advanced {
+            background: rgba(248, 113, 113, 0.12);
+            color: #fca5a5;
+            border: 1px solid rgba(248, 113, 113, 0.2);
+        }
+
+        .card-body {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .card-category {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            border-radius: 8px;
+            margin-bottom: 11px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .4px;
+            text-transform: uppercase;
+            background: rgba(129, 140, 248, 0.1);
+            color: #c4b5fd;
+            border: 1px solid rgba(129, 140, 248, 0.15);
+            width: fit-content;
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--text);
+            line-height: 1.4;
+            margin-bottom: 8px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            transition: color .2s;
+        }
+
+        .course-card:hover .card-title {
+            color: #c4b5fd;
+        }
+
+        .card-desc {
+            font-size: .85rem;
+            color: var(--muted2);
+            line-height: 1.65;
+            font-weight: 300;
+            margin-bottom: 14px;
+            flex: 1;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .card-center {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 14px;
+            font-size: .82rem;
+            color: var(--muted);
+        }
+
+        .center-avatar {
+            width: 22px;
+            height: 22px;
+            border-radius: 7px;
+            flex-shrink: 0;
+            background: linear-gradient(135deg, var(--indigo), var(--purple));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .card-stats {
+            display: flex;
+            gap: 14px;
+            padding: 12px 0;
+            margin-bottom: 14px;
+            border-top: 1px solid rgba(255, 255, 255, 0.055);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+            font-size: .8rem;
+            color: var(--muted);
+        }
+
+        .card-stat {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .card-stat span:first-child {
+            font-size: 14px;
+        }
+
+        .card-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .card-price {
+            font-size: 1.2rem;
+            font-weight: 900;
+            letter-spacing: -.5px;
+        }
+
+        .price-free {
+            background: linear-gradient(90deg, var(--green), #4ade80);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .price-paid {
+            background: linear-gradient(90deg, var(--indigo), var(--purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .card-stars {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            font-size: .82rem;
+        }
+
+        .star {
+            color: var(--yellow);
+        }
+
+        .star-count {
+            color: var(--muted);
+            margin-left: 4px;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-view-course {
+            flex: 1;
+            padding: 9px 14px;
+            border-radius: 11px;
+            border: none;
+            background: rgba(129, 140, 248, 0.12);
+            color: #c4b5fd;
+            font-size: 13.5px;
+            font-weight: 700;
+            font-family: 'Outfit', sans-serif;
+            cursor: pointer;
+            transition: all .22s ease;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-view-course:hover {
+            background: rgba(129, 140, 248, 0.22);
+            box-shadow: 0 0 16px rgba(129, 140, 248, 0.2);
+            transform: translateY(-1px);
+        }
+
+        .btn-report-card {
+            padding: 9px 11px;
+            border-radius: 11px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            cursor: pointer;
+            transition: all .2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-report-card:hover {
+            background: rgba(248, 113, 113, 0.08);
+            border-color: rgba(248, 113, 113, 0.2);
+            color: #f87171;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 52px;
+            flex-wrap: wrap;
+            animation: fadeUp .5s .2s ease both;
+        }
+
+        .page-btn {
+            padding: 9px 15px;
+            border-radius: 11px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--muted2);
+            font-size: 13px;
+            font-weight: 600;
+            font-family: 'Outfit', sans-serif;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all .2s ease;
+        }
+
+        .page-btn:hover {
+            background: rgba(129, 140, 248, 0.1);
+            border-color: rgba(129, 140, 248, 0.25);
+            color: var(--text);
+        }
+
+        .page-btn.active {
+            background: linear-gradient(135deg, var(--indigo), var(--purple));
+            border-color: transparent;
+            color: #fff;
+            box-shadow: 0 0 16px rgba(129, 140, 248, 0.3);
+        }
+
+        .page-btn:disabled {
+            opacity: .35;
+            cursor: not-allowed;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 80px 24px;
+            animation: fadeUp .5s ease both;
+        }
+
+        .empty-icon-wrap {
+            width: 80px;
+            height: 80px;
+            border-radius: 22px;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+        }
+
+        .empty-state h3 {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--text);
+            margin-bottom: 8px;
+        }
+
+        .empty-state p {
+            font-size: .9rem;
+            color: var(--muted);
+            margin-bottom: 20px;
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
+            background: rgba(0, 0, 0, 0.87);
+            backdrop-filter: blur(14px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-backdrop.active {
+            display: flex;
+        }
+
+        .modal-box {
+            background: #090d18;
+            border: 1px solid rgba(248, 113, 113, 0.18);
+            border-radius: 22px;
+            max-width: 420px;
+            width: 100%;
+            box-shadow: 0 32px 64px rgba(0, 0, 0, 0.7);
+            animation: slideUp .3s cubic-bezier(.16, 1, .3, 1);
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(28px) scale(.97);
+                opacity: 0
+            }
+
+            to {
+                transform: translateY(0) scale(1);
+                opacity: 1
+            }
+        }
+
+        .modal-top-line {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(248, 113, 113, 0.4), transparent);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 22px;
+            border-bottom: 1px solid var(--border);
+            background: rgba(248, 113, 113, 0.04);
+        }
+
+        .modal-header-title {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .modal-header-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 9px;
+            background: rgba(248, 113, 113, 0.1);
+            border: 1px solid rgba(248, 113, 113, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #f87171;
+        }
+
+        .modal-close {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transition: all .2s;
+        }
+
+        .modal-close:hover {
+            background: rgba(248, 113, 113, 0.12);
+            color: #fca5a5;
+        }
+
+        .modal-body {
+            padding: 22px;
+        }
+
+        .form-label {
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: .4px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 7px;
+            display: block;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 14px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            color: var(--text);
+            font-size: 13.5px;
+            font-family: 'Outfit', sans-serif;
+            outline: none;
+            transition: border-color .2s, box-shadow .2s;
+            margin-bottom: 14px;
+        }
+
+        .form-control:focus {
+            border-color: rgba(6, 182, 212, 0.3);
+            box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.07);
+        }
+
+        .form-control option {
+            background: #111827;
+        }
+
+        textarea.form-control {
+            resize: none;
+            height: 90px;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 8px;
+            padding: 18px 22px;
+            border-top: 1px solid var(--border);
+        }
+
+        .btn-cancel {
+            flex: 1;
+            padding: 10px;
+            border-radius: 11px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+            color: var(--muted2);
+            font-size: 13.5px;
+            font-weight: 600;
+            font-family: 'Outfit', sans-serif;
+            cursor: pointer;
+            transition: all .2s;
+        }
+
+        .btn-cancel:hover {
+            background: rgba(255, 255, 255, 0.07);
+            color: var(--text);
+        }
+
+        .btn-submit-report {
+            flex: 1;
+            padding: 10px;
+            border-radius: 11px;
+            border: none;
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            color: #fff;
+            font-size: 13.5px;
+            font-weight: 700;
+            font-family: 'Outfit', sans-serif;
+            cursor: pointer;
+            transition: all .22s;
+            box-shadow: 0 0 16px rgba(220, 38, 38, 0.2);
+        }
+
+        .btn-submit-report:hover {
+            box-shadow: 0 0 24px rgba(220, 38, 38, 0.4);
+            transform: translateY(-1px);
+        }
+
+        #toastWrap {
+            position: fixed;
+            bottom: 32px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 99999;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            align-items: center;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(16px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        @media(max-width:640px) {
+            .results-bar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .courses-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-actions {
+                flex-direction: column;
+            }
+
+            .btn-filter,
+            .btn-reset {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="bg-scene">
+        <div class="bg-orb bg-orb-1"></div>
+        <div class="bg-orb bg-orb-2"></div>
+    </div>
+
+    {% include "header.html" %}
+
+    <div class="page">
+
+        <div class="page-hero">
+            <div class="page-eyebrow"><span class="eyebrow-dot"></span> Learning Hub</div>
+            <h1>Discover <em class="grad-purple">Courses</em></h1>
+            <p>Learn from industry experts. Choose from hundreds of professional courses.</p>
+        </div>
+
+        <div class="filter-panel">
+            <form method="GET" action="/Courses" id="filterForm">
+                <div class="filter-grid">
+                    <div>
+                        <label class="filter-label">Search</label>
+                        <input type="text" name="search" class="filter-input" placeholder="Search courses by title..."
+                            value="{{ search if search else '' }}">
+                    </div>
+                    <div>
+                        <label class="filter-label">Category</label>
+                        <select name="category" class="filter-select">
+                            <option value="all">All Categories</option>
+                            <option value="programming" {% if category=='programming' %}selected{% endif %}>Programming
+                            </option>
+                            <option value="design" {% if category=='design' %}selected{% endif %}>Design</option>
+                            <option value="business" {% if category=='business' %}selected{% endif %}>Business</option>
+                            <option value="marketing" {% if category=='marketing' %}selected{% endif %}>Marketing
+                            </option>
+                            <option value="data-science" {% if category=='data-science' %}selected{% endif %}>Data
+                                Science</option>
+                            <option value="other" {% if category=='other' %}selected{% endif %}>Other</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="filter-label">Level</label>
+                        <select name="level" class="filter-select">
+                            <option value="all">All Levels</option>
+                            <option value="beginner" {% if level=='beginner' %}selected{% endif %}>Beginner</option>
+                            <option value="intermediate" {% if level=='intermediate' %}selected{% endif %}>Intermediate
+                            </option>
+                            <option value="advanced" {% if level=='advanced' %}selected{% endif %}>Advanced</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="filter-label">Sort By</label>
+                        <select name="sort" class="filter-select">
+                            <option value="newest" {% if sort=='newest' %}selected{% endif %}>Newest First</option>
+                            <option value="popular" {% if sort=='popular' %}selected{% endif %}>Most Popular</option>
+                            <option value="rating" {% if sort=='rating' %}selected{% endif %}>Highest Rated</option>
+                            <option value="price-low" {% if sort=='price-low' %}selected{% endif %}>Price: Low to High
+                            </option>
+                            <option value="price-high" {% if sort=='price-high' %}selected{% endif %}>Price: High to Low
+                            </option>
+                        </select>
+                    </div>
+                </div>
+                <div class="filter-actions">
+                    <button type="submit" class="btn-filter">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2.5">
+                            <circle cx="11" cy="11" r="8" />
+                            <path d="m21 21-4.3-4.3" />
+                        </svg>
+                        Search &amp; Filter
+                    </button>
+                    <button type="button" class="btn-reset" onclick="resetFilters()">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2.5">
+                            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                            <path d="M3 3v5h5" />
+                        </svg>
+                        Reset
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        {% if courses.total > 0 %}
+
+        <div class="results-bar">
+            <div class="results-count">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                    stroke="#67e8f9" stroke-width="2">
+                    <path d="M12 7v14" />
+                    <path
+                        d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" />
+                </svg>
+                <strong>{{ courses.total }}</strong> course{{ 's' if courses.total != 1 else '' }} found
+            </div>
+        </div>
+
+        <div class="courses-grid">
+            {% for course in courses.items %}
+            <div class="course-card" data-course-id="{{ course.id }}">
+                <div class="card-thumb">
+                    <span class="card-thumb-icon">
+                        {% if course.category == 'programming' %}💻
+                        {% elif course.category == 'design' %}🎨
+                        {% elif course.category == 'business' %}💼
+                        {% elif course.category == 'marketing' %}📣
+                        {% elif course.category == 'data-science' %}📊
+                        {% else %}📚{% endif %}
+                    </span>
+                    {% if course.level %}
+                    <span class="level-badge level-{{ course.level }}">{{ course.level | title }}</span>
+                    {% endif %}
+                </div>
+
+                <div class="card-body">
+                    {% if course.category %}
+                    <div class="card-category">{{ course.category | title }}</div>
+                    {% endif %}
+
+                    <div class="card-title">{{ course.title }}</div>
+                    <div class="card-desc">{{ (course.description[:100] + '...') if course.description and
+                        course.description|length > 100 else (course.description or 'No description provided.') }}</div>
+
+                    {% if course.center %}
+                    <div class="card-center">
+                        <div class="center-avatar">🏢</div>
+                        <span>{{ course.center.name | truncate(22) }}</span>
+                    </div>
+                    {% endif %}
+
+                    <div class="card-stats">
+                        <div class="card-stat">
+                            <span>📹</span>
+                            <span>{{ course.course_videos | length }} Videos</span>
+                        </div>
+                        <div class="card-stat">
+                            <span>📁</span>
+                            <span>{{ course.cources_files | length }} Files</span>
+                        </div>
+                        {% if course.duration %}
+                        <div class="card-stat">
+                            <span>⏱</span>
+                            <span>{{ course.duration }}h</span>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="card-footer">
+                        <div class="card-price {% if course.price == 0 %}price-free{% else %}price-paid{% endif %}">
+                            {% if course.price == 0 %}FREE{% else %}${{ "%.2f"|format(course.price) }}
+                            <!-- add button pay -->
+                            <a href="/course/pay/{{ course.id }}" class="btn-view-course">
+                                Pay
+                            </a>
+                            {% endif %}
+                        </div>
+                        <div class="card-stars">
+                            {% for i in range(course.stars or 0) %}<span class="star">★</span>{% endfor %}
+                            {% for i in range(5 - (course.stars or 0)) %}<span
+                                style="color:var(--muted);opacity:.3">★</span>{% endfor %}
+                            <span class="star-count">{{ course.stars or 0 }}</span>
+                        </div>
+                    </div>
+
+                    <div class="card-actions">
+                        <a href="/course/{{ course.id }}" class="btn-view-course">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2.5">
+                                <polygon points="6 3 20 12 6 21 6 3" />
+                            </svg>
+                            View Course
+                        </a>
+                        <button type="button" class="btn-report-card" data-id="{{ course.id }}" title="Report">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10" />
+                                <line x1="12" x2="12" y1="8" y2="12" />
+                                <line x1="12" x2="12.01" y1="16" y2="16" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if courses.pages > 1 %}
+        <div class="pagination">
+            {% if courses.has_prev %}
+            <a href="/Courses?page=1&search={{ search }}&category={{ category }}&level={{ level }}&sort={{ sort }}"
+                class="page-btn">«</a>
+            <a href="/Courses?page={{ courses.prev_num }}&search={{ search }}&category={{ category }}&level={{ level }}&sort={{ sort }}"
+                class="page-btn">‹ Prev</a>
+            {% else %}
+            <button class="page-btn" disabled>«</button>
+            <button class="page-btn" disabled>‹ Prev</button>
+            {% endif %}
+
+            {% for page_num in courses.iter_pages(left_edge=1, left_margin=1, right_margin=1, right_edge=1) %}
+            {% if page_num %}
+            {% if page_num == courses.page %}
+            <button class="page-btn active" disabled>{{ page_num }}</button>
+            {% else %}
+            <a href="/Courses?page={{ page_num }}&search={{ search }}&category={{ category }}&level={{ level }}&sort={{ sort }}"
+                class="page-btn">{{ page_num }}</a>
+            {% endif %}
+            {% else %}
+            <span class="page-btn" style="border:none;background:none;opacity:.4">...</span>
+            {% endif %}
+            {% endfor %}
+
+            {% if courses.has_next %}
+            <a href="/Courses?page={{ courses.next_num }}&search={{ search }}&category={{ category }}&level={{ level }}&sort={{ sort }}"
+                class="page-btn">Next ›</a>
+            <a href="/Courses?page={{ courses.pages }}&search={{ search }}&category={{ category }}&level={{ level }}&sort={{ sort }}"
+                class="page-btn">»</a>
+            {% else %}
+            <button class="page-btn" disabled>Next ›</button>
+            <button class="page-btn" disabled>»</button>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon-wrap">🔍</div>
+            <h3>No courses found</h3>
+            <p>Try adjusting your filters or search terms.</p>
+            <button type="button" class="btn-reset" onclick="resetFilters()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2.5">
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                    <path d="M3 3v5h5" />
+                </svg>
+                Reset Filters
+            </button>
+        </div>
+        {% endif %}
+
+    </div>
+
+    <div class="modal-backdrop" id="reportModal">
+        <div class="modal-box">
+            <div class="modal-top-line"></div>
+            <div class="modal-header">
+                <div class="modal-header-title">
+                    <div class="modal-header-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10" />
+                            <line x1="12" x2="12" y1="8" y2="12" />
+                            <line x1="12" x2="12.01" y1="16" y2="16" />
+                        </svg>
+                    </div>
+                    Report Content
+                </div>
+                <button type="button" class="modal-close" id="modalCloseBtn">×</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="report-content-type">
+                <input type="hidden" id="report-content-id">
+                <label class="form-label">Reason <span style="color:#f87171">*</span></label>
+                <select id="report-reason" class="form-control">
+                    <option value="">Select a reason...</option>
+                    <option value="inappropriate_content">Inappropriate Content</option>
+                    <option value="spam">Spam</option>
+                    <option value="plagiarism">Plagiarism</option>
+                    <option value="low_quality">Low Quality</option>
+                    <option value="misleading">Misleading Information</option>
+                    <option value="other">Other</option>
+                </select>
+                <label class="form-label">Description <span
+                        style="color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0">(optional)</span></label>
+                <textarea id="report-description" class="form-control"
+                    placeholder="Describe the issue in detail..."></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-cancel" id="modalCancelBtn">Cancel</button>
+                <button type="button" class="btn-submit-report" id="modalSubmitBtn">Submit Report</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toastWrap"></div>
+
+    <script>
+        function showToast(msg, isError) {
+            var wrap = document.getElementById('toastWrap');
+            var t = document.createElement('div');
+            t.textContent = msg;
+            t.style.cssText = 'padding:10px 22px;border-radius:32px;background:rgba(8,12,24,0.95);border:1px solid ' + (isError ? 'rgba(248,113,113,0.3)' : 'rgba(6,182,212,0.3)') + ';color:' + (isError ? '#fca5a5' : '#67e8f9') + ';font-size:13px;font-weight:600;box-shadow:0 8px 32px rgba(0,0,0,0.5);font-family:Outfit,sans-serif;';
+            wrap.appendChild(t);
+            setTimeout(function () { t.style.transition = 'opacity .4s'; t.style.opacity = '0'; }, 2400);
+            setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 2900);
+        }
+
+        function resetFilters() {
+            window.location.href = '/Courses';
+        }
+
+        function openReportModal(courseId) {
+            document.getElementById('report-content-type').value = 'course';
+            document.getElementById('report-content-id').value = courseId;
+            document.getElementById('report-reason').value = '';
+            document.getElementById('report-description').value = '';
+            document.getElementById('reportModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeReportModal() {
+            document.getElementById('reportModal').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        function submitReport() {
+            var reason = document.getElementById('report-reason').value;
+            if (!reason) { showToast('Please select a reason', true); return; }
+            fetch('/api/report', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    type: document.getElementById('report-content-type').value,
+                    id: document.getElementById('report-content-id').value,
+                    reason: reason,
+                    description: document.getElementById('report-description').value
+                })
+            })
+                .then(function (res) { if (res.status === 401) { window.location.href = "/login"; throw new Error("Not logged in"); } return res.json(); })
+                .then(function (data) {
+                    if (data.message) { showToast('Report submitted'); closeReportModal(); }
+                    else { showToast(data.error || 'Failed to submit', true); }
+                })
+                .catch(function () { showToast('Network error', true); });
+        }
+
+        // Attach report buttons via event delegation - NO inline onclick, NO tojson
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('.btn-report-card').forEach(function (btn) {
+                btn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    openReportModal(this.getAttribute('data-id'));
+                });
+            });
+
+            document.getElementById('modalCloseBtn').addEventListener('click', closeReportModal);
+            document.getElementById('modalCancelBtn').addEventListener('click', closeReportModal);
+            document.getElementById('modalSubmitBtn').addEventListener('click', submitReport);
+
+            document.getElementById('reportModal').addEventListener('click', function (e) {
+                if (e.target === this) { closeReportModal(); }
+            });
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') { closeReportModal(); }
+        });
+    </script>
+</body>
+
+</html>

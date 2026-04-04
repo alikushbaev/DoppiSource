@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Doppi — Register</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg:        #070b14;
+            --surface:   #0d1220;
+            --elevated:  #111827;
+            --border:    rgba(255,255,255,0.07);
+            --border2:   rgba(99,102,241,0.28);
+            --cyan:      #06b6d4;
+            --cyan2:     #67e8f9;
+            --indigo:    #6366f1;
+            --indigo2:   #818cf8;
+            --purple:    #a78bfa;
+            --gold:      #fbbf24;
+            --text:      #f1f5f9;
+            --muted:     #475569;
+            --muted2:    #94a3b8;
+            --radius:    14px;
+            --radius-lg: 20px;
+            --safe-b:    env(safe-area-inset-bottom, 0px);
+        }
+
+        *, *::before, *::after { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+        }
+
+        html { 
+            scroll-behavior: smooth; 
+            -webkit-text-size-adjust: 100%; 
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            background-image: url('/static/img/preview.gif');
+            background-size: cover;      /* fills the whole screen */
+            background-position: center; /* centers the gif */
+            background-repeat: no-repeat; /* no tiling */
+            background-attachment: fixed; /* stays fixed on scroll */
+            /* сделаем фон немного черным  */
+            background-color: rgba(0, 0, 0, 0.778); /* semi-transparent black overlay */
+            /* background-blend-mode: darken; */
+            backdrop-filter: blur(8px); /* blurs what's behind it */
+            font-variant-numeric: oldstyle-nums;
+        }
+
+        /* Blurred overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            backdrop-filter: blur(12px) saturate(1.2);
+            -webkit-backdrop-filter: blur(12px) saturate(1.2);
+            background: rgba(7, 11, 20, 0.75);
+        }
+
+        /* Ambient gradients */
+        body::after {
+            content: '';
+            position: fixed; 
+            inset: 0; 
+            z-index: 1; 
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse 90% 50% at 50% -10%, rgba(6,182,212,0.12) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 40% at 90% 80%, rgba(46,155,214,0.1) 0%, transparent 55%);
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 900px;
+            display: flex;
+            background: rgba(13, 18, 32, 0.6);
+            backdrop-filter: blur(20px) saturate(1.4);
+            -webkit-backdrop-filter: blur(20px) saturate(1.4);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+        }
+
+        /* Error message */
+        .error {
+            background: rgba(239,68,68,0.15);
+            border: 1px solid rgba(239,68,68,0.35);
+            color: #fca5a5;
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            border-radius: var(--radius);
+            text-align: center;
+            font-size: 0.88rem;
+            font-weight: 500;
+            backdrop-filter: blur(10px);
+        }
+
+        /* Register form section */
+        .login {
+            flex: 1;
+            padding: 50px 40px;
+            background: rgba(250, 250, 250, 0.95);
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .login h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #1a1a1a;
+            margin-bottom: 30px;
+            letter-spacing: -0.5px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        input[type="email"], 
+        input[type="password"],
+        input[type="text"],
+        select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid #e5e7eb;
+            background-color: #f9fafb;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-family: 'DM Sans', sans-serif;
+            color: #1a1a1a;
+            transition: all 0.2s;
+        }
+
+        input[type="email"]:focus, 
+        input[type="password"]:focus,
+        input[type="text"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #2e9bd6;
+            background-color: #fff;
+            box-shadow: 0 0 0 3px rgba(46,155,214,0.1);
+        }
+
+        select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236b7280' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 40px;
+        }
+
+        select option {
+            padding: 10px;
+        }
+
+        .register-btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            background: linear-gradient(135deg, #2e9bd6 0%, #1e7bb8 100%);
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: 'DM Sans', sans-serif;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 10px;
+            margin-bottom: 20px;
+        }
+
+        .register-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(46,155,214,0.4);
+        }
+
+        .register-btn:active {
+            transform: translateY(0);
+        }
+
+        .copyright {
+            text-align: center;
+            color: #9ca3af;
+            font-size: 0.8rem;
+            margin-top: 10px;
+        }
+
+        /* Welcome section */
+        .register {
+            flex: 1;
+            padding: 50px 40px;
+            background: linear-gradient(135deg, #23212f 5%, #2e9bd6 95%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: #fff;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .register::before {
+            content: '';
+            position: absolute;
+            top: -100px;
+            right: -100px;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1), transparent 70%);
+            pointer-events: none;
+        }
+
+        .register::after {
+            content: '';
+            position: absolute;
+            bottom: -80px;
+            left: -80px;
+            width: 250px;
+            height: 250px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(6,182,212,0.15), transparent 70%);
+            pointer-events: none;
+        }
+
+        .register-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            z-index: 1;
+            position: relative;
+            filter: drop-shadow(0 4px 12px rgba(0,0,0,0.2));
+        }
+
+        .register h2 {
+            font-family: 'Syne', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 16px;
+            letter-spacing: -0.5px;
+            z-index: 1;
+            position: relative;
+        }
+
+        .register p {
+            font-size: 1rem;
+            color: rgba(255,255,255,0.85);
+            margin-bottom: 30px;
+            line-height: 1.6;
+            z-index: 1;
+            position: relative;
+        }
+
+        .login-btn {
+            padding: 12px 32px;
+            border: 2px solid #fff;
+            background: transparent;
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: 'DM Sans', sans-serif;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 1;
+            position: relative;
+        }
+
+        .login-btn:hover {
+            background: #fff;
+            color: #2e9bd6;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255,255,255,0.2);
+        }
+
+        .login-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Mobile responsive */
+        @media screen and (max-width: 768px) {
+            body {
+                padding: 0;
+                align-items: stretch;
+            }
+
+            .container {
+                flex-direction: column;
+                max-width: 100%;
+                min-height: 100vh;
+                border-radius: 0;
+                border: none;
+            }
+
+            .login {
+                padding: 40px 24px;
+                order: 1;
+            }
+
+            .login h1 {
+                font-size: 1.8rem;
+                margin-bottom: 24px;
+            }
+
+            .form-group {
+                margin-bottom: 16px;
+            }
+
+            .register {
+                padding: 40px 24px;
+                order: 2;
+            }
+
+            .register h2 {
+                font-size: 2rem;
+            }
+
+            .register-icon {
+                font-size: 3rem;
+            }
+        }
+
+        @media screen and (max-width: 480px) {
+            .login {
+                padding: 30px 20px;
+            }
+
+            .login h1 {
+                font-size: 1.6rem;
+            }
+
+            input[type="email"], 
+            input[type="password"],
+            input[type="text"],
+            select {
+                padding: 12px 14px;
+                font-size: 0.9rem;
+            }
+
+            .register-btn {
+                padding: 12px;
+                font-size: 0.95rem;
+            }
+
+            .register {
+                padding: 30px 20px;
+            }
+
+            .register h2 {
+                font-size: 1.7rem;
+            }
+
+            .register p {
+                font-size: 0.92rem;
+            }
+
+            .login-btn {
+                padding: 10px 24px;
+                font-size: 0.9rem;
+            }
+        }
+
+        /* Animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .login, .register {
+            animation: fadeIn 0.5s ease both;
+        }
+
+        .register {
+            animation-delay: 0.1s;
+        }
+
+        .clearfix {
+            clear: both;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Register Form Section -->
+        <div class="login">
+            {% if error %}
+            <div class="error">{{ error }}</div>
+            {% endif %}
+
+            <h1>Register</h1>
+
+            <form action="/register" method="POST">
+                <div class="form-group">
+                    <input type="text" placeholder="Username" name="username" required>
+                </div>
+
+                <div class="form-group">
+                    <input type="email" placeholder="Email" name="email" required>
+                </div>
+
+                <div class="form-group">
+                    <input type="password" placeholder="Password" name="password" required>
+                </div>
+
+                <div class="form-group">
+                    <input type="password" placeholder="Retype Password" name="retype_password" required>
+                </div>
+
+                <div class="form-group">
+                    <select name="role" required>
+                        <option value="" disabled selected>Select your role</option>
+                        <option value="student">Student</option>
+                        <option value="center">Center</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="register-btn">Register</button>
+            </form>
+
+            <div class="clearfix"></div>
+            <div class="copyright">Doppi &copy; 2019</div>
+        </div>
+
+        <!-- Welcome Section -->
+        <div class="register">
+            <div class="register-icon">🎓</div>
+            <h2>Hello, Newbie!</h2>
+            <p>Enter your personal details and start your learning journey with us</p>
+            <button onclick="window.location.href='/login'" class="login-btn">
+                LOGIN
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14"/>
+                    <path d="m12 5 7 7-7 7"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Doppi Admin Panel</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',system-ui,sans-serif;font-variant-numeric: oldstyle-nums;height:100vh;overflow:hidden}
+:root{--bg:#f4f6fb;--side:#fff;--hd:#fff;--card:#fff;--br:#ebebeb;--tx:#111;--su:#6b7280;--mu:#aaa;--fi:#f9fafb;--ip:#fafafa;--dv:#f0f0f0;--dp:#f5f5f5;--sc:#c4c8d0;--ab:#eff6ff;--ac:#2563eb}
+body.dark{--bg:#0f1623;--side:#131922;--hd:#131922;--card:#1e2433;--br:#2d3748;--tx:#f1f5f9;--su:#9ca3af;--mu:#6b7280;--fi:#151b27;--ip:#1a2233;--dv:#2d3748;--dp:#2d3748;--sc:#4b5563;--ab:#1e3a5f;--ac:#3b82f6}
+body{background:var(--bg)}
+#app{display:flex;height:100vh;overflow:hidden}
+#sb{width:240px;min-width:240px;background:var(--side);border-right:1px solid var(--br);display:flex;flex-direction:column;transition:background .3s}
+#sb.hidden{display:none}
+#mn{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+#hd{background:var(--hd);border-bottom:1px solid var(--br);padding:0 18px;height:58px;display:flex;align-items:center;gap:10px;flex-shrink:0;transition:background .3s}
+#pg{flex:1;overflow:auto;padding:18px}
+.sb-logo{padding:15px 16px;border-bottom:1px solid var(--br);display:flex;align-items:center;gap:10px;cursor:pointer}
+.sb-li{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#3b82f6,#6366f1);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sb-lt{font-size:13px;font-weight:800;color:var(--tx)}.sb-ls{font-size:11px;color:var(--su)}
+#sb-nav{flex:1;padding:8px;overflow-y:auto}
+.ns{font-size:10px;font-weight:700;color:var(--sc);letter-spacing:.7px;padding:0 8px;margin:12px 0 3px}
+.ns:first-child{margin-top:3px}
+.ni{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:400;color:var(--su);transition:all .12s;margin-bottom:1px;user-select:none}
+.ni:hover{background:var(--fi);color:var(--tx)}.ni.on{background:var(--ab);color:var(--ac);font-weight:600}
+.ni svg{flex-shrink:0;width:16px;height:16px}
+.sb-bt{border-top:1px solid var(--br);padding:8px 10px;display:flex;flex-direction:column;gap:3px}
+.sr{display:flex;align-items:center;justify-content:space-between;padding:7px 6px;border-radius:8px;cursor:pointer;font-size:12px;color:var(--su);transition:background .12s;user-select:none}
+.sr:hover{background:var(--fi)}.sr-l{display:flex;align-items:center;gap:8px}
+.pill{width:36px;height:20px;border-radius:10px;background:#e5e7eb;position:relative;transition:background .2s;flex-shrink:0}
+.pill.on{background:#3b82f6}.pd{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);transition:left .2s}.pill.on .pd{left:18px}
+.lc{font-size:11px;font-weight:700;color:#3b82f6;background:var(--ab);padding:2px 7px;border-radius:6px}
+.lw{position:relative}
+.ld{position:absolute;bottom:calc(100% + 4px);left:0;right:0;background:var(--card);border:1px solid var(--br);border-radius:10px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,.18);z-index:300;display:none}
+.ld.open{display:block}.lo{padding:9px 14px;font-size:13px;cursor:pointer;color:var(--tx);transition:background .1s}.lo:hover{background:var(--fi)}.lo.on{color:#3b82f6;font-weight:700;background:var(--ab)}
+.hd-t{font-size:16px;font-weight:800;color:var(--tx);white-space:nowrap}
+.sw{flex:1;max-width:340px;position:relative}
+.sw svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#bbb;pointer-events:none}
+.sw input{width:100%;padding:7px 12px 7px 32px;border-radius:9px;border:1px solid var(--br);font-size:13px;outline:none;background:var(--ip);color:var(--tx)}
+.sw input:focus{border-color:#3b82f6}
+.hr{display:flex;align-items:center;gap:7px;margin-left:auto}
+.hc{display:flex;align-items:center;gap:6px;padding:5px 11px;border-radius:9px;border:1px solid var(--br);font-size:12px;color:var(--su);cursor:pointer;background:var(--hd);white-space:nowrap;transition:border-color .15s}
+.hc:hover{border-color:#3b82f6;color:#3b82f6}
+.hi{width:32px;height:32px;border-radius:8px;border:1px solid var(--br);background:var(--hd);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--su);position:relative;transition:border-color .15s}
+.hi:hover{border-color:#3b82f6;color:#3b82f6}
+.nd{position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:#ef4444;border:1.5px solid var(--hd)}
+.ab{display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:8px;border:1px solid var(--br);cursor:pointer;background:var(--hd);transition:border-color .15s;position:relative}
+.ab:hover{border-color:#3b82f6}
+.av{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#6366f1);display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:700;flex-shrink:0}
+.drop{position:absolute;top:calc(100% + 8px);right:0;background:var(--card);border:1px solid var(--br);border-radius:12px;box-shadow:0 4px 24px rgba(0,0,0,.18);z-index:500;display:none;min-width:220px;overflow:hidden}
+.drop.open{display:block}
+.dh{padding:12px 16px;border-bottom:1px solid var(--br);font-size:12px;font-weight:600;color:var(--su);text-transform:uppercase;letter-spacing:.4px}
+.di{display:flex;align-items:center;gap:10px;padding:10px 16px;cursor:pointer;font-size:13px;color:var(--tx);transition:background .1s}
+.di:hover{background:var(--fi)}
+.di svg{color:var(--su);flex-shrink:0}
+.ds{border:none;border-top:1px solid var(--br);margin:0}
+.nw{position:relative}
+.ni-item{padding:12px 16px;border-bottom:1px solid var(--br);cursor:pointer;transition:background .1s}
+.ni-item:last-child{border-bottom:none}.ni-item:hover{background:var(--fi)}
+.ni-t{font-size:13px;font-weight:600;color:var(--tx);margin-bottom:3px}
+.ni-s{font-size:12px;color:var(--su)}
+.nb{width:8px;height:8px;border-radius:50%;background:#3b82f6;flex-shrink:0;margin-top:4px}
+.pd-head{padding:16px;border-bottom:1px solid var(--br);display:flex;align-items:center;gap:12px}
+.pd-av{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#6366f1);display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;font-weight:700;flex-shrink:0}
+.card{background:var(--card);border-radius:16px;padding:18px;box-shadow:0 1px 4px rgba(0,0,0,.07);border:1px solid var(--br)}
+.mc{background:var(--card);border-radius:14px;padding:15px 17px;display:flex;align-items:center;justify-content:space-between;border:1px solid var(--br)}
+.ml{font-size:13px;color:var(--su);margin-bottom:4px}.mv{font-size:26px;font-weight:800;color:var(--tx)}
+.ib{border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.gact{display:grid;grid-template-columns:1fr 1fr 1fr 210px;gap:16px}
+.col{display:flex;flex-direction:column;gap:16px}
+.badge{border-radius:20px;padding:3px 10px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:5px}
+.bd{width:6px;height:6px;border-radius:50%}
+.ba{background:#dcfce7;color:#16a34a}.dark .ba{background:#14532d}
+.bp{background:#fef3c7;color:#d97706}.dark .bp{background:#451a03}
+.bap{background:#dbeafe;color:#2563eb}.dark .bap{background:#1e3a5f;color:#60a5fa}
+.bce{background:#ede9fe;color:#7c3aed}.dark .bce{background:#2e1065;color:#a78bfa}
+.bu{background:#f3f4f6;color:#4b5563}.dark .bu{background:#1f2937;color:#9ca3af}
+.sm2{padding:14px 15px;background:var(--fi);border-radius:12px;border:1px solid var(--dv);display:flex;justify-content:space-between;align-items:flex-start}
+.sl{font-size:12px;color:var(--su)}.sv{font-size:24px;font-weight:800;color:var(--tx);margin:2px 0}.ss{font-size:11px;color:var(--sc)}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;padding:9px 12px;font-size:11px;font-weight:600;color:var(--su);letter-spacing:.4px;text-transform:uppercase;border-bottom:1px solid var(--dv)}
+td{padding:10px 12px}
+tbody tr{border-bottom:1px solid var(--fi);transition:background .1s}
+tbody tr:hover td{background:var(--fi)}
+.av-s{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:9px;border:1px solid var(--br);background:var(--card);cursor:pointer;font-size:13px;color:var(--su);transition:all .15s;font-family:inherit}
+.btn:hover{border-color:#3b82f6;color:#3b82f6}
+.btn-p{background:#111;color:#fff!important;border:none!important}.dark .btn-p{background:#3b82f6}
+.btn-p:hover{background:#3b82f6!important}
+.btn-s{padding:5px 8px;border-radius:7px}
+.btn-g{border-color:#bbf7d0!important;background:#f0fdf4!important;color:#15803d!important}
+.btn-r{border-color:#fecaca!important;background:#fef2f2!important;color:#dc2626!important}
+.btn-d{background:#ef4444!important;color:#fff!important;border:none!important}
+.btn-d:hover{background:#dc2626!important}
+.fr{display:flex;gap:8px;margin-bottom:14px}
+.fi2{flex:1;position:relative}
+.fi2 svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#bbb;pointer-events:none}
+.fi2 input{width:100%;padding:7px 12px 7px 32px;border-radius:9px;border:1px solid var(--br);font-size:13px;outline:none;background:var(--ip);color:var(--tx)}
+.fi2 input:focus{border-color:#3b82f6}
+select.fs{padding:7px 12px;border-radius:9px;border:1px solid var(--br);font-size:13px;outline:none;background:var(--ip);color:var(--su);cursor:pointer}
+.ac{background:var(--card);border-radius:16px;padding:18px;border:1px solid var(--br);position:relative;cursor:pointer;transition:border-color .15s}
+.ac:hover{border-color:#3b82f6}.ac.dis{opacity:.6;cursor:not-allowed}.ac.dis:hover{border-color:var(--br)}
+.cw{position:relative;height:160px}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;display:none;align-items:center;justify-content:center}
+.modal-bg.open{display:flex}
+.modal{background:var(--card);border-radius:18px;padding:26px;width:420px;max-width:95vw;box-shadow:0 8px 40px rgba(0,0,0,.25);position:relative;max-height:85vh;overflow-y:auto}
+.mc-x{position:absolute;top:14px;right:14px;width:28px;height:28px;border-radius:50%;border:none;background:var(--fi);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--su);font-size:15px;transition:background .1s}
+.mc-x:hover{background:var(--dv)}
+.modal h2{font-size:17px;font-weight:800;color:var(--tx);margin-bottom:16px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:11px;font-weight:600;color:var(--su);margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px}
+.field input,.field select,.field textarea{width:100%;padding:9px 12px;border-radius:9px;border:1px solid var(--br);font-size:13px;outline:none;background:var(--ip);color:var(--tx);font-family:inherit}
+.field input:focus,.field select:focus{border-color:#3b82f6}
+.field textarea{resize:vertical;min-height:80px}
+.mf{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;padding-top:14px;border-top:1px solid var(--br)}
+.toast{position:fixed;bottom:22px;right:22px;background:#111;color:#fff;padding:11px 18px;border-radius:12px;font-size:13px;font-weight:500;z-index:2000;opacity:0;transform:translateY(8px);transition:all .3s;pointer-events:none;max-width:260px}
+.toast.show{opacity:1;transform:translateY(0)}.dark .toast{background:#3b82f6}
+.ph{text-align:center;padding:60px 20px}
+.phi{font-size:44px;margin-bottom:14px}
+.pht{font-size:17px;font-weight:700;color:var(--tx);margin-bottom:6px}
+.phs{font-size:13px;color:var(--mu)}
+.qni{padding:9px 0;border-bottom:1px solid var(--dp);font-size:13px;color:var(--tx);cursor:pointer;font-weight:500;display:flex;align-items:center;gap:8px;transition:color .12s}
+.qni:hover{color:#3b82f6}.qni svg{color:var(--su)}
+.hc2{padding:15px;background:var(--fi);border-radius:12px;border:1px solid var(--dv)}
+.hcr{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
+.hct{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--su);font-weight:500}
+.hcv{font-size:20px;font-weight:800;color:var(--tx)}.hcs{font-size:12px;color:var(--mu)}
+.sb2{text-align:center;padding:14px;background:var(--fi);border-radius:12px;border:1px solid var(--dv)}
+.sb2v{font-size:28px;font-weight:800;color:var(--tx)}.sb2l{font-size:12px;color:var(--su);margin-top:2px}
+::-webkit-scrollbar{width:4px;height:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--dv);border-radius:4px}
+.f{display:flex}.aic{align-items:center}.jb{justify-content:space-between}.g6{gap:6px}.g8{gap:8px}.g10{gap:10px}.g12{gap:12px}.g14{gap:14px}.g16{gap:16px}
+.fw7{font-weight:700}.fw8{font-weight:800}
+.f11{font-size:11px}.f12{font-size:12px}.f13{font-size:13px}.f14{font-size:14px}.f15{font-size:15px}.f16{font-size:16px}.f18{font-size:18px}
+.mb4{margin-bottom:4px}.mb8{margin-bottom:8px}.mb12{margin-bottom:12px}.mb14{margin-bottom:14px}.mb16{margin-bottom:16px}.mb18{margin-bottom:18px}.mb20{margin-bottom:20px}
+.mt8{margin-top:8px}.mt12{margin-top:12px}
+.tc{color:var(--tx)}.sc{color:var(--su)}.mc2{color:var(--mu)}.bc{color:#3b82f6}
+.cur{cursor:pointer}
+input[type=checkbox]{accent-color:#3b82f6;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<div class="modal-bg" id="mbg" onclick="if(event.target===this)CM()">
+  <div class="modal" id="mbox"><button class="mc-x" onclick="CM()">✕</button><div id="mc"></div></div>
+</div>
+<div id="app">
+<div id="sb">
+  <div class="sb-logo" onclick="nav('dashboard')">
+    <div class="sb-li"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+    <div><div class="sb-lt" id="lt"></div><div class="sb-ls" id="ls"></div></div>
+  </div>
+  <div id="sb-nav"></div>
+  <div class="sb-bt">
+    <div class="sr" id="dark-btn">
+      <div class="sr-l"><svg id="dark-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg><span id="dm-lbl"></span></div>
+      <div class="pill" id="dark-pill"><div class="pd"></div></div>
+    </div>
+    <div class="lw">
+      <div class="sr" id="lang-btn"><div class="sr-l"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg><span id="lang-lbl"></span></div><span class="lc" id="lc">EN</span></div>
+      <div class="ld" id="ld"><div class="lo on" data-l="en">🇬🇧 English</div><div class="lo" data-l="ru">🇷🇺 Русский</div><div class="lo" data-l="uz">🇺🇿 O'zbek</div></div>
+    </div>
+    <div class="sr" onclick="openSettings()">
+      <div class="sr-l"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg><span id="set-lbl"></span></div>
+    </div>
+  </div>
+</div>
+<div id="mn">
+  <div id="hd">
+    <div class="hi" style="border:none;background:none" onclick="document.getElementById('sb').classList.toggle('hidden')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+    </div>
+    <div style="flex-shrink:0"><div class="hd-t" id="pt"></div><div class="f12 sc" id="ps"></div></div>
+    <div class="sw"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input id="gs" placeholder="" oninput="gSearch(this.value)"/></div>
+    <div class="hr">
+      <div class="hc" onclick="openDP()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span id="drt">—</span></div>
+      <div class="hi" onclick="doRefresh(this)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg></div>
+      <div class="nw">
+        <div class="hi" onclick="TD('nd-box',event)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg><span class="nd" id="nd-dot"></span></div>
+        <div class="drop" id="nd-box" style="min-width:280px"><div class="dh" id="nl-hd"></div><div id="nl"></div></div>
+      </div>
+      <div style="position:relative">
+        <div class="ab" onclick="TD('pd-box',event)"><div class="av" id="top-av">AD</div><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></div>
+        <div class="drop" id="pd-box" style="min-width:230px">
+          <div class="pd-head"><div class="pd-av" id="menu-av">AD</div><div><div class="fw7 f14 tc" id="admin-name-label">Admin</div><div class="f12 sc" id="pr-role"></div></div></div>
+          <div class="di" onclick="openProf()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span id="pr-pf"></span></div>
+          <div class="di" onclick="closeDrops();openSettings()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg><span id="pr-st"></span></div>
+          <hr class="ds">
+          <div class="di" style="color:#ef4444" onclick="doLogout()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span id="pr-lo"></span></div>
+        </div>
+      </div>
+      <div class="f12 sc" id="upd" style="white-space:nowrap"></div>
+    </div>
+  </div>
+  <div id="pg"></div>
+</div>
+</div>
+<script id="admin-info" type="application/json">{% if info is defined %}{{ info|tojson|safe }}{% else %}{}{% endif %}</script>
+<script id="admin-user" type="application/json">{% if admin_user is defined %}{{ admin_user|tojson|safe }}{% else %}{}{% endif %}</script>
+<script>
+// ─── FIX 1: Single authoritative translation function ──────────────────────
+// Previously there were TWO conflicting definitions: `function t()` AND `const t=()=>TR[lang]`
+// (the const arrow at the bottom would shadow/conflict with the function). Removed the
+// duplicate `const t` arrow and kept only this one canonical function.
+
+let dark=false,lang=localStorage.getItem('doppi_current_lang')||'en',activePg='dashboard';
+
+// ─── FIX 2: Completed TR object with ALL keys used throughout the codebase ──
+// Many keys were referenced (t2.gc, t2.ec, t2.att, t2.nu30, t2.approved, etc.)
+// but were never defined in TR.en, causing silent `undefined` in the UI.
+const TR = {
+  en: {
+    // Core navigation / page titles
+    ap:'Admin Panel', ip:'IMTS Platform',
+    dashboard:'Dashboard', analytics:'Analytics', payments:'Payments',
+    approvals:'Approvals', users:'Users', centers:'Centers',
+    olympiads:'Olympiads', courses:'Courses', tests:'Tests',
+    subjects:'Subjects', activityLog:'Activity Log', activity:'Activity',
+    // Subtitles
+    snapD:'System overview', adv:'Advanced analytics', um:'Manage user accounts',
+    cm:'Manage centers', omD:'Manage olympiads',
+    // Search
+    sp:'Search users, centers, courses...',
+    // Sidebar labels
+    dm:'Dark Mode', language:'Language', settings:'Settings',
+    upd:'Last updated', profile:'My Profile', logout:'Log out',
+    // Notifications
+    notifications:'Notifications', noN:'No new notifications', viewAll:'View all',
+    // Search results
+    noRes:'No results found', searchR:'Search Results',
+    // Misc UI
+    nc2:'No city', dateRange:'Date Range', from:'From', to:'To',
+    apply:'Apply', refresh:'Refreshed!',
+    name:'Name', role:'Role', save:'Save', saved:'Saved!',
+    cancel:'Cancel', city:'City',
+    // Logout dialog
+    confirmLogout:'Sure you want to log out?', no:'No', yes:'Yes, log out',
+    // Bulk / verify actions
+    bulk:'Bulk Permissions', bulkDone:'Roles assigned!',
+    vc:'Verify Centers', verifyDone:'Centers verified!',
+    // Table headers / filters
+    joined:'Joined', status:'Status', blocked:'Blocked', active:'Active',
+    pending:'Pending', approved:'Approved', rejected:'Rejected',
+    deleted:'Deleted!',
+    // User management
+    editUser:'Edit User', deleteConfirm:'Delete this user?', confirm:'Confirm',
+    addUser:'Add User', admin:'Admin', user:'User', center:'Center',
+    total:'Total Users', admins:'Admins',
+    uf:'users found', sby:'Search by name or city',
+    ar:'All Roles', as:'All Statuses',
+    la:'Last Active', actions:'Actions',
+    // Center management
+    cf:'centers found', la2:'Last Active',
+    cd:'Delete this center?', cds:'Center deleted', cde:'Error deleting center',
+    // Dashboard cards / quick actions
+    nu30:'New Users (30d)', reg30:'Registered in last 30 days',
+    vau:'View all users', pv:'Pending Verifications',
+    caw:'Centers awaiting review', acv:'All centers verified',
+    pa:'pending approval', ra:'Recent Activity',
+    qn:'Quick Nav', bulkD:'Assign roles in bulk',
+    vcD:'Approve pending centers', vap:'View All Pending',
+    npc:'No pending centers',
+    // Snapshot / analytics
+    snap:'Platform Snapshot', va:'View Analytics',
+    nu:'New Users', nc:'New Centers',
+    att:'Test Attempts', enroll:'Enrollments',
+    isr:'in selected range', tat:'Total Attempts',
+    vaa:'View all activity',
+    // Chart labels
+    gc:'Growth Chart', ec:'Engagement Chart',
+    daily:'Daily', ng:'All Groups', csv:'Export CSV',
+    ph:'Performance Health',
+    // Health metrics
+    ret:'User Retention', tc:'Test Completion', cc:'Course Completion',
+    aip:'Active in Period',
+    ur:'% of registered users active', atc:'% of users who completed a test',
+    enc:'% of users enrolled in a course',
+    // Olympiads
+    om:'Olympiad Management', olympiad:'Olympiad',
+    dates:'Dates', parts:'Participants',
+    ao:'All Olympiads', of:'olympiads found',
+    so:'Search olympiads...', approved2:'Approved',
+    // Approvals page
+    loading:'Loading...', noRequests:'No pending requests here.',
+    roleL:'Role', loc:'Location', head:'Head', contact:'Contact',
+    by:'By', accept:'Accept', reject:'Reject',
+    // Reports
+    totalReports:'Total Reports', open:'Open', resolved:'Resolved',
+    dismissed:'Dismissed', reporter:'Reporter', type:'Type', date:'Date',
+    reportResolved:'Report resolved ✓', reportDismissed:'Report dismissed',
+    RM:'Reports Management',
+    // News
+    news:'News', nm:'News Management', nf:'news articles found',
+    addNews:'Add News', editNews:'Edit News', delNewsConfirm:'Delete this news article?',
+    newsTitle:'Title', newsContent:'Content', newsTag:'Tag',
+    // Coming soon
+    soon:'Coming soon'
+  }
+};
+
+// ─── FIX 3: Single canonical `getTr()` function ─────────────────────────────
+// `getTrans()` was called throughout but never defined in this file (the original
+// relied on a Jinja template include that may not always be present). Provide a
+// safe fallback so the panel doesn't crash when the include is absent.
+function getTrans(key) {
+  if (window._getTrans) return window._getTrans(key); // hook for real i18n include
+  // Fallback: look up in current lang, then EN, then return key as-is
+  const table = TR[lang] || TR['en'];
+  return table[key] || TR['en'][key] || key;
+}
+
+// ─── FIX 4: One canonical translation accessor (was duplicated as both a
+// `function t()` AND `const t=()=>TR[lang]` arrow further down the file) ─────
+function tr() {
+  return TR[lang] || TR['en'];
+}
+// Keep `t` as an alias so all existing `t()` call-sites keep working.
+// Previously this was ALSO defined as `const t=()=>TR[lang]` near the bottom of
+// the script, which would either be a SyntaxError (if in strict mode) or silently
+// shadow this function.  That duplicate `const t` declaration has been removed.
+function t() { return tr(); }
+
+function readJson(id){try{const el=document.getElementById(id);if(!el)return{};return JSON.parse(el.textContent||'{}');}catch(_){return{};}}
+const RAW_INFO=readJson('admin-info');
+const ADMIN_USER=readJson('admin-user');
+const centers=(RAW_INFO.centers||[]);
+const centersById=Object.fromEntries(centers.map(c=>[String(c.id),c]));
+const adminRoles=new Set(['headadmin','owner']);
+function toDate(v){if(!v)return null;const d=new Date(v);return Number.isNaN(d.getTime())?null:d;}
+function fmtDate(v){const d=toDate(v);return d?d.toLocaleDateString('en',{month:'short',day:'numeric',year:'numeric'}):'—';}
+function fmtDateShort(v){const d=toDate(v);return d?d.toLocaleDateString('en',{month:'short',day:'numeric'}):'—';}
+function fmtDateTime(v){const d=toDate(v);return d?d.toLocaleString('en',{month:'short',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';}
+function timeAgo(v){const d=toDate(v);if(!d)return '—';const diff=Math.max(1,Math.floor((Date.now()-d.getTime())/60000));if(diff<60)return `${diff}m ago`;const h=Math.floor(diff/60);if(h<24)return `${h}h ago`;return `${Math.floor(h/24)}d ago`;}
+function roleToUi(role){const r=(role||'').toLowerCase();if(adminRoles.has(r))return 'Admin';if(r==='center')return 'Center';if(r==='center_pending')return 'Pending Center';if(r==='manger'||r==='manager')return 'Manager';return r==='user'?'User':(role||'User');}
+function escAttr(v){return String(v||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function adminInitials(name){return (name||'Admin').trim().split(/\s+/).map(x=>x[0]||'').join('').slice(0,2).toUpperCase()||'AD';}
+const adminProfileKey=`doppi_admin_profile_${ADMIN_USER.id||'default'}`;
+let adminProfile={name:(ADMIN_USER.name||'Admin').trim()||'Admin',photo:''};
+try{
+  const saved=JSON.parse(localStorage.getItem(adminProfileKey)||'{}');
+  if(saved&&typeof saved==='object'){
+    if(saved.name&&String(saved.name).trim())adminProfile.name=String(saved.name).trim();
+    if(saved.photo&&String(saved.photo).startsWith('data:image/'))adminProfile.photo=String(saved.photo);
+  }
+}catch(_){}
+function setAvatar(el,name,photo){
+  if(!el)return;
+  if(photo){
+    el.textContent='';
+    el.style.backgroundImage=`url(${photo})`;
+    el.style.backgroundSize='cover';
+    el.style.backgroundPosition='center';
+    el.style.backgroundColor='#cbd5e1';
+  }else{
+    el.style.backgroundImage='';
+    el.style.backgroundSize='';
+    el.style.backgroundPosition='';
+    el.style.backgroundColor='';
+    el.textContent=adminInitials(name);
+  }
+}
+function applyAdminProfileUI(){
+  const n=(adminProfile.name||'Admin').trim()||'Admin';
+  const p=adminProfile.photo||'';
+  const nl=document.getElementById('admin-name-label');if(nl)nl.textContent=n;
+  setAvatar(document.getElementById('top-av'),n,p);
+  setAvatar(document.getElementById('menu-av'),n,p);
+}
+function saveAdminProfile(){
+  try{localStorage.setItem(adminProfileKey,JSON.stringify(adminProfile));}catch(_){}
+}
+function setProfilePreview(name,photo){
+  const pv=document.getElementById('pf-prev');if(!pv)return;
+  setAvatar(pv,name,photo);
+}
+function previewProfilePhoto(input){
+  const f=input&&input.files&&input.files[0];
+  if(!f)return;
+  if(!f.type.startsWith('image/')){toast('Image only');input.value='';return;}
+  const r=new FileReader();
+  r.onload=()=>setProfilePreview(document.getElementById('pn')?.value||adminProfile.name,r.result);
+  r.onerror=()=>toast('Image read error');
+  r.readAsDataURL(f);
+}
+function saveProfile(){
+  const nm=(document.getElementById('pn')?.value||'').trim()||'Admin';
+  const fi=document.getElementById('pf-photo');
+  const finish=(photoData)=>{adminProfile.name=nm;adminProfile.photo=photoData||adminProfile.photo||'';saveAdminProfile();applyAdminProfileUI();CM();toast(t().saved);};
+  const f=fi&&fi.files&&fi.files[0];
+  if(f){
+    if(!f.type.startsWith('image/')){toast('Image only');return;}
+    const r=new FileReader();
+    r.onload=()=>finish(r.result);
+    r.onerror=()=>toast('Image read error');
+    r.readAsDataURL(f);
+  }else{
+    finish(adminProfile.photo);
+  }
+}
+function getUserPhoto(u,size=96){
+  const raw=String((u&&u.photo)||'').trim();
+  if(raw&&(raw.startsWith('data:image/')||raw.startsWith('http://')||raw.startsWith('https://')))return raw;
+  if(u&&u.role==='Admin'&&ADMIN_USER.email&&u.email===ADMIN_USER.email&&adminProfile.photo)return adminProfile.photo;
+  const key=encodeURIComponent(String((u&&u.name)||(u&&u.id)||'user'));
+  return `https://i.pravatar.cc/${size}?u=${key}`;
+}
+function userAvatarHtml(u,size=30){
+  const nm=(u&&u.name)||'User';
+  const src=getUserPhoto(u,Math.max(96,size*3));
+  const init=adminInitials(nm).slice(0,1);
+  const fs=Math.max(11,Math.floor(size*0.42));
+  return `<div class="av-s" style="width:${size}px;height:${size}px;position:relative;overflow:hidden;background:#e5e7eb;color:#111827"><img src="${escAttr(src)}" alt="${escAttr(nm)}" style="width:100%;height:100%;object-fit:cover" onload="this.nextElementSibling.style.display='none'" onerror="this.style.display='none'"><span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:${fs}px;font-weight:700;">${escAttr(init)}</span></div>`;
+}
+let users=(RAW_INFO.users||[]).map(u=>{const center=centersById[String(u.center_id||'')]||null;return{id:u.id,name:(u.name&&u.name.trim())?u.name:(u.email||`User #${u.id}`),city:center?.location||'',role:roleToUi(u.role),roleRaw:u.role,joined:fmtDate(u.created_at||new Date().toISOString()),joinedAt:u.created_at||null,status:'Active',email:u.email||'',photo:u.photo||u.avatar||u.avatar_url||'',testCompleted:!!u.test_completed,courseCompleted:!!u.course_completed};});
+let olys=(RAW_INFO.olympiads||[]).map(o=>({id:o.id,name:o.title||`Olympiad #${o.id}`,sub:null,center:'—',ds:fmtDateShort(o.date),de:fmtDate(o.date),p:0,status:o.status==='pending'?'Pending':'Approved'}));
+function buildNotifs(){const nsrc=(RAW_INFO.notifications||[]);if(nsrc.length){return nsrc.slice(0,8).map((n,idx)=>({id:n.id||idx+1,t:n.type?`${n.type[0].toUpperCase()}${n.type.slice(1)} notification`:'Notification',s:n.content||'',r:!!n.read,time:timeAgo(n.timestamp)}));}const out=[];if(users.length){const lastUser=users[users.length-1];out.push({id:1,t:'New user',s:`${lastUser.name} joined the platform`,r:false,time:'just now'});}const pendingCenters=(RAW_INFO.pending_requests||[]).length;if(pendingCenters>0)out.push({id:2,t:'Pending verification',s:`${pendingCenters} center request(s) awaiting approval`,r:false,time:'just now'});const pendingCourses=(RAW_INFO.course_requests||[]).length;if(pendingCourses>0)out.push({id:3,t:'Course requests',s:`${pendingCourses} course request(s) awaiting approval`,r:false,time:'just now'});return out;}
+let notifs=buildNotifs();
+function getStats(){const s=RAW_INFO.stats||{};const st=RAW_INFO.stats||{};const totalUsers=users.length;const activeUsers=users.filter(u=>u.status==='Active').length;const blockedUsers=users.filter(u=>u.status==='Blocked').length;const adminsCount=users.filter(u=>u.role==='Admin').length||Number(s.admins_count||st.admins_count||0);const totalCenters=(RAW_INFO.centers||[]).length;const totalCourses=(RAW_INFO.courses||[]).length;const totalTests=(RAW_INFO.tests||[]).length;const totalOlympiads=(RAW_INFO.olympiads||[]).length;const pendingCenters=Number(s.pending_center_requests ?? st.pending_center_requests ?? (RAW_INFO.pending_requests||[]).length);const testAttempts=Number(s.test_attempts ?? st.test_attempts ?? (RAW_INFO.test_requests||[]).length);const enrollments=Number(s.enrollments ?? st.enrollments ?? (RAW_INFO.course_requests||[]).length);const newUsers30d=Number(s.new_users_30d ?? st.new_users_30d ?? totalUsers);const testDone=users.filter(u=>u.testCompleted).length;const courseDone=users.filter(u=>u.courseCompleted).length;const testCompletion=totalUsers?Math.round((testDone/totalUsers)*100):0;const courseCompletion=totalUsers?Math.round((courseDone/totalUsers)*100):0;const retention=totalUsers?Math.round((activeUsers/totalUsers)*100):0;return{totalUsers,activeUsers,blockedUsers,adminsCount,totalCenters,totalCourses,totalTests,totalOlympiads,pendingCenters,testAttempts,enrollments,newUsers30d,testCompletion,courseCompletion,retention};}
+const dpTo=new Date();
+const dpFrom=new Date(dpTo);
+dpFrom.setDate(dpTo.getDate()-29);
+function dateToInput(d){const y=d.getFullYear();const m=String(d.getMonth()+1).padStart(2,'0');const day=String(d.getDate()).padStart(2,'0');return `${y}-${m}-${day}`;}
+function inputToDate(v){const d=new Date(v);return Number.isNaN(d.getTime())?null:d;}
+function renderRangeLabel(){const fd=dpFrom.toLocaleDateString('en',{month:'short',day:'numeric'});const td=dpTo.toLocaleDateString('en',{month:'short',day:'numeric'});const el=document.getElementById('drt');if(el)el.textContent=`${fd} – ${td}`;}
+let charts=[];
+const AVB=['#dbeafe','#dcfce7','#fef3c7','#ede9fe','#fce7f3'];
+const AVT=['#1d4ed8','#15803d','#b45309','#6d28d9','#9d174d'];
+
+// ─── FIX 5: Icon map declared BEFORE it's used by page functions ─────────────
+const ic=(d,w=16,h=16,s='currentColor',sw=1.8)=>`<svg width="${w}" height="${h}" viewBox="0 0 24 24" fill="none" stroke="${s}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const I={
+  dashboard:ic('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'),
+  analytics:ic('<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>'),
+  payments:ic('<rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>'),
+  approvals:ic('<polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>'),
+  users:ic('<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/>'),
+  centers:ic('<rect x="2" y="7" width="20" height="14" rx="1"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/>'),
+  olympiads:ic('<circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/>'),
+  courses:ic('<path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/>'),
+  tests:ic('<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/>'),
+  subjects:ic('<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>'),
+  actLog:ic('<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>'),
+  warn:ic('<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>',20,20,'#f59e0b'),
+  uLg:ic('<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/>',20,20,'#3b82f6'),
+  bLg:ic('<rect x="2" y="7" width="20" height="14" rx="1"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/>',20,20,'#6366f1'),
+  trLg:ic('<polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>',20,20,'#22a55a'),
+  fLg:ic('<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/>',20,20,'#f59e0b'),
+  boLg:ic('<path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/>',20,20,'#22a55a'),
+  upLg:ic('<path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="16" y1="11" x2="22" y2="11"/>',20,20,'#22a55a'),
+  actI:ic('<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',20,20,'#3b82f6'),
+  ok:ic('<path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',20,20,'#22a55a'),
+  sh:ic('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',20,20,'#9ca3af'),
+  bl:ic('<circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>',20,20,'#ef4444'),
+  cr:ic('<path d="M2 20h20M4 20l2-10 6 5 6-5 2 10"/>',20,20,'#d97706'),
+  eye:ic('<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',14,14),
+  ed:ic('<path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>',14,14),
+  tr:ic('<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>',14,14,'#ef4444'),
+  ck:ic('<polyline points="20 6 9 17 4 12"/>',13,13),
+  xi:ic('<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',13,13),
+  ar:ic('<line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>',13,13),
+  dl:ic('<path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',13,13),
+  fi:ic('<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>',14,14),
+  bolt:`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+  trophy:`<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>`,
+  cal:`<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
+  ppl:`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>`,
+  news:ic('<path d="M19 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h10l4 4v10a2 2 0 0 1-2 2z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/>')
+};
+
+const NAV=[
+  {sk:'overview',items:[{id:'dashboard',lk:'dashboard',ic:'dashboard'},{id:'analytics',lk:'analytics',ic:'analytics'},{id:'payments',lk:'payments',ic:'payments'}]},
+  {sk:'management',items:[{id:'approvals',lk:'approvals',ic:'approvals'},{id:'users',lk:'users',ic:'users'},{id:'centers',lk:'centers',ic:'centers'},{id:'olympiads',lk:'olympiads',ic:'olympiads'},{id:'courses',lk:'courses',ic:'courses'},{id:'tests',lk:'tests',ic:'tests'},{id:'subjects',lk:'subjects',ic:'subjects'},{id:'news',lk:'news',ic:'news'},{id:'reports',lk:'activityLog',ic:'warn'}]},
+  {sk:'system',items:[{id:'activity',lk:'activityLog',ic:'actLog'}]}
+];
+
+// ─── FIX 6: `openSettings` extracted to a named function ────────────────────
+// Previously settings was opened via a long inline onclick string with template
+// literals containing `t()` calls — which is fragile and breaks with quote
+// escaping. Moved to a proper function so `t()` is called at open-time.
+function openSettings(){
+  const t2=t();
+  OM(`<h2>${t2.settings}</h2>
+    <div class="field"><label>Theme</label>
+      <select id="s-dk">
+        <option value="l"${!dark?' selected':''}>Light</option>
+        <option value="d"${dark?' selected':''}>Dark</option>
+      </select>
+    </div>
+    <div class="field"><label>${t2.language}</label>
+      <select id="s-ln">
+        <option value="en"${lang==='en'?' selected':''}>English</option>
+        <option value="ru"${lang==='ru'?' selected':''}>Русский</option>
+        <option value="uz"${lang==='uz'?' selected':''}>O'zbek</option>
+      </select>
+    </div>
+    <div class="field"><label>Timezone</label>
+      <input value="UTC+5 Tashkent" readonly style="opacity:.6">
+    </div>
+    <div class="mf">
+      <button class="btn" onclick="CM()">${t2.cancel}</button>
+      <button class="btn btn-p" onclick="applySet()">${t2.apply}</button>
+    </div>`);
+}
+
+function bdg(type,label){const m={Active:'ba',Pending:'bp',Approved:'bap',Center:'bce',Admin:'bap',User:'bu',Chemistry:'bu',Blocked:'bu'};const dot=(type==='Active'||type==='Approved')?`<span class="bd" style="background:${type==='Active'?'#22c55e':'#2563eb'}"></span>`:'';return `<span class="badge ${m[type]||'bu'}">${dot}${label||type}</span>`}
+function mcard(label,val,ico,bg){return `<div class="mc"><div><div class="ml">${label}</div><div class="mv">${val}</div></div><div class="ib" style="width:42px;height:42px;background:${bg}">${ico}</div></div>`}
+function scard(label,val,sub,ico,bg){return `<div class="sm2"><div><div class="sl">${label}</div><div class="sv">${val}</div><div class="ss">${sub}</div></div><div class="ib" style="width:32px;height:32px;background:${bg}">${ico}</div></div>`}
+function chartGrid(a,b){return `<div class="g2"><div><div class="f13 fw7 tc mb8" id="${a}-l"></div><div class="cw"><canvas id="${a}"></canvas></div></div><div><div class="f13 fw7 tc mb8" id="${b}-l"></div><div class="cw"><canvas id="${b}"></canvas></div></div></div>`}
+function toast(msg){const e=document.getElementById('toast');e.textContent=msg;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2200)}
+function OM(html){document.getElementById('mc').innerHTML=html;document.getElementById('mbg').classList.add('open');closeDrops()}
+function CM(){document.getElementById('mbg').classList.remove('open')}
+function TD(id,e){e&&e.stopPropagation();const el=document.getElementById(id);const was=el.classList.contains('open');closeDrops();if(!was)el.classList.add('open')}
+function closeDrops(){document.querySelectorAll('.drop,.ld').forEach(d=>d.classList.remove('open'))}
+const gL=['01-20','01-23','01-25','01-26','01-27','02-01','02-03','02-07','02-15'];
+const eL=['01-20','01-25','02-01','02-07','02-09','02-15'];
+const trend=(total,n)=>{const v=Math.max(0,Number(total)||0);if(!v)return Array(n).fill(0);return Array.from({length:n},(_,i)=>Math.round(v*(i+1)/n));};
+function mkCh(id,labels,datasets){
+  const el=document.getElementById(id);if(!el)return;
+  const gc=dark?'#2d3748':'#f0f0f0';const tc2=dark?'#6b7280':'#bbb';
+  const bg=dark?'#1e2433':'#fff';
+  const c=new Chart(el,{type:'line',data:{labels,datasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:dark?'#9ca3af':'#555',boxWidth:8,usePointStyle:true,pointStyle:'circle',font:{size:11}}},tooltip:{backgroundColor:bg,titleColor:dark?'#f1f5f9':'#111',bodyColor:dark?'#9ca3af':'#555',borderColor:dark?'#374151':'#e5e5e5',borderWidth:1}},scales:{x:{grid:{color:gc},ticks:{color:tc2,font:{size:10}}},y:{grid:{color:gc},ticks:{color:tc2,font:{size:10}}}}}});
+  charts.push(c);
+}
+function ds(label,data,color){return{label,data,borderColor:color,backgroundColor:color+'22',tension:.4,pointRadius:3,pointBackgroundColor:color,borderWidth:2}}
+function initCharts(){
+  charts.forEach(c=>c.destroy());charts=[];
+  const t2=t();
+  const st=getStats();
+  const sl=(id,txt)=>{const e=document.getElementById(id);if(e)e.textContent=txt};
+  sl('cg1-l',t2.gc);sl('ce1-l',t2.ec);sl('cg2-l',t2.gc);sl('ce2-l',t2.ec);sl('ca-l',t2.adv);
+  mkCh('cg1',gL,[ds(t2.users||'Users',trend(st.totalUsers,9),'#3b82f6'),ds(t2.centers||'Centers',trend(st.totalCenters,9),'#a78bfa')]);
+  mkCh('ce1',eL,[ds(t2.att||'Attempts',trend(st.testAttempts,6),'#3b82f6'),ds(t2.enroll||'Enrollments',trend(st.enrollments,6),'#a78bfa')]);
+  mkCh('cg2',gL,[ds(t2.users||'Users',trend(st.totalUsers,9),'#3b82f6'),ds(t2.centers||'Centers',trend(st.totalCenters,9),'#a78bfa')]);
+  mkCh('ce2',eL,[ds(t2.att||'Attempts',trend(st.testAttempts,6),'#3b82f6'),ds(t2.enroll||'Enrollments',trend(st.enrollments,6),'#a78bfa')]);
+  mkCh('ca',eL,[ds(t2.att||'Attempts',trend(st.testAttempts,6),'#3b82f6'),ds(t2.enroll||'Enrollments',trend(st.enrollments,6),'#a78bfa')]);
+}
+
+function pgDash(){
+  const t2=t();
+  const st=getStats();
+  return `<div class="col">
+  <div class="g3">
+    <div class="card">
+      <div class="f jb aic mb8"><span class="f14 sc fw7">${t2.nu30}</span><div class="ib" style="width:36px;height:36px;background:#dcfce7">${I.upLg}</div></div>
+      <div style="font-size:36px;font-weight:800;color:var(--tx)">${st.newUsers30d}</div>
+      <div class="f12 mc2 mb12">${t2.reg30}</div>
+      <div class="f aic g8 f13 bc fw7 cur" onclick="nav('users')">${t2.vau} ${I.ar}</div>
+    </div>
+    <div class="card">
+      <div class="f jb aic mb8"><span class="f14 sc fw7">${t2.pv}</span><div class="ib" style="width:36px;height:36px;background:#fef9c3">${I.warn}</div></div>
+      <div style="font-size:36px;font-weight:800;color:var(--tx)">${st.pendingCenters}</div>
+      <div class="f12 mc2 mb14">${t2.caw}</div>
+      <div class="f aic g8" style="padding:10px 14px;background:${st.pendingCenters===0?(dark?'#14532d':'#dcfce7'):(dark?'#451a03':'#fef3c7')};border-radius:10px;font-size:13px;color:${st.pendingCenters===0?'#16a34a':'#d97706'};font-weight:500">${st.pendingCenters===0?I.ok:I.warn} ${st.pendingCenters===0?t2.acv:`${st.pendingCenters} ${t2.pa}`}</div>
+    </div>
+    <div class="card">
+      <div class="f jb aic mb12"><span class="f14 sc fw7">${t2.ra}</span><div class="ib" style="width:36px;height:36px;background:#dbeafe">${I.actI}</div></div>
+      <div class="f g14 mb12">${[{v:st.totalCourses,l:t2.courses},{v:st.totalTests,l:t2.tests},{v:st.activeUsers,l:t2.active}].map(s=>`<div><div style="font-size:26px;font-weight:800;color:var(--tx)">${s.v}</div><div class="f12 mc2">${s.l}</div></div>`).join('')}</div>
+      <div style="border-top:1px solid var(--dp);padding-top:10px;color:var(--sc);font-size:13px;text-align:center">—</div>
+      <div class="f aic g8 f13 bc fw7 cur mt8" onclick="nav('activity')">${t2.vaa} ${I.ar}</div>
+    </div>
+  </div>
+  <div class="gact">
+    <div class="ac" onclick="openBulk()"><div class="ib mb12" style="width:40px;height:40px;background:#ede9fe">${I.uLg}</div><div class="f14 fw7 tc mb4">${t2.bulk}</div><div class="f12 mc2">${t2.bulkD}</div><div style="position:absolute;right:14px;bottom:14px;color:#9ca3af">${I.ar}</div></div>
+    <div class="ac" onclick="openVC()"><div class="ib mb12" style="width:40px;height:40px;background:#dcfce7">${I.ok}</div><div class="f14 fw7 tc mb4">${t2.vc}</div><div class="f12 mc2">${t2.vcD}</div><div style="position:absolute;right:14px;bottom:14px;color:#9ca3af">${I.ar}</div></div>
+    <div class="ac dis"><div class="ib mb12" style="width:40px;height:40px;background:#f3f4f6">${I.sh}</div><div class="f14 fw7 tc mb4">${t2.vap}</div><div class="f12 mc2">${st.pendingCenters===0?t2.npc:`${st.pendingCenters} ${t2.pa}`}</div></div>
+    <div class="card"><div class="fw7 f13 tc mb12 f aic g6">${I.bolt} ${t2.qn}</div>${[{id:'users',ic:'users',lk:'users'},{id:'centers',ic:'centers',lk:'centers'},{id:'approvals',ic:'approvals',lk:'approvals'}].map(n=>`<div class="qni" onclick="nav('${n.id}')">${I[n.ic]} ${t2[n.lk]}</div>`).join('')}</div>
+  </div>
+  <div class="g4">${mcard(t2.total,st.totalUsers,I.uLg,'#dbeafe')}${mcard(t2.centers||'Centers',st.totalCenters,I.bLg,'#ede9fe')}${mcard(t2.enroll,st.enrollments,I.trLg,'#dcfce7')}${mcard(t2.tat,st.testAttempts,I.fLg,'#fef3c7')}</div>
+  <div class="card">
+    <div class="f jb aic mb14"><div><div class="f16 fw7 tc">${t2.snap}</div><div class="f12 mc2">${t2.snapD}</div></div><button class="btn btn-p" onclick="nav('analytics')">${t2.va}</button></div>
+    <div class="g4 mb16">${scard(t2.nu,st.newUsers30d,t2.isr,I.uLg,'#dbeafe')}${scard(t2.nc,st.totalCenters,t2.isr,I.bLg,'#ede9fe')}${scard(t2.att,st.testAttempts,t2.isr,I.fLg,'#fef3c7')}${scard(t2.enroll,st.enrollments,t2.isr,I.trLg,'#dcfce7')}</div>
+    ${chartGrid('cg1','ce1')}
+  </div>
+  </div>`;
+}
+
+function pgAnaly(){
+  const t2=t();
+  const st=getStats();
+  return `<div class="col">
+  <div class="card">
+    <div class="f15 fw7 tc mb14">Overview</div>
+    <div class="g4 mb18">${scard(t2.nu,st.newUsers30d,t2.isr,I.uLg,'#dbeafe')}${scard(t2.nc,st.totalCenters,t2.isr,I.bLg,'#ede9fe')}${scard(t2.att,st.testAttempts,t2.isr,I.fLg,'#fef3c7')}${scard(t2.enroll,st.enrollments,t2.isr,I.boLg,'#dcfce7')}</div>
+    ${chartGrid('cg2','ce2')}
+  </div>
+  <div class="card">
+    <div class="f jb aic mb14">
+      <div class="f15 fw7 tc f aic g8" id="ca-l"></div>
+      <div class="f g8"><select class="fs"><option>${t2.daily}</option></select><select class="fs"><option>${t2.ng}</option></select><button class="btn" onclick="expCSV()">${I.dl} ${t2.csv}</button></div>
+    </div>
+    <div class="cw"><canvas id="ca"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="f15 fw7 tc mb14 f aic g8">${I.actLog} ${t2.ph}</div>
+    <div class="g3 mb14">${[{k:'ret',s:t2.ur,v:st.retention},{k:'tc',s:t2.atc,v:st.testCompletion},{k:'cc',s:t2.enc,v:st.courseCompletion}].map(h=>`<div class="hc2"><div class="hcr"><div class="hct">${t2[h.k]}</div><div class="hcv">${h.v}%</div></div><div class="hcs">${h.s}</div></div>`).join('')}</div>
+    <div class="g4">${[{v:st.totalUsers,k:'total'},{v:st.activeUsers,k:'aip'},{v:st.testAttempts,k:'tat'},{v:st.enrollments,k:'enroll'}].map(s=>`<div class="sb2"><div class="sb2v">${s.v}</div><div class="sb2l">${t2[s.k]}</div></div>`).join('')}</div>
+  </div>
+  </div>`;
+}
+
+function pgCenters(){
+  const t2=t();
+  const st=getStats();
+  let processedCenters=centers.map(c=>({
+    id:c.id,
+    name:c.name||`Center #${c.id}`,
+    city:c.location||c.city||'',
+    status:c.status||'Pending',
+    joined:c.created_at?fmtDate(c.created_at):'—'
+  }));
+  function rows(){
+    const cnt=document.getElementById('cc');if(cnt)cnt.textContent=`${processedCenters.length} ${t2.cf}`;
+    const tb=document.getElementById('ctb');if(!tb)return;
+    tb.innerHTML=processedCenters.map(c=>`<tr>
+      <td><div class="f13 fw7 tc mb4">${escAttr(c.name)}</div><div class="f11 mc2">${escAttr(c.city||t2.nc2)}</div></td>
+      <td>${bdg(c.status,c.status==='Pending'?t2.pending:c.status==='Approved'?t2.approved:t2.active)}</td>
+      <td class="f13 sc">${c.joined}</td>
+      <td class="f13" style="color:var(--sc)">—</td>
+      <td><div class="f g6">
+        <button class="btn btn-s" onclick="viewC(${c.id})">${I.eye}</button>
+        <button class="btn btn-s" onclick="delC(${c.id})">${I.tr}</button>
+      </div></td>
+    </tr>`).join('');
+  }
+  setTimeout(()=>{rows();},0);
+  const pendingCount=processedCenters.filter(c=>c.status==='Pending').length;
+  const approvedCount=processedCenters.filter(c=>c.status==='Approved').length;
+  const activeCount=processedCenters.filter(c=>c.status==='Active').length;
+  return `<div class="col">
+  <div class="g4">${mcard(t2.total,processedCenters.length,I.bLg,'#ede9fe')}${mcard(t2.pending,pendingCount,I.warn,'#fef3c7')}${mcard(t2.approved,approvedCount,I.ok,'#dcfce7')}${mcard(t2.active,activeCount,I.actI,'#dbeafe')}</div>
+  <div class="card">
+    <div class="f aic g10 mb14">
+      <div class="ib" style="width:38px;height:38px;background:#ede9fe">${I.bLg}</div>
+      <div><div class="f16 fw7 tc">${t2.cm}</div><div id="cc" class="f12 mc2"></div></div>
+      <div style="margin-left:auto"><button class="btn btn-p" onclick="addCenter()">+ ${t2.center}</button></div>
+    </div>
+    <table><thead><tr><th>${t2.centers}</th><th>${t2.status}</th><th>${t2.joined}</th><th>${t2.la}</th><th>${t2.actions}</th></tr></thead><tbody id="ctb"></tbody></table>
+  </div>
+  </div>`;
+}
+function viewC(id){const c=centers.find(c=>c.id===id);if(!c)return;const t2=t();OM(`<h2>${escAttr(c.name||`Center #${id}`)}</h2><div class="field"><label>${t2.city}</label><input value="${escAttr(c.location||c.city||'')}" readonly style="opacity:.6"></div><div class="field"><label>${t2.status}</label><input value="${escAttr(c.status||'Pending')}" readonly style="opacity:.6"></div><div class="mf"><button class="btn btn-p" onclick="CM()">OK</button></div>`);}
+function delC(id){const t2=t();if(!confirm(t2.cd))return;fetch(`/api/delete-center/${id}`,{method:'DELETE'}).then(res=>res.json()).then(data=>{if(data.success){RAW_INFO.centers=(RAW_INFO.centers||[]).filter(c=>c.id!==id);toast(t2.cds);nav('centers');}else toast(t2.cde)}).catch(()=>toast(t2.cde));}
+function addCenter(){const t2=t();OM(`<h2>+ ${t2.center}</h2><div class="field"><label>${t2.name}</label><input id="ac-n" placeholder="${t2.name}"></div><div class="field"><label>${t2.city}</label><input id="ac-c" placeholder="${t2.city}"></div><div class="field"><label>${t2.status}</label><select id="ac-s"><option>Pending</option><option>Approved</option><option>Active</option></select></div><div class="mf"><button class="btn" onclick="CM()">${t2.cancel}</button><button class="btn btn-p" onclick="doAddCenter()">${t2.save}</button></div>`);}
+function doAddCenter(){const t2=t();const n=document.getElementById('ac-n').value.trim();if(!n){toast('Name required');return;}if(!RAW_INFO.centers)RAW_INFO.centers=[];RAW_INFO.centers.push({id:Date.now(),name:n,location:document.getElementById('ac-c').value.trim(),city:document.getElementById('ac-c').value.trim(),status:document.getElementById('ac-s').value,created_at:new Date().toISOString()});CM();nav('centers');toast(t2.saved);}
+
+function pgUsers(){
+  const t2=t();
+  const st=getStats();
+  let sf='',rf='all',stf='all';
+  function rows(){
+    const fil=users.filter(u=>{
+      const m=!sf||u.name.toLowerCase().includes(sf)||(u.city||'').toLowerCase().includes(sf);
+      return m&&(rf==='all'||u.role===rf)&&(stf==='all'||u.status===stf);
+    });
+    const cnt=document.getElementById('uc');if(cnt)cnt.textContent=`${fil.length} ${t2.uf}`;
+    const tb=document.getElementById('utb');if(!tb)return;
+    tb.innerHTML=fil.map((u)=>`<tr>
+      <td><input type="checkbox"></td>
+      <td><div class="f aic g10">${userAvatarHtml(u,30)}<div><div class="f13 fw7 tc" style="color:${u.role==='Admin'?'#dc2626':'var(--tx)'}">${escAttr(u.name)}</div><div class="f11 mc2">${escAttr(u.city||t2.nc2)}</div></div></div></td>
+      <td>${bdg(u.status,u.status==='Blocked'?t2.blocked:t2.active)}</td>
+      <td>${bdg(u.role,u.role==='Center'?t2.center:(u.role==='Admin'?t2.admin:t2.user))}</td>
+      <td class="f13 sc">${u.joined}</td>
+      <td class="f13" style="color:var(--sc)">—</td>
+      <td><div class="f g6">
+        <button class="btn btn-s" onclick="viewU(${u.id})">${I.eye}</button>
+        <button class="btn btn-s" onclick="editU(${u.id})">${I.ed}</button>
+        <button class="btn btn-s" onclick="delU(${u.id})">${I.tr}</button>
+      </div></td>
+    </tr>`).join('');
+  }
+  setTimeout(()=>{
+    rows();
+    const si=document.getElementById('u-si'),sr=document.getElementById('u-sr'),ss=document.getElementById('u-ss');
+    if(si)si.oninput=e=>{sf=e.target.value.toLowerCase();rows()};
+    if(sr)sr.onchange=e=>{rf=e.target.value;rows()};
+    if(ss)ss.onchange=e=>{stf=e.target.value;rows()};
+  },0);
+  return `<div class="col">
+  <div class="g4">${mcard(t2.total,st.totalUsers,I.uLg,'#dbeafe')}${mcard(t2.active,st.activeUsers,I.ok,'#dcfce7')}${mcard(t2.blocked,st.blockedUsers,I.bl,'#fee2e2')}${mcard(t2.admins,st.adminsCount,I.cr,'#fef3c7')}</div>
+  <div class="card">
+    <div class="f aic g10 mb14">
+      <div class="ib" style="width:38px;height:38px;background:#dbeafe">${I.uLg}</div>
+      <div><div class="f16 fw7 tc">${t2.um}</div><div id="uc" class="f12 mc2"></div></div>
+      <div style="margin-left:auto"><button class="btn btn-p" onclick="addU()">+ ${t2.user}</button></div>
+    </div>
+    <div class="fr">
+      <div class="fi2">${I.fi}<input id="u-si" placeholder="${t2.sby}"></div>
+      <select class="fs" id="u-sr"><option value="all">${t2.ar}</option><option value="User">${t2.user}</option><option value="Manager">Manager</option><option value="Center">${t2.center}</option><option value="Admin">${t2.admin}</option></select>
+      <select class="fs" id="u-ss"><option value="all">${t2.as}</option><option value="Active">${t2.active}</option><option value="Blocked">${t2.blocked}</option></select>
+    </div>
+    <table><thead><tr><th></th><th>${t2.users}</th><th>${t2.status}</th><th>${t2.role}</th><th>${t2.joined}</th><th>${t2.la}</th><th>${t2.actions}</th></tr></thead><tbody id="utb"></tbody></table>
+  </div>
+  </div>`;
+}
+
+function pgOlys(){
+  const t2=t();
+  function rows(){
+    const pnd=olys.filter(o=>o.status==='Pending').length;
+    const pb=document.getElementById('o-pb');
+    if(pb)pb.innerHTML=pnd>0?`<button class="btn btn-d f aic g6" onclick="approveAll()">${I.ck} ${pnd} ${t2.pa}</button>`:'';
+    const cnt=document.getElementById('oc');if(cnt)cnt.textContent=`${olys.length} ${t2.of}`;
+    const tb=document.getElementById('otb');if(!tb)return;
+    tb.innerHTML=olys.map(o=>`<tr>
+      <td><div class="f13 fw7 tc mb4">${escAttr(o.name)}</div>${o.sub?bdg('Chemistry',o.sub):''}</td>
+      <td><div class="f aic g8"><div class="ib" style="width:26px;height:26px;background:#dbeafe;border-radius:7px">${I.centers}</div><span class="f13 tc">${escAttr(o.center)}</span></div></td>
+      <td><div class="f aic g6 f13 sc mb4">${I.cal} ${o.ds}</div><div class="f11 mc2">to ${o.de}</div></td>
+      <td><div class="f aic g6 f13 sc">${I.ppl} ${o.p}</div></td>
+      <td>${bdg(o.status,o.status==='Pending'?t2.pending:t2.approved)}</td>
+      <td><div class="f g6">
+        <button class="btn btn-s" onclick="viewO(${o.id})">${I.eye}</button>
+        ${o.status==='Pending'?`<button class="btn btn-s btn-g" onclick="appO(${o.id})">${I.ck}</button><button class="btn btn-s btn-r" onclick="rejO(${o.id})">${I.xi}</button>`:''}
+      </div></td>
+    </tr>`).join('');
+  }
+  setTimeout(rows,0);window._orr=rows;
+  return `<div class="card">
+    <div class="f jb aic mb16">
+      <div class="f aic g10">${I.trophy}<div><div class="f18 fw7 tc">${t2.om}</div><div class="f12 mc2">${t2.omD}</div></div></div>
+      <div id="o-pb"></div>
+    </div>
+    <div class="fr">
+      <div class="fi2">${I.fi}<input placeholder="${t2.so}" oninput="foS(this.value)"></div>
+      <select class="fs" onchange="foSt(this.value)"><option value="all">${t2.as}</option><option value="Pending">${t2.pending}</option><option value="Approved">${t2.approved}</option></select>
+    </div>
+    <div class="f14 fw7 tc mb4">${t2.ao}</div>
+    <div id="oc" class="f12 mc2 mb12"></div>
+    <table><thead><tr><th>${t2.olympiad}</th><th>${t2.centers||'Center'}</th><th>${t2.dates}</th><th>${t2.parts}</th><th>${t2.status}</th><th>${t2.actions}</th></tr></thead><tbody id="otb"></tbody></table>
+  </div>`;
+}
+
+function pgAct(){
+  const t2=t();
+  const findUserByText=(tx)=>{
+    const s=String(tx||'').toLowerCase();
+    if(!s)return null;
+    return users.find(u=>{
+      const nm=String(u.name||'').toLowerCase();
+      const em=String(u.email||'').toLowerCase();
+      return (!!nm&&s.includes(nm)) || (!!em&&s.includes(em));
+    })||null;
+  };
+  const findUser=(n)=>{
+    const byId=users.find(u=>String(u.id)===String(n.user_id||''))||null;
+    return byId||findUserByText(n.content||'');
+  };
+  const isAdminActivity=(tx,u)=>!!(u&&u.role==='Admin')||/(\badmin\b|админ)/i.test(String(tx||''));
+  const fallbackUser=(tx)=>{
+    const text=String(tx||'').trim();
+    const first=text.split(/\s+/)[0]||'User';
+    if(!first||first==='Notification')return null;
+    return {name:first,role:isAdminActivity(text,null)?'Admin':'User',email:'',id:`fallback-${first}`};
+  };
+  const fromNotifications=(RAW_INFO.notifications||[]).slice(0,10).map(n=>{
+    const u=findUser(n)||fallbackUser(n.content||'');
+    return {u,tx:n.content||'Notification',tm:fmtDateTime(n.timestamp),adm:isAdminActivity(n.content||'',u)};
+  });
+  const fromUsers=users.slice(-10).reverse().map(u=>({u,tx:`${u.name} registered as ${u.role}`,tm:u.joined}));
+  const acts=(fromNotifications.length?fromNotifications:fromUsers.map(a=>({...a,adm:isAdminActivity(a.tx,a.u)})));
+  return `<div class="card"><div class="f16 fw7 tc mb14">${t2.activityLog}</div>${acts.map(a=>`<div class="f aic g12" style="padding:11px 0;border-bottom:1px solid var(--fi)">${a.u?userAvatarHtml(a.u,30):`<div class="av-s" style="background:#dbeafe;color:#1d4ed8;font-size:14px">🔔</div>`}<div style="flex:1"><div class="f13 tc" style="color:${a.adm?'#dc2626':'var(--tx)'}">${a.tx}</div><div class="f11 mc2 mt8">${a.tm}</div></div></div>`).join('')}</div>`;
+}
+
+function pgPH(ico,lk){const t2=t();return `<div class="card ph"><div class="phi">${ico}</div><div class="pht">${t2[lk]||lk}</div><div class="phs">${t2.soon}</div></div>`;}
+
+function pgCourses(){
+  const t2=t();
+  const st=getStats();
+  const courseList=(RAW_INFO.courses||[]);
+  const pendingCourses=courseList.filter(c=>c.status==='pending').length;
+  const approvedCourses=courseList.filter(c=>c.status==='approved').length;
+  function rows(){
+    const cnt=document.getElementById('cr-cnt');if(cnt)cnt.textContent=`${courseList.length} courses found`;
+    const tb=document.getElementById('cr-tb');if(!tb)return;
+    tb.innerHTML=courseList.map(c=>`<tr>
+      <td><div class="f13 fw7 tc mb4">${escAttr(c.title||'Untitled')}</div><div class="f11 mc2">${escAttr((c.description||'').substring(0,50))}</div></td>
+      <td>${bdg(c.status||'pending',c.status==='approved'?t2.approved:c.status==='pending'?t2.pending:'Rejected')}</td>
+      <td class="f13"><span class="badge ba">${c.stars||0}⭐</span></td>
+      <td class="f13 sc">—</td>
+      <td><div class="f g6">
+        <button class="btn btn-s" onclick="viewCourse(${c.id})">${I.eye}</button>
+        ${c.status==='pending'?`<button class="btn btn-s btn-g" onclick="verifyCourse(${c.id})">${I.ck}</button>`:''}<button class="btn btn-s" onclick="delCourse(${c.id})">${I.tr}</button>
+      </div></td>
+    </tr>`).join('');
+  }
+  setTimeout(rows,0);
+  return `<div class="col">
+  <div class="g4">${mcard(t2.courses||'Courses',courseList.length,I.boLg,'#dcfce7')}${mcard(t2.pending,pendingCourses,I.warn,'#fef3c7')}${mcard(t2.approved,approvedCourses,I.ok,'#dcfce7')}${mcard('Views',courseList.reduce((a,b)=>a+(b.views||0),0),I.actI,'#dbeafe')}</div>
+  <div class="card">
+    <div class="f aic g10 mb14">
+      <div class="ib" style="width:38px;height:38px;background:#dcfce7">${I.boLg}</div>
+      <div><div class="f16 fw7 tc">${t2.courses}</div><div id="cr-cnt" class="f12 mc2"></div></div>
+      <div style="margin-left:auto"><button class="btn btn-p" onclick="toast('Add course from centers')" style="opacity:.5">+ ${t2.courses}</button></div>
+    </div>
+    <table><thead><tr><th>${t2.courses}</th><th>${t2.status}</th><th>Rating</th><th>${t2.la}</th><th>${t2.actions}</th></tr></thead><tbody id="cr-tb"></tbody></table>
+  </div>
+  </div>`;
+}
+
+function pgTests(){
+  const t2=t();
+  const testList=(RAW_INFO.tests||[]);
+  function rows(){
+    const cnt=document.getElementById('tr-cnt');if(cnt)cnt.textContent=`${testList.length} tests found`;
+    const tb=document.getElementById('tr-tb');if(!tb)return;
+    // ─── FIX 7: loop variable renamed from `t` to `tst` ──────────────────
+    // The original used `t.map(t=>...)` which shadowed the global `t()` function
+    // inside the arrow callback, causing `t().approved` etc. to crash.
+    tb.innerHTML=testList.map(tst=>`<tr>
+      <td><div class="f13 fw7 tc mb4">${escAttr(tst.title||'Untitled')}</div><div class="f11 mc2">${escAttr((tst.description||'').substring(0,50))}</div></td>
+      <td class="f13"><span class="badge bap">${tst.verified?'✓ Verified':'Review'}</span></td>
+      <td class="f13"><span class="badge ba">${tst.stars||0}⭐</span></td>
+      <td class="f13 sc">${tst.views||0} views</td>
+      <td><div class="f g6">
+        <button class="btn btn-s" onclick="viewTest(${tst.id})">${I.eye}</button>
+        <button class="btn btn-s" onclick="delTest(${tst.id})">${I.tr}</button>
+      </div></td>
+    </tr>`).join('');
+  }
+  setTimeout(rows,0);
+  return `<div class="col">
+  <div class="g4">${mcard(t2.tests||'Tests',testList.length,I.fLg,'#fef3c7')}${mcard('Verified',testList.filter(tst=>tst.verified).length,I.ok,'#dcfce7')}${mcard('Review',testList.filter(tst=>!tst.verified).length,I.warn,'#fee2e2')}${mcard('Total Attempts',RAW_INFO.stats?.test_attempts||0,I.actI,'#dbeafe')}</div>
+  <div class="card">
+    <div class="f aic g10 mb14">
+      <div class="ib" style="width:38px;height:38px;background:#fef3c7">${I.fLg}</div>
+      <div><div class="f16 fw7 tc">${t2.tests}</div><div id="tr-cnt" class="f12 mc2"></div></div>
+      <div style="margin-left:auto"><button class="btn btn-p" onclick="toast('Add test from centers')" style="opacity:.5">+ ${t2.tests}</button></div>
+    </div>
+    <table><thead><tr><th>${t2.tests}</th><th>${t2.status}</th><th>Rating</th><th>Usage</th><th>${t2.actions}</th></tr></thead><tbody id="tr-tb"></tbody></table>
+  </div>
+  </div>`;
+}
+
+function pgSubjects(){
+  const t2=t();
+  const subjects=['Mathematics','Physics','Chemistry','Biology','History','Geography','Literature','English','Programming','Art'];
+  return `<div class="col">
+  <div class="card">
+    <div class="f16 fw7 tc mb14">${t2.subjects}</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px">${subjects.map(s=>`<div class="mc"><div><div class="ml">${s}</div><div class="mv" style="font-size:24px">0</div></div><div class="ib" style="width:42px;height:42px;background:#ede9fe">${I.sh}</div></div>`).join('')}</div>
+  </div>
+  </div>`;
+}
+
+function pgNews(){
+  const t2=t();
+  const newsList=(RAW_INFO.news||[]);
+  function rows(){
+    const tb=document.getElementById('news-tb');if(!tb)return;
+    tb.innerHTML=newsList.map(n=>`<tr>
+      <td><div class="f13 fw7 tc mb4">${escAttr(n.title)}</div><div class="f11 mc2">${escAttr((n.content||'').substring(0,60))}...</div></td>
+      <td><span class="badge bap">${escAttr(n.tag)}</span></td>
+      <td class="f13 sc">${fmtDate(n.date)}</td>
+      <td><div class="f g6">
+        <button class="btn btn-s" onclick="viewNews(${n.id})">${I.eye}</button>
+        <button class="btn btn-s" onclick="editNews(${n.id})">${I.ed}</button>
+        <button class="btn btn-s" onclick="delNews(${n.id})">${I.tr}</button>
+      </div></td>
+    </tr>`).join('');
+  }
+  setTimeout(rows,0);
+  return `<div class="col">
+    <div class="card">
+      <div class="f aic g10 mb14">
+        <div class="ib" style="width:38px;height:38px;background:#dbeafe">${I.news}</div>
+        <div><div class="f16 fw7 tc">${t2.nm}</div><div class="f12 mc2">${newsList.length} ${t2.nf}</div></div>
+        <div style="margin-left:auto"><button class="btn btn-p" onclick="addNews()">+ ${t2.news}</button></div>
+      </div>
+      <table><thead><tr><th>${t2.newsTitle}</th><th>${t2.newsTag}</th><th>${t2.date}</th><th>${t2.actions}</th></tr></thead><tbody id="news-tb"></tbody></table>
+    </div>
+  </div>`;
+}
+
+function viewNews(id){
+  const n=RAW_INFO.news.find(x=>x.id===id); if(!n) return;
+  OM(`<h2>${escAttr(n.title)}</h2><div class="f13 sc mb12">${fmtDate(n.date)} | ${n.tag}</div><div class="f14 tc" style="white-space:pre-wrap">${escAttr(n.content)}</div><div class="mf"><button class="btn btn-p" onclick="CM()">Close</button></div>`);
+}
+
+function addNews(){
+  const t2=t();
+  OM(`<h2>${t2.addNews}</h2>
+    <div class="field"><label>${t2.newsTitle}</label><input id="an-t" placeholder="News title..."></div>
+    <div class="field"><label>${t2.newsTag}</label><input id="an-g" placeholder="e.g. Update, Event..." value="General"></div>
+    <div class="field"><label>${t2.newsContent}</label><textarea id="an-c" placeholder="Content..."></textarea></div>
+    <div class="mf"><button class="btn" onclick="CM()">${t2.cancel}</button><button class="btn btn-p" onclick="doAddNews()">${t2.save}</button></div>`);
+}
+
+function doAddNews(){
+  const t2=t();
+  const title=document.getElementById('an-t').value.trim();
+  const tag=document.getElementById('an-g').value.trim();
+  const content=document.getElementById('an-c').value.trim();
+  if(!title||!content){toast('Title/Content required');return;}
+  fetch('/admin/news/add',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title,tag,content})})
+  .then(r=>r.json()).then(res=>{
+    if(res.success){toast(t2.saved||'Saved');location.reload();}else toast(res.error||'Error');
+  });
+}
+
+function editNews(id){
+  const t2=t();
+  const n=RAW_INFO.news.find(x=>x.id===id); if(!n) return;
+  OM(`<h2>${t2.editNews}</h2>
+    <input type="hidden" id="en-id" value="${n.id}">
+    <div class="field"><label>${t2.newsTitle}</label><input id="en-t" value="${escAttr(n.title)}"></div>
+    <div class="field"><label>${t2.newsTag}</label><input id="en-g" value="${escAttr(n.tag)}"></div>
+    <div class="field"><label>${t2.newsContent}</label><textarea id="en-c" style="height:120px">${escAttr(n.content)}</textarea></div>
+    <div class="mf"><button class="btn" onclick="CM()">${t2.cancel}</button><button class="btn btn-p" onclick="doEditNews()">${t2.save}</button></div>`);
+}
+
+function doEditNews(){
+  const t2=t();
+  const id=document.getElementById('en-id').value;
+  const title=document.getElementById('en-t').value.trim();
+  const tag=document.getElementById('en-g').value.trim();
+  const content=document.getElementById('en-c').value.trim();
+  fetch(`/api/news/update/${id}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title,tag,content})})
+  .then(r=>r.json()).then(res=>{
+    if(res.success){toast(t2.saved||'Saved');location.reload();}else toast(res.error||'Error');
+  });
+}
+
+function delNews(id){
+  const t2=t();
+  if(!confirm(t2.delNewsConfirm)) return;
+  fetch(`/api/news/delete/${id}`,{method:'DELETE'})
+  .then(r=>r.json()).then(res=>{
+    if(res.success){toast(t2.deleted||'Deleted');location.reload();}else toast(res.error||'Error');
+  });
+}
+
+function pgApprovals(){
+  // ─── FIX 8: loadAdminApprovals was referencing `t2` without declaring it ──
+  // The function was declared as window.loadAdminApprovals inside pgApprovals(),
+  // but the `t2` variable it used was only in scope inside pgApprovals and not
+  // inside the async callbacks. Moved to a top-level named function and `t2` is
+  // now captured correctly at call time.
+  setTimeout(() => {
+    if(window.loadAdminApprovals) window.loadAdminApprovals();
+  }, 100);
+
+  return `<div class="col">
+    <div class="card mb14">
+        <div class="f aic g10 mb14">
+            <div class="ib" style="width:38px;height:38px;background:#fef3c7">${I.approvals}</div>
+            <div><div class="f16 fw7 tc">Approvals Management</div><div class="f12 mc2" id="appr-counts">Synchronized with Manager view</div></div>
+            <div style="margin-left:auto">
+                <button class="btn" onclick="loadAdminApprovals()">Refresh</button>
+            </div>
+        </div>
+        <div style="display:flex;gap:10px;margin-bottom:20px;border-bottom:1px solid var(--br);padding-bottom:10px;overflow-x:auto;">
+            <button class="btn btn-p appr-tab-btn" id="tab-btn-center-roles" data-tab="center-roles" onclick="switchApprTab('center-roles')">Center Roles <span id="badge-roles" class="badge ba" style="margin-left:6px;font-size:10px">0</span></button>
+            <button class="btn appr-tab-btn" id="tab-btn-new-centers" data-tab="new-centers" onclick="switchApprTab('new-centers')">Pending Centers <span id="badge-centers" class="badge bap" style="margin-left:6px;font-size:10px">0</span></button>
+            <button class="btn appr-tab-btn" id="tab-btn-courses" data-tab="courses" onclick="switchApprTab('courses')">Courses <span id="badge-courses" class="badge bp" style="margin-left:6px;font-size:10px">0</span></button>
+            <button class="btn appr-tab-btn" id="tab-btn-tests" data-tab="tests" onclick="switchApprTab('tests')">Tests <span id="badge-tests" class="badge bce" style="margin-left:6px;font-size:10px">0</span></button>
+            <button class="btn appr-tab-btn" id="tab-btn-support" data-tab="support" onclick="switchApprTab('support')">Support <span id="badge-support" class="badge bu" style="margin-left:6px;font-size:10px">0</span></button>
+        </div>
+        <div id="appr-list">
+            <div id="appr-content-center-roles" class="appr-tab"><div id="appr-center-roles-list"></div></div>
+            <div id="appr-content-new-centers" class="appr-tab" style="display:none"><div id="appr-new-centers-list"></div></div>
+            <div id="appr-content-courses" class="appr-tab" style="display:none"><div id="appr-courses-list"></div></div>
+            <div id="appr-content-tests" class="appr-tab" style="display:none"><div id="appr-tests-list"></div></div>
+            <div id="appr-content-support" class="appr-tab" style="display:none"><div id="appr-support-list"></div></div>
+        </div>
+    </div>
+  </div>`;
+}
+
+function switchApprTab(tab) {
+  document.querySelectorAll('.appr-tab').forEach(el => el.style.display = 'none');
+  const target = document.getElementById('appr-content-' + tab);
+  if(target) target.style.display = 'block';
+  document.querySelectorAll('[id^="tab-btn-"]').forEach(btn => btn.classList.remove('btn-p'));
+  const btn = document.getElementById('tab-btn-' + tab);
+  if(btn) btn.classList.add('btn-p');
+}
+
+// ─── FIX 8 (cont): loadAdminApprovals is now a top-level function ────────────
+// so `t2` is always freshly obtained at call time, not captured from a stale closure
+window.loadAdminApprovals = function() {
+  const t2 = t(); // Declare t2 here — this was missing in the original
+  const loading = `<div style="padding:20px;text-align:center;color:var(--sc)">${t2.loading}</div>`;
+  const empty = `<div style="padding:20px;text-align:center;color:var(--sc)">${t2.noRequests}</div>`;
+
+  const crList = document.getElementById('appr-center-roles-list');
+  const ncList = document.getElementById('appr-new-centers-list');
+  const coList = document.getElementById('appr-courses-list');
+  const teList = document.getElementById('appr-tests-list');
+  const suList = document.getElementById('appr-support-list');
+
+  if(crList) crList.innerHTML = loading;
+  if(ncList) ncList.innerHTML = loading;
+  if(coList) coList.innerHTML = loading;
+  if(teList) teList.innerHTML = loading;
+  if(suList) suList.innerHTML = loading;
+
+  // Center Roles
+  fetch('/api/get-pending-center-requests').then(r=>r.json()).then(reqs=>{
+    const c = reqs.length;
+    const b = document.getElementById('badge-roles'); if(b) b.textContent = c;
+    if(crList) {
+      if(!c) crList.innerHTML = empty;
+      else crList.innerHTML = reqs.map(r => `
+        <div class="f aic jb" style="padding:12px;border-bottom:1px solid var(--br)">
+          <div>
+            <div class="f13 fw7">${escAttr(r.user_name)} <span class="f11 mc2">(${escAttr(r.user_email)})</span></div>
+            <div class="f12 mc2 mt4">${t2.roleL}: <span style="color:var(--ac)">${escAttr(r.role)}</span> | User #${r.user_id}</div>
+          </div>
+          <div class="f g6">
+            <button class="btn btn-s btn-g" onclick="approveCenterRoleMod(${r.id})">${I.ok} ${t2.accept}</button>
+            <button class="btn btn-s btn-r" onclick="rejectCenterRoleMod(${r.id})">${I.xi} ${t2.reject}</button>
+          </div>
+        </div>
+      `).join('');
+    }
+  }).catch(()=>{if(crList) crList.innerHTML = '<div style="padding:20px;text-align:center;color:#ef4444">Error loading</div>';});
+
+  // New Centers
+  fetch('/api/get-requests-for-new-center').then(r=>r.json()).then(reqs=>{
+    const c = reqs.length;
+    const b = document.getElementById('badge-centers'); if(b) b.textContent = c;
+    if(ncList) {
+      if(!c) ncList.innerHTML = empty;
+      else ncList.innerHTML = reqs.map(r => `
+        <div class="f aic jb" style="padding:12px;border-bottom:1px solid var(--br)">
+          <div>
+            <div class="f13 fw7">${escAttr(r.name)}</div>
+            <div class="f12 mc2 mt4">${t2.loc}: ${escAttr(r.location)} | ${t2.head}: ${escAttr(r.name_teacher)}</div>
+            <div class="f12 mc2">${t2.contact}: ${escAttr(r.contact_email)} | User #${r.user_id}</div>
+          </div>
+          <div class="f g6">
+            <button class="btn btn-s btn-g" onclick="approveNewCenter(${r.id})">${I.ok} ${t2.accept}</button>
+            <button class="btn btn-s btn-r" onclick="rejectNewCenter(${r.id})">${I.xi} ${t2.reject}</button>
+          </div>
+        </div>
+      `).join('');
+    }
+  }).catch(()=>{if(ncList) ncList.innerHTML = '<div style="padding:20px;text-align:center;color:#ef4444">Error loading</div>';});
+
+  // Courses
+  fetch('/api/moderation/requests?status=pending').then(r=>r.json()).then(data=>{
+    const reqs = data.data || [];
+    const b = document.getElementById('badge-courses'); if(b) b.textContent = reqs.length;
+    if(coList) {
+      if(!reqs.length) coList.innerHTML = empty;
+      else coList.innerHTML = reqs.map(r => `
+        <div class="f aic jb" style="padding:12px;border-bottom:1px solid var(--br)">
+          <div>
+            <div class="f13 fw7">${escAttr(r.title)}</div>
+            <div class="f12 mc2 mt4">${escAttr(r.center_name)} | ID #${r.course_id}</div>
+          </div>
+          <div class="f g6">
+            <button class="btn btn-s btn-g" onclick="approveCourseReqMod(${r.course_id})">${I.ok} ${t2.accept}</button>
+            <button class="btn btn-s btn-r" onclick="rejectCourseReqMod(${r.course_id})">${I.xi} ${t2.reject}</button>
+          </div>
+        </div>
+      `).join('');
+    }
+  }).catch(()=>{if(coList) coList.innerHTML = '<div style="padding:20px;text-align:center;color:#ef4444">Error loading</div>';});
+
+  // Tests
+  fetch('/api/get-pending-test-requests').then(r=>r.json()).then(reqs=>{
+    const c = reqs.length;
+    const b = document.getElementById('badge-tests'); if(b) b.textContent = c;
+    if(teList) {
+      if(!c) teList.innerHTML = empty;
+      else teList.innerHTML = reqs.map(r => `
+        <div class="f aic jb" style="padding:12px;border-bottom:1px solid var(--br)">
+          <div>
+            <div class="f13 fw7">${escAttr(r.test_title)}</div>
+            <div class="f12 mc2 mt4">${escAttr(r.center_name)} | ${t2.by} ${escAttr(r.user_name)}</div>
+          </div>
+          <div class="f g6">
+            <button class="btn btn-s btn-g" onclick="approveTestReqMod(${r.id})">${I.ok} ${t2.accept}</button>
+            <button class="btn btn-s btn-r" onclick="rejectTestReqMod(${r.id})">${I.xi} ${t2.reject}</button>
+          </div>
+        </div>
+      `).join('');
+    }
+  }).catch(()=>{if(teList) teList.innerHTML = '<div style="padding:20px;text-align:center;color:#ef4444">Error loading</div>';});
+
+  // Support
+  fetch('/api/support-tickets').then(r=>r.json()).then(tickets=>{
+    const arr = Array.isArray(tickets) ? tickets : [];
+    const c = arr.length;
+    const openCount = arr.filter(x => x.status === 'open' || x.status === 'in-progress').length;
+    const b = document.getElementById('badge-support'); if(b) b.textContent = openCount;
+    if(suList) {
+      if(!c) suList.innerHTML = empty;
+      else suList.innerHTML = arr.map(s => `
+        <div style="padding:12px;border-bottom:1px solid var(--br)">
+          <div class="f aic jb g10">
+            <div>
+              <div class="f13 fw7">${escAttr(s.subject || 'Support ticket')} <span class="f11 mc2">#${s.id}</span></div>
+              <div class="f12 mc2 mt4">${escAttr(s.user_name || 'Unknown')} (${escAttr(s.user_email || '—')})</div>
+              <div class="f12 mc2 mt4">Status: <span style="color:var(--ac)">${escAttr(s.status || 'open')}</span> | Priority: ${escAttr(s.priority || 'medium')}</div>
+              <div class="f12 mc2 mt4">${escAttr((s.message || '').slice(0, 160))}${(s.message || '').length > 160 ? '...' : ''}</div>
+            </div>
+            <div class="f g6" style="flex-wrap:wrap;justify-content:flex-end">
+              <button class="btn btn-s" onclick="replySupportReqMod(${s.id})">${I.msg||'💬'} Reply</button>
+              <button class="btn btn-s btn-g" onclick="setSupportStatusMod(${s.id}, 'in-progress')">In Progress</button>
+              <button class="btn btn-s btn-g" onclick="setSupportStatusMod(${s.id}, 'resolved')">Resolve</button>
+              <button class="btn btn-s btn-r" onclick="setSupportStatusMod(${s.id}, 'closed')">Close</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+  }).catch(()=>{if(suList) suList.innerHTML = '<div style="padding:20px;text-align:center;color:#ef4444">Error loading</div>';});
+};
+
+function pgReports(){
+  const t2=t();
+  const reportList=(RAW_INFO.reports||[]).map(r=>{const u=users.find(x=>x.id===r.reporter_id);return{...r,reporter:u?.name||'Unknown',status:r.status||'open'};});
+  function rows(){
+    const cnt=document.getElementById('rep-cnt');if(cnt)cnt.textContent=`${reportList.length} reports found`;
+    const tb=document.getElementById('rep-tb');if(!tb)return;
+    tb.innerHTML=reportList.map(r=>`<tr>
+      <td><div class="f13 fw7">${escAttr(r.reporter)}</div><div class="f11 mc2">${escAttr((r.reason||'').substring(0,40))}</div></td>
+      <td><span class="badge bu">${escAttr(r.content_type)}</span></td>
+      <td>${bdg(r.status,r.status==='open'?t2.pending:r.status==='resolved'?t2.approved:t2.rejected)}</td>
+      <td class="f12 mc2">${fmtDate(r.created_at)||'—'}</td>
+      <td><div class="f g6">
+        <button class="btn btn-s" onclick="viewReport(${r.id})">${I.eye}</button>
+        <button class="btn btn-s btn-g" onclick="resolveReport(${r.id})">${I.ck}</button>
+        <button class="btn btn-s btn-r" onclick="dismissReport(${r.id})">${I.xi}</button>
+      </div></td>
+    </tr>`).join('');
+  }
+  setTimeout(rows,0);
+  const openReports=reportList.filter(r=>r.status==='open').length;
+  const resolvedReports=reportList.filter(r=>r.status==='resolved').length;
+  return `<div class="col">
+  <div class="g4">${mcard(t2.totalReports,reportList.length,I.warn,'#fef3c7')}${mcard(t2.open,openReports,I.warn,'#fee2e2')}${mcard(t2.resolved,resolvedReports,I.ok,'#dcfce7')}${mcard(t2.dismissed,reportList.filter(r=>r.status==='dismissed').length,I.cr,'#ede9fe')}</div>
+  <div class="card">
+    <div class="f aic g10 mb14">
+      <div class="ib" style="width:38px;height:38px;background:#fef3c7">${I.warn}</div>
+      <div><div class="f16 fw7 tc">${t2.RM}</div><div id="rep-cnt" class="f12 mc2"></div></div>
+    </div>
+    <table><thead><tr><th>${t2.reporter}</th><th>${t2.type}</th><th>${t2.status}</th><th>${t2.date}</th><th>${t2.actions}</th></tr></thead><tbody id="rep-tb"></tbody></table>
+  </div>
+  </div>`;
+}
+
+function viewReport(id){
+  const r=(RAW_INFO.reports||[]).find(x=>x.id===id);if(!r)return;const t2=t();
+  OM(`<h2>Report #${id}</h2>
+    <div class="field"><label>Reporter</label><input value="${escAttr(users.find(x=>x.id===r.reporter_id)?.name||'Unknown')}" readonly style="opacity:.6"></div>
+    <div class="field"><label>Type</label><input value="${escAttr(r.content_type)}" readonly style="opacity:.6"></div>
+    <div class="field"><label>Reason</label><input value="${escAttr(r.reason)}" readonly style="opacity:.6"></div>
+    <div class="field"><label>Description</label><textarea readonly style="opacity:.6">${escAttr(r.description||'')}</textarea></div>
+    <div class="field"><label>Status</label><input value="${escAttr(r.status)}" readonly style="opacity:.6"></div>
+    <div class="mf">
+      <button class="btn" onclick="CM()">${t2.cancel}</button>
+      <button class="btn btn-g" onclick="resolveReport(${id});CM()">Resolve</button>
+      <button class="btn btn-r" onclick="dismissReport(${id});CM()">Dismiss</button>
+    </div>`);
+}
+function resolveReport(id){
+  fetch(`/api/update-report/${id}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:'resolved'})})
+    .then(res=>res.json()).then(data=>{if(data.success){const r=(RAW_INFO.reports||[]).find(x=>x.id===id);if(r)r.status='resolved';toast(t().reportResolved);nav('reports');}})
+    .catch(()=>toast('Error'));
+}
+function dismissReport(id){
+  fetch(`/api/update-report/${id}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:'dismissed'})})
+    .then(res=>res.json()).then(data=>{if(data.success){const r=(RAW_INFO.reports||[]).find(x=>x.id===id);if(r)r.status='dismissed';toast(t().reportDismissed);nav('reports');}})
+    .catch(()=>toast('Error'));
+}
+
+function viewCourse(id){
+  const c=(RAW_INFO.courses||[]).find(x=>x.id===id);if(!c)return;const t2=t();
+  OM(`<h2>${escAttr(c.title)}</h2>
+    <div class="field"><label>Description</label><textarea readonly style="opacity:.6">${escAttr(c.description||'')}</textarea></div>
+    <div class="field"><label>${t2.status}</label><input value="${escAttr(c.status||'pending')}" readonly style="opacity:.6"></div>
+    <div class="field"><label>Views</label><input value="${c.views||0}" readonly style="opacity:.6"></div>
+    <div class="mf"><button class="btn btn-p" onclick="CM()">OK</button></div>`);
+}
+function verifyCourse(id){
+  fetch(`/api/verify-course/${id}`,{method:'POST'}).then(res=>res.json()).then(data=>{
+    if(data.success){const c=(RAW_INFO.courses||[]).find(x=>x.id===id);if(c)c.status='approved';toast(t().approved+' ✓');nav('courses');}
+  }).catch(()=>toast('Error'));
+}
+function delCourse(id){
+  if(!confirm('Delete this course?'))return;
+  RAW_INFO.courses=(RAW_INFO.courses||[]).filter(x=>x.id!==id);
+  toast(t().deleted);nav('courses');
+}
+
+// ─── FIX 7 (cont): viewTest / delTest no longer shadow `t` ──────────────────
+function viewTest(id){
+  const tst=(RAW_INFO.tests||[]).find(x=>x.id===id);if(!tst)return;const t2=t();
+  OM(`<h2>${escAttr(tst.title)}</h2>
+    <div class="field"><label>Description</label><textarea readonly style="opacity:.6">${escAttr(tst.description||'')}</textarea></div>
+    <div class="field"><label>Verified</label><input value="${tst.verified?'Yes':'No'}" readonly style="opacity:.6"></div>
+    <div class="field"><label>Views</label><input value="${tst.views||0}" readonly style="opacity:.6"></div>
+    <div class="mf"><button class="btn btn-p" onclick="CM()">OK</button></div>`);
+}
+function delTest(id){
+  if(!confirm('Delete this test?'))return;
+  RAW_INFO.tests=(RAW_INFO.tests||[]).filter(x=>x.id!==id);
+  toast(t().deleted);nav('tests');
+}
+
+/* ── Approvals Action Handlers ── */
+function approveCenterRoleMod(id){
+  fetch(`/api/givecenterrole/${id}`,{method:'POST'}).then(r=>r.json()).then(()=>{toast(t().approved+' ✓');loadAdminApprovals();}).catch(()=>toast('Error'));
+}
+// 
+function rejectCenterRoleMod(id){
+  fetch(`/api/rejectrolecenter/${id}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})}).then(r=>r.json()).then(()=>{toast(t().rejected);loadAdminApprovals();}).catch(()=>toast('Error'));
+}
+function approveNewCenter(id){
+  fetch('/api/approve-new-center',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})}).then(r=>r.json()).then(()=>{toast(t().approved+' ✓');loadAdminApprovals();}).catch(()=>toast('Error'));
+}
+function rejectNewCenter(id){
+  fetch('/api/reject-new-center',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})}).then(r=>r.json()).then(()=>{toast(t().rejected);loadAdminApprovals();}).catch(()=>toast('Error'));
+}
+function approveCourseReqMod(id){
+  fetch('/api/approve_course_creation',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({course_id:id})}).then(r=>r.json()).then(d=>{if(d.success||d.message){toast(t().approved+' ✓');loadAdminApprovals();}}).catch(()=>toast('Error'));
+}
+function rejectCourseReqMod(id){
+  const reason=prompt("Reason for rejection?"); if(reason===null)return;
+  fetch('/api/reject_course_creation',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({course_id:id,reason})}).then(r=>r.json()).then(()=>{toast(t().rejected);loadAdminApprovals();}).catch(()=>toast('Error'));
+}
+function approveTestReqMod(id){
+  fetch(`/api/approve-test/${id}`,{method:'POST'}).then(r=>r.json()).then(()=>{toast(t().approved+' ✓');loadAdminApprovals();}).catch(()=>toast('Error'));
+}
+function rejectTestReqMod(id){
+  const reason=prompt("Reason for rejection?"); if(reason===null)return;
+  fetch(`/api/reject-test/${id}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({reason})}).then(r=>r.json()).then(()=>{toast(t().rejected);loadAdminApprovals();}).catch(()=>toast('Error'));
+}
+
+function setSupportStatusMod(id, status){
+  fetch(`/api/support-ticket/${id}/status`,{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({status})
+  }).then(r=>r.json()).then(d=>{
+    if(d.success || d.message){ toast('Support status updated'); loadAdminApprovals(); }
+    else toast(d.error || 'Error');
+  }).catch(()=>toast('Error'));
+}
+
+function replySupportReqMod(id){
+  const message = prompt('Support reply:');
+  if(message === null) return;
+  const trimmed = message.trim();
+  if(!trimmed){ toast('Message is required'); return; }
+  fetch(`/api/support-ticket/${id}/reply`,{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({message: trimmed, is_internal: false})
+  }).then(r=>r.json()).then(d=>{
+    if(d.success || d.message){ toast('Reply sent'); loadAdminApprovals(); }
+    else toast(d.error || 'Error');
+  }).catch(()=>toast('Error'));
+}
+
+const PAGES={
+  dashboard:{tk:'dashboard',sk:'snapD',fn:pgDash},
+  analytics:{tk:'analytics',sk:'adv',fn:pgAnaly},
+  payments:{tk:'payments',sk:'payments',fn:()=>pgPH('💳','payments')},
+  approvals:{tk:'approvals',sk:'approvals',fn:pgApprovals},
+  users:{tk:'users',sk:'um',fn:pgUsers},
+  centers:{tk:'centers',sk:'cm',fn:pgCenters},
+  olympiads:{tk:'olympiads',sk:'omD',fn:pgOlys},
+  courses:{tk:'courses',sk:'courses',fn:pgCourses},
+  tests:{tk:'tests',sk:'tests',fn:pgTests},
+  subjects:{tk:'subjects',sk:'subjects',fn:pgSubjects},
+  news:{tk:'news',sk:'nm',fn:pgNews},
+  reports:{tk:'activityLog',sk:'activityLog',fn:pgReports},
+  activity:{tk:'activityLog',sk:'activityLog',fn:pgAct}
+};
+
+function nav(id){
+  const pg=PAGES[id];if(!pg)return;
+  activePg=id;closeDrops();
+  const t2=t();
+  document.getElementById('sb-nav').innerHTML=NAV.map(sec=>`<div class="ns">${t2[sec.sk]||sec.sk}</div>${sec.items.map(item=>`<div class="ni${activePg===item.id?' on':''}" onclick="nav('${item.id}')">${I[item.ic]||I.actLog} ${t2[item.lk]||item.lk}</div>`).join('')}`).join('');
+  document.getElementById('pt').textContent=t2[pg.tk]||'';
+  document.getElementById('ps').textContent=t2[pg.sk]||'';
+  document.getElementById('gs').placeholder=t2.sp;
+  document.getElementById('pg').innerHTML=pg.fn();
+  setTimeout(initCharts,30);
+}
+
+function updateStatic(){
+  const t2=t();
+  document.getElementById('lt').textContent=t2.ap;
+  document.getElementById('ls').textContent=t2.ip;
+  document.getElementById('dm-lbl').textContent=t2.dm;
+  document.getElementById('lang-lbl').textContent=t2.language;
+  document.getElementById('set-lbl').textContent=t2.settings;
+  document.getElementById('upd').textContent=t2.upd;
+  document.getElementById('pr-role').textContent=roleToUi(ADMIN_USER.role||'admin');
+  document.getElementById('pr-pf').textContent=t2.profile;
+  document.getElementById('pr-st').textContent=t2.settings;
+  document.getElementById('pr-lo').textContent=t2.logout;
+  document.getElementById('nl-hd').textContent=t2.notifications;
+  applyAdminProfileUI();
+  updateNotifs();
+}
+
+function updateNotifs(){
+  const t2=t();
+  const unread=notifs.filter(n=>!n.r).length;
+  document.getElementById('nd-dot').style.display=unread?'block':'none';
+  const nl=document.getElementById('nl');if(!nl)return;
+  if(!notifs.length){nl.innerHTML=`<div class="ni-item f12 sc" style="text-align:center;padding:18px">${t2.noN}</div>`;return;}
+  nl.innerHTML=notifs.map(n=>`<div class="ni-item f aic g10" onclick="markN(${n.id})">
+    ${!n.r?'<div class="nb" style="margin-top:4px"></div>':'<div style="width:8px"></div>'}
+    <div style="flex:1"><div class="ni-t">${n.t}</div><div class="ni-s">${n.s}</div><div class="f11 mc2 mt8">${n.time}</div></div>
+  </div>`).join('')+`<div class="di f13" style="justify-content:center;padding:10px;color:#3b82f6;cursor:pointer" onclick="notifs=notifs.map(n=>({...n,r:true}));updateNotifs();">${t2.viewAll}</div>`;
+}
+
+function gSearch(v){
+  if(!v.trim())return;const t2=t();
+  const r=users.filter(u=>u.name.toLowerCase().includes(v.toLowerCase()));
+  if(!r.length){toast(t2.noRes);return;}
+  OM(`<h2>${t2.searchR}: "${escAttr(v)}"</h2>${r.map(u=>`<div class="f aic g10" style="padding:10px 0;border-bottom:1px solid var(--br)">${userAvatarHtml(u,30)}<div style="flex:1"><div class="f13 fw7 tc" style="color:${u.role==='Admin'?'#dc2626':'var(--tx)'}">${escAttr(u.name)}</div><div class="f11 mc2">${escAttr(u.city||t2.nc2)} · ${escAttr(u.role)}</div></div><button class="btn btn-s" onclick="CM();nav('users')">${I.ar}</button></div>`).join('')}<div class="mf"><button class="btn" onclick="CM()">${t2.cancel}</button></div>`);
+}
+function openDP(){
+  const t2=t();
+  OM(`<h2>${t2.dateRange}</h2><div class="field"><label>${t2.from}</label><input type="date" id="df" value="${dateToInput(dpFrom)}"></div><div class="field"><label>${t2.to}</label><input type="date" id="dt" value="${dateToInput(dpTo)}"></div><div class="mf"><button class="btn" onclick="CM()">${t2.cancel}</button><button class="btn btn-p" onclick="applyDP()">${t2.apply}</button></div>`);
+}
+function applyDP(){
+  const f=document.getElementById('df').value,tt=document.getElementById('dt').value;
+  const fd=inputToDate(f),td=inputToDate(tt);
+  if(fd&&td&&fd<=td){dpFrom.setTime(fd.getTime());dpTo.setTime(td.getTime());renderRangeLabel();}
+  CM();toast(t().apply+' ✓');
+}
+function doRefresh(btn){btn.style.cssText='transform:rotate(360deg);transition:transform .6s';setTimeout(()=>btn.style.cssText='',700);toast(t().refresh);}
+function markN(id){notifs=notifs.map(n=>n.id===id?{...n,r:true}:n);updateNotifs();}
+function openProf(){
+  const t2=t();closeDrops();
+  const n=(adminProfile.name||'Admin').trim();
+  const em=ADMIN_USER.email||'—';
+  const rl=roleToUi(ADMIN_USER.role||'admin');
+  OM(`<h2>${t2.profile}</h2>
+    <div style="text-align:center;margin-bottom:16px"><div class="pd-av" id="pf-prev" style="width:60px;height:60px;font-size:22px;margin:0 auto">${adminInitials(n)}</div></div>
+    <div class="field"><label>${t2.name}</label><input value="${escAttr(n)}" id="pn"></div>
+    <div class="field"><label>Email</label><input value="${escAttr(em)}" id="pe" readonly style="opacity:.6"></div>
+    <div class="field"><label>${t2.role}</label><input value="${escAttr(rl)}" readonly style="opacity:.6"></div>
+    <div class="field"><label>Photo</label><input type="file" id="pf-photo" accept="image/*"></div>
+    <div class="mf">
+      <button class="btn" onclick="CM()">${t2.cancel}</button>
+      <button class="btn btn-p" onclick="saveProfile()">${t2.save}</button>
+    </div>`);
+  setProfilePreview(n,adminProfile.photo||'');
+  const fi=document.getElementById('pf-photo');if(fi)fi.onchange=function(){previewProfilePhoto(this);};
+}
+function applySet(){
+  const dk=document.getElementById('s-dk');const ln=document.getElementById('s-ln');
+  if(dk){const nd=dk.value==='d';if(nd!==dark){dark=nd;document.body.classList.toggle('dark',dark);document.getElementById('dark-pill').classList.toggle('on',dark);}}
+  if(ln){const nl=ln.value;if(nl!==lang){
+    lang=nl;
+    localStorage.setItem('doppi_current_lang', lang);
+    document.querySelectorAll('.lo').forEach(o=>o.classList.toggle('on',o.dataset.l===lang));
+    document.getElementById('lc').textContent=lang.toUpperCase();
+    if(window.translatePageFast) window.translatePageFast(lang);
+  }}
+  CM();updateStatic();nav(activePg);toast(t().saved);
+}
+function doLogout(){
+  closeDrops();const t2=t();
+  OM(`<div style="text-align:center;padding:10px 0"><div style="font-size:38px;margin-bottom:12px">👋</div><h2 class="mb8">${t2.logout}</h2><div class="f12 mc2 mb16">${t2.confirmLogout}</div><div class="f g10" style="justify-content:center"><button class="btn" onclick="CM()">${t2.no}</button><button class="btn btn-d" onclick="window.location.href='/logout'">${t2.yes}</button></div></div>`);
+}
+function openBulk(){
+  const t2=t();
+  OM(`<h2>${t2.bulk}</h2><div class="field"><label>${t2.users}</label><select multiple style="height:110px">${users.map(u=>`<option>${escAttr(u.name)} (${escAttr(u.role)})</option>`).join('')}</select></div><div class="field"><label>${t2.role}</label><select><option>${t2.user}</option><option>${t2.center}</option><option>${t2.admin}</option></select></div><div class="mf"><button class="btn" onclick="CM()">${t2.cancel}</button><button class="btn btn-p" onclick="CM();toast(t().bulkDone)">${t2.apply}</button></div>`);
+}
+function openVC(){
+  const t2=t();const cts=users.filter(u=>u.role==='Center');
+  OM(`<h2>${t2.vc}</h2>${cts.map(c=>`<div class="f aic g10" style="padding:9px 0;border-bottom:1px solid var(--br)">${userAvatarHtml(c,30)}<div style="flex:1"><div class="f13 fw7 tc">${escAttr(c.name)}</div><div class="f11 mc2">${escAttr(c.city||t2.nc2)}</div></div>${bdg('Approved',t2.approved)}</div>`).join('')}<div class="mf"><button class="btn" onclick="CM()">${t2.cancel}</button><button class="btn btn-p" onclick="CM();toast(t().verifyDone)">${t2.vc}</button></div>`);
+}
+function viewU(id){
+  const t2=t();const u=users.find(x=>x.id===id);if(!u)return;
+  OM(`<h2>${t2.users} — ${escAttr(u.name)}</h2>
+    <div style="text-align:center;margin-bottom:14px"><div style="display:inline-block">${userAvatarHtml(u,56)}</div></div>
+    <div class="field"><label>${t2.name}</label><input value="${escAttr(u.name)}" readonly style="opacity:.6"></div>
+    <div class="field"><label>${t2.city}</label><input value="${escAttr(u.city||'—')}" readonly style="opacity:.6"></div>
+    <div class="field"><label>${t2.role}</label><input value="${escAttr(u.role)}" readonly style="opacity:.6"></div>
+    <div class="field"><label>${t2.joined}</label><input value="${escAttr(u.joined)}" readonly style="opacity:.6"></div>
+    <div class="field"><label>${t2.status}</label><div class="mt8">${bdg(u.status,u.status==='Blocked'?t2.blocked:t2.active)}</div></div>
+    <div class="mf"><button class="btn btn-p" onclick="CM()">OK</button></div>`);
+}
+function editU(id){
+  const t2=t();const u=users.find(x=>x.id===id);if(!u)return;
+  OM(`<h2>${t2.editUser}</h2>
+    <div class="field"><label>${t2.name}</label><input id="eu-n" value="${escAttr(u.name)}"></div>
+    <div class="field"><label>${t2.city}</label><input id="eu-c" value="${escAttr(u.city||'')}"></div>
+    <div class="field"><label>${t2.role}</label>
+      <select id="eu-r">
+        <option${u.role==='User'?' selected':''}>User</option>
+        <option${u.role==='Center'?' selected':''}>Center</option>
+        <option${u.role==='Manager'?' selected':''}>Manager</option>
+        <option${u.role==='Admin'?' selected':''}>Admin</option>
+      </select>
+    </div>
+    <div class="mf">
+      <button class="btn" onclick="CM()">${t2.cancel}</button>
+      <button class="btn btn-p" onclick="saveU(${id})">${t2.save}</button>
+    </div>`);
+}
+function addU(){
+  const t2=t();
+  OM(`<h2>+ ${t2.addUser}</h2>
+    <div class="field"><label>${t2.name}</label><input id="au-n" placeholder="${t2.name}"></div>
+    <div class="field"><label>${t2.city}</label><input id="au-c" placeholder="${t2.city}"></div>
+    <div class="field"><label>${t2.role}</label>
+      <select id="au-r"><option>User</option><option>Center</option><option>Manager</option><option>Admin</option></select>
+    </div>
+    <div class="mf">
+      <button class="btn" onclick="CM()">${t2.cancel}</button>
+      <button class="btn btn-p" onclick="doAddU()">${t2.save}</button>
+    </div>`);
+}
+function saveU(id){
+  const n=document.getElementById('eu-n').value.trim();
+  const c=document.getElementById('eu-c').value.trim();
+  const r=document.getElementById('eu-r').value;
+  fetch(`/api/update-user/${id}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:n,role:r.toLowerCase()==='manager'?'manger':r.toLowerCase()})})
+    .then(res=>res.json()).then(data=>{
+      if(data.success){users=users.map(u=>u.id===id?{...u,name:n,role:r}:u);CM();nav('users');toast(t().saved);}
+      else toast('Error updating user');
+    }).catch(()=>toast('Error updating user'));
+}
+function delU(id){
+  const t2=t();const u=users.find(x=>x.id===id);
+  function doDelete(){
+    fetch(`/api/delete-user/${id}`,{method:'DELETE'}).then(res=>res.json()).then(data=>{
+      if(data.success){users=users.filter(x=>x.id!==id);CM();nav('users');toast(t().deleted);}
+    }).catch(()=>toast('Error deleting'));
+  }
+  OM(`<div style="text-align:center;padding:10px 0"><div style="font-size:36px;margin-bottom:10px">🗑️</div><h2 class="mb8">${t2.deleteConfirm}</h2><div class="f12 mc2 mb14">"${escAttr(u?.name||'')}"</div><div class="f g10" style="justify-content:center"><button class="btn" onclick="CM()">${t2.no}</button><button class="btn btn-d" onclick="doDelete()">${t2.confirm}</button></div></div>`);
+}
+function doAddU(){
+  const n=document.getElementById('au-n').value.trim();if(!n){toast('Name required');return;}
+  const c=document.getElementById('au-c').value.trim();const r=document.getElementById('au-r').value;
+  users.push({id:Date.now(),name:n,city:c,role:r,joined:new Date().toLocaleDateString('en',{month:'short',day:'numeric',year:'numeric'}),joinedAt:new Date().toISOString(),status:'Active',email:`user-${Date.now()}@doppi.com`,testCompleted:false,courseCompleted:false});
+  CM();nav('users');toast(t().saved);
+}
+function appO(id){
+  fetch(`/api/approve-olympiad/${id}`,{method:'POST'}).then(res=>res.json()).then(()=>{
+    olys=olys.map(o=>o.id===id?{...o,status:'Approved'}:o);
+    if(window._orr)window._orr();toast(t().approved+' ✓');
+  }).catch(()=>toast('Error'));
+}
+function rejO(id){
+  fetch(`/api/reject-olympiad/${id}`,{method:'POST'}).then(res=>res.json()).then(()=>{
+    olys=olys.filter(o=>o.id!==id);
+    if(window._orr)window._orr();toast(t().rejected);
+  }).catch(()=>toast('Error'));
+}
+function approveAll(){
+  const pending=olys.filter(o=>o.status==='Pending');
+  Promise.all(pending.map(o=>fetch(`/api/approve-olympiad/${o.id}`,{method:'POST'}))).then(()=>{
+    olys=olys.map(o=>({...o,status:'Approved'}));
+    if(window._orr)window._orr();toast(t().approved+' ✓');
+  }).catch(()=>toast('Error'));
+}
+function viewO(id){
+  const t2=t();const o=olys.find(x=>x.id===id);if(!o)return;
+  OM(`<h2>${t2.olympiad}: ${escAttr(o.name)}</h2>
+    <div class="field"><label>Center</label><input value="${escAttr(o.center)}" readonly style="opacity:.6"></div>
+    <div class="field"><label>${t2.dates}</label><input value="${o.ds} → ${o.de}" readonly style="opacity:.6"></div>
+    <div class="field"><label>${t2.parts}</label><input value="${o.p}" readonly style="opacity:.6"></div>
+    <div class="field"><label>${t2.status}</label><div class="mt8">${bdg(o.status,o.status==='Pending'?t2.pending:t2.approved)}</div></div>
+    ${o.status==='Pending'
+      ? `<div class="mf"><button class="btn" onclick="CM()">${t2.cancel}</button><button class="btn btn-g" onclick="appO(${o.id});CM()">✓ ${t2.approved}</button><button class="btn btn-r" onclick="rejO(${o.id});CM()">✕ ${t2.rejected}</button></div>`
+      : `<div class="mf"><button class="btn btn-p" onclick="CM()">OK</button></div>`}`);
+}
+function foS(v){document.querySelectorAll('#otb tr').forEach(r=>r.style.display=r.textContent.toLowerCase().includes(v.toLowerCase())?'':'none');}
+function foSt(v){if(v==='all'){if(window._orr)window._orr();return;}setTimeout(()=>{document.querySelectorAll('#otb tr').forEach(r=>r.style.display=r.textContent.includes(v)?'':'none');},50);}
+function expCSV(){
+  const st=getStats();
+  const csv='Metric,Value\n'+[
+    `Total Users,${st.totalUsers}`,
+    `Total Centers,${st.totalCenters}`,
+    `Total Courses,${st.totalCourses}`,
+    `Total Tests,${st.totalTests}`,
+    `Test Attempts,${st.testAttempts}`,
+    `Enrollments,${st.enrollments}`,
+    `Pending Center Requests,${st.pendingCenters}`
+  ].join('\n');
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='imts-analytics.csv';a.click();toast('CSV exported ✓');
+}
+
+document.getElementById('dark-btn').onclick=function(){
+  dark=!dark;document.body.classList.toggle('dark',dark);document.getElementById('dark-pill').classList.toggle('on',dark);
+  const ico=document.getElementById('dark-ico');
+  ico.innerHTML=dark?'<path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>':'<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+  setTimeout(()=>{charts.forEach(c=>c.destroy());charts=[];initCharts();},60);
+};
+
+// Language picker
+document.getElementById('lang-btn').onclick=function(e){e.stopPropagation();TD('ld',e);};
+document.querySelectorAll('.lo').forEach(o=>o.onclick=function(){
+  lang=this.dataset.l;
+  localStorage.setItem('doppi_current_lang',lang);
+  document.querySelectorAll('.lo').forEach(x=>x.classList.toggle('on',x.dataset.l===lang));
+  document.getElementById('lc').textContent=lang.toUpperCase();
+  closeDrops();
+  if(window.translatePageFast) window.translatePageFast(lang);
+  updateStatic();nav(activePg);
+});
+
+document.addEventListener('click',()=>closeDrops());
+renderRangeLabel();
+updateStatic();
+nav('dashboard');
+</script>
+</body>
+</html>

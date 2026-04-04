@@ -1,0 +1,20 @@
+{% include 'header.html' %}
+
+<main class="container mx-auto px-4 py-12">
+  <div class="max-w-4xl mx-auto bg-white dark:bg-slate-800 rounded-lg shadow p-6">
+    <h1 class="text-2xl font-bold mb-2 text-slate-900 dark:text-white">{{ course.title }}</h1>
+    <div class="text-sm text-slate-500 dark:text-slate-400 mb-4">By {{ course.author }}</div>
+    <div class="mb-6">
+      {% if course.video_filename %}
+        <video controls class="w-full rounded" poster="" >
+          <source src="/video/{{ course.video_filename }}" type="video/mp4">
+          Your browser does not support the video tag.
+        </video>
+      {% endif %}
+    </div>
+    <div class="prose dark:prose-invert text-slate-700 dark:text-slate-200 mb-6">{{ course.description }}</div>
+    {% if course.resource_filename %}
+      <a href="/download/{{ course.id }}" class="px-4 py-2 bg-cyan-600 text-white rounded">Download Resource</a>
+    {% endif %}
+  </div>
+</main>

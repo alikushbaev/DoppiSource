@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Request Submitted</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-base:        #0a0b0f;
+            --bg-surface:     #111318;
+            --bg-elevated:    #181c24;
+            --border:         #1f2535;
+            --border-bright:  #2a3248;
+            --accent:         #4f8ef7;
+            --accent-dim:     rgba(79, 142, 247, 0.08);
+            --success:        #22d3a0;
+            --success-bg:     rgba(34, 211, 160, 0.08);
+            --success-border: rgba(34, 211, 160, 0.25);
+            --warn:           #f7a94f;
+            --warn-bg:        rgba(247, 169, 79, 0.08);
+            --warn-border:    rgba(247, 169, 79, 0.25);
+            --text-primary:   #e8ecf5;
+            --text-secondary: #7a8399;
+            --text-dim:       #3d4560;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            font-variant-numeric: oldstyle-nums;
+            background: var(--bg-base);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            overflow: hidden;
+        }
+
+        /* Ambient glows */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -180px; left: 50%;
+            transform: translateX(-50%);
+            width: 700px; height: 500px;
+            background: radial-gradient(ellipse, rgba(34,211,160,0.06) 0%, transparent 65%);
+            pointer-events: none;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            bottom: -180px; left: 50%;
+            transform: translateX(-50%);
+            width: 600px; height: 400px;
+            background: radial-gradient(ellipse, rgba(79,142,247,0.04) 0%, transparent 65%);
+            pointer-events: none;
+        }
+
+        /* Grid texture */
+        .bg-grid {
+            position: fixed; inset: 0;
+            background-image:
+                linear-gradient(var(--border) 1px, transparent 1px),
+                linear-gradient(90deg, var(--border) 1px, transparent 1px);
+            background-size: 48px 48px;
+            opacity: 0.3;
+            pointer-events: none;
+            mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 10%, transparent 100%);
+        }
+
+        /* Floating particles */
+        .particles { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+
+        .particle {
+            position: absolute;
+            width: 3px; height: 3px;
+            border-radius: 50%;
+            background: var(--success);
+            opacity: 0;
+            animation: floatUp var(--dur) ease-in var(--delay) forwards;
+        }
+
+        @keyframes floatUp {
+            0%   { opacity: 0; transform: translateY(0) scale(0); }
+            10%  { opacity: 0.6; transform: translateY(-20px) scale(1); }
+            100% { opacity: 0; transform: translateY(-200px) scale(0.3); }
+        }
+
+        /* ─── CARD ──────────────────────────────────── */
+        .card {
+            position: relative; z-index: 10;
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            width: 100%; max-width: 520px;
+            overflow: hidden;
+            box-shadow: 0 32px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(34,211,160,0.06);
+            animation: cardIn 0.6s cubic-bezier(0.34, 1.3, 0.64, 1) both;
+        }
+
+        @keyframes cardIn {
+            from { opacity: 0; transform: translateY(24px) scale(0.97); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Top glow line */
+        .card::before {
+            content: '';
+            position: absolute; top: 0; left: 0; right: 0; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--success), rgba(79,142,247,0.6), transparent);
+        }
+
+        /* ─── ICON SECTION ──────────────────────────── */
+        .icon-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 48px 36px 32px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .success-ring {
+            position: relative;
+            width: 88px; height: 88px;
+            margin-bottom: 28px;
+        }
+
+        /* Outer pulse ring */
+        .success-ring::before {
+            content: '';
+            position: absolute; inset: -10px;
+            border-radius: 50%;
+            border: 1px solid rgba(34,211,160,0.2);
+            animation: ringPulse 2.5s ease infinite;
+        }
+
+        .success-ring::after {
+            content: '';
+            position: absolute; inset: -20px;
+            border-radius: 50%;
+            border: 1px solid rgba(34,211,160,0.1);
+            animation: ringPulse 2.5s ease 0.4s infinite;
+        }
+
+        @keyframes ringPulse {
+            0%,100% { transform: scale(1); opacity: 1; }
+            50%      { transform: scale(1.08); opacity: 0.4; }
+        }
+
+        .success-circle {
+            width: 88px; height: 88px;
+            background: var(--success-bg);
+            border: 1.5px solid var(--success-border);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            animation: scaleIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s both;
+            box-shadow: 0 0 32px rgba(34,211,160,0.15);
+        }
+
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.4); }
+            to   { opacity: 1; transform: scale(1); }
+        }
+
+        .success-circle svg {
+            width: 36px; height: 36px; fill: var(--success);
+            animation: checkDraw 0.4s ease 0.5s both;
+        }
+
+        @keyframes checkDraw {
+            from { opacity: 0; transform: scale(0.6); }
+            to   { opacity: 1; transform: scale(1); }
+        }
+
+        .card-title {
+            font-family: 'Space Mono', monospace;
+            font-size: 1.25rem; font-weight: 700;
+            color: var(--text-primary); letter-spacing: -0.03em;
+            margin-bottom: 8px; text-align: center;
+            animation: fadeUp 0.4s ease 0.4s both;
+        }
+
+        .card-sub {
+            font-size: 0.875rem; color: var(--text-secondary);
+            text-align: center; line-height: 1.6; max-width: 360px;
+            animation: fadeUp 0.4s ease 0.5s both;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ─── STATUS PILL ───────────────────────────── */
+        .status-pill {
+            display: inline-flex; align-items: center; gap: 7px;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.68rem; font-weight: 700;
+            padding: 5px 14px; border-radius: 20px;
+            background: var(--success-bg);
+            border: 1px solid var(--success-border);
+            color: var(--success);
+            text-transform: uppercase; letter-spacing: 0.07em;
+            margin-top: 18px;
+            animation: fadeUp 0.4s ease 0.6s both;
+        }
+
+        .status-pill::before {
+            content: '';
+            width: 6px; height: 6px; border-radius: 50%;
+            background: var(--success); box-shadow: 0 0 8px var(--success);
+            animation: pulse-dot 2s ease infinite;
+        }
+
+        @keyframes pulse-dot { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+        /* ─── INFO ROWS ─────────────────────────────── */
+        .info-section {
+            padding: 24px 32px 32px;
+        }
+
+        .info-label {
+            font-size: 0.65rem; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 0.13em; color: var(--text-dim);
+            margin-bottom: 14px;
+            animation: fadeUp 0.4s ease 0.6s both;
+        }
+
+        .info-rows {
+            display: flex; flex-direction: column; gap: 10px;
+        }
+
+        .info-row {
+            display: flex; align-items: flex-start; gap: 12px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px 16px;
+            transition: border-color 0.2s;
+            animation: fadeUp 0.4s ease var(--delay, 0.7s) both;
+        }
+
+        .info-row:hover { border-color: var(--border-bright); }
+
+        .row-icon {
+            width: 32px; height: 32px; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .row-icon svg { width: 14px; height: 14px; fill: currentColor; }
+
+        .row-icon.green { background: var(--success-bg); color: var(--success); border: 1px solid var(--success-border); }
+        .row-icon.blue  { background: var(--accent-dim); color: var(--accent);  border: 1px solid rgba(79,142,247,0.2); }
+        .row-icon.warn  { background: var(--warn-bg);    color: var(--warn);    border: 1px solid var(--warn-border); }
+
+        .row-body { flex: 1; min-width: 0; }
+
+        .row-title {
+            font-size: 0.845rem; font-weight: 600; color: var(--text-primary);
+            margin-bottom: 3px;
+        }
+
+        .row-desc {
+            font-size: 0.8rem; color: var(--text-secondary); line-height: 1.5;
+        }
+
+        /* ─── FOOTER BUTTON ─────────────────────────── */
+        .card-footer {
+            padding: 0 32px 32px;
+            animation: fadeUp 0.4s ease 1s both;
+        }
+
+        .btn-home {
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            width: 100%; padding: 12px 20px;
+            background: var(--bg-elevated); border: 1px solid var(--border-bright);
+            color: var(--text-secondary); border-radius: 9px; cursor: pointer;
+            font-family: 'DM Sans', sans-serif; font-size: 0.875rem; font-weight: 500;
+            text-decoration: none; transition: all 0.2s;
+        }
+
+        .btn-home svg { width: 15px; height: 15px; fill: currentColor; }
+
+        .btn-home:hover {
+            background: var(--bg-hover); color: var(--text-primary);
+            border-color: var(--accent); transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-grid"></div>
+
+    <!-- Floating particles -->
+    <div class="particles" id="particles"></div>
+
+    <div class="card">
+
+        <!-- Icon + title -->
+        <div class="icon-section">
+            <div class="success-ring">
+                <div class="success-circle">
+                    <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+                </div>
+            </div>
+
+            <h1 class="card-title">Request Submitted!</h1>
+            <p class="card-sub">Your center creation application has been successfully sent to the admin team.</p>
+            <span class="status-pill">Pending Approval</span>
+        </div>
+
+        <!-- Info rows -->
+        <div class="info-section">
+            <div class="info-label">What happens next</div>
+            <div class="info-rows">
+
+                <div class="info-row" style="--delay: 0.7s">
+                    <div class="row-icon green">
+                        <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+                    </div>
+                    <div class="row-body">
+                        <div class="row-title">Request Received</div>
+                        <div class="row-desc">Your application is now in the admin review queue.</div>
+                    </div>
+                </div>
+
+                <div class="info-row" style="--delay: 0.8s">
+                    <div class="row-icon blue">
+                        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                    </div>
+                    <div class="row-body">
+                        <div class="row-title">Under Review</div>
+                        <div class="row-desc">An admin will review your application within 1–2 business days.</div>
+                    </div>
+                </div>
+
+                <div class="info-row" style="--delay: 0.9s">
+                    <div class="row-icon blue">
+                        <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+                    </div>
+                    <div class="row-body">
+                        <div class="row-title">Email Notification</div>
+                        <div class="row-desc">You'll be notified by email once your request is approved or rejected.</div>
+                    </div>
+                </div>
+
+                <div class="info-row" style="--delay: 1s">
+                    <div class="row-icon warn">
+                        <svg viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
+                    </div>
+                    <div class="row-body">
+                        <div class="row-title">No Duplicate Requests</div>
+                        <div class="row-desc">Please do not submit multiple requests for the same center.</div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="card-footer">
+            <a href="/" class="btn-home">
+                <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                Back to Home
+            </a>
+        </div>
+
+    </div>
+
+    <script>
+        // Spawn floating particles around the success icon
+        const container = document.getElementById('particles');
+        const colors = ['#22d3a0', '#4f8ef7', '#a78bfa', '#f7a94f'];
+
+        for (let i = 0; i < 24; i++) {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            p.style.cssText = `
+                left: ${30 + Math.random() * 40}%;
+                top: ${20 + Math.random() * 30}%;
+                --dur: ${1.5 + Math.random() * 2}s;
+                --delay: ${Math.random() * 1.5}s;
+                background: ${colors[Math.floor(Math.random() * colors.length)]};
+                width: ${2 + Math.random() * 3}px;
+                height: ${2 + Math.random() * 3}px;
+            `;
+            container.appendChild(p);
+        }
+    </script>
+</body>
+</html>

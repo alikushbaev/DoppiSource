@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complete Your Purchase - {{ course.title }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --secondary: #ec4899;
+            --background: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: rgba(255, 255, 255, 0.1);
+            --success: #22c55e;
+            --error: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background: var(--background);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated Background */
+        body::before {
+            content: "";
+            position: absolute;
+            top: -10%;
+            left: -10%;
+            width: 50%;
+            height: 50%;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, transparent 70%);
+            z-index: -1;
+            filter: blur(80px);
+            animation: drift 15s infinite alternate ease-in-out;
+        }
+
+        body::after {
+            content: "";
+            position: absolute;
+            bottom: -10%;
+            right: -10%;
+            width: 50%;
+            height: 50%;
+            background: radial-gradient(circle, rgba(236, 72, 153, 0.15) 0%, transparent 70%);
+            z-index: -1;
+            filter: blur(80px);
+            animation: drift 20s infinite alternate-reverse ease-in-out;
+        }
+
+        @keyframes drift {
+            from { transform: translate(0, 0); }
+            to { transform: translate(10%, 10%); }
+        }
+
+        .payment-container {
+            width: 100%;
+            max-width: 900px;
+            padding: 2rem;
+            z-index: 10;
+        }
+
+        .payment-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: row;
+        }
+
+        @media (max-width: 768px) {
+            .payment-card {
+                flex-direction: column;
+            }
+        }
+
+        /* Left Side: Course Info */
+        .course-info {
+            flex: 1;
+            padding: 3rem;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(236, 72, 153, 0.05));
+            border-right: 1px solid var(--border);
+        }
+
+        .course-category {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: rgba(99, 102, 241, 0.2);
+            color: var(--primary);
+            border-radius: 100px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .course-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(to bottom right, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .course-description {
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin-bottom: 2rem;
+            font-size: 1.1rem;
+        }
+
+        .course-meta {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .meta-item i {
+            color: var(--primary);
+        }
+
+        /* Right Side: Checkout */
+        .checkout-section {
+            width: 350px;
+            padding: 3rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        @media (max-width: 768px) {
+            .checkout-section {
+                width: 100%;
+                padding: 2rem;
+            }
+        }
+
+        .checkout-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 2rem;
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .price-label {
+            color: var(--text-muted);
+        }
+
+        .price-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .balance-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1.25rem;
+            border-radius: 16px;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .balance-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .balance-value {
+            font-size: 1.25rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .balance-value i {
+            color: #f59e0b;
+        }
+
+        .pay-btn {
+            width: 100%;
+            padding: 1.25rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.3);
+            margin-bottom: 1.5rem;
+        }
+
+        .pay-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 25px -5px rgba(99, 102, 241, 0.4);
+            filter: brightness(1.1);
+        }
+
+        .pay-btn:active {
+            transform: translateY(0);
+        }
+
+        .pay-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .back-link {
+            text-align: center;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.2s;
+        }
+
+        .back-link:hover {
+            color: var(--text-main);
+        }
+
+        /* Success/Error States */
+        #message-container {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            display: none;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .success-msg {
+            background: rgba(34, 197, 94, 0.1);
+            color: var(--success);
+            border: 1px solid rgba(34, 197, 94, 0.2);
+        }
+
+        .error-msg {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--error);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .purchased-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            color: var(--success);
+            font-weight: 600;
+            background: rgba(34, 197, 94, 0.1);
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+            display: none;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="payment-container">
+        <div class="payment-card">
+            <!-- Course Details -->
+            <div class="course-info">
+                <span class="course-category">{{ course.category or 'General' }}</span>
+                <h1 class="course-title">{{ course.title }}</h1>
+                <p class="course-description">{{ course.description or 'Explore this premium course and enhance your skills with expert-led content.' }}</p>
+                
+                <div class="course-meta">
+                    <div class="meta-item">
+                        <i class="fas fa-layer-group"></i>
+                        <span>{{ course.level or 'Beginner' }}</span>
+                    </div>
+                    <div class="meta-item">
+                        <i class="fas fa-building"></i>
+                        <span>{{ course.center.name }}</span>
+                    </div>
+                    <div class="meta-item">
+                        <i class="fas fa-star text-yellow-500"></i>
+                        <span>{{ course.stars or 0 }} Rating</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Checkout Section -->
+            <div class="checkout-section">
+                <h2 class="checkout-title">Checkout</h2>
+                
+                <div class="price-row">
+                    <span class="price-label">Price</span>
+                    <span class="price-value">${{ course.price or '0' }}</span>
+                </div>
+
+                <div class="balance-card">
+                    <span class="balance-label">Your Balance</span>
+                    <div class="balance-value">
+                        <i class="fas fa-coins"></i>
+                        <span id="user-balance">{{ user.amoney or 0 }}</span>
+                        <span style="font-size: 0.8rem; color: var(--text-muted); margin-left: auto;">AMoney</span>
+                    </div>
+                </div>
+
+                {% if is_purchased %}
+                <div class="purchased-badge">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Already Purchased</span>
+                </div>
+                <a href="/Courses" class="pay-btn" style="text-decoration: none;">
+                    Go to Course <i class="fas fa-arrow-right"></i>
+                </a>
+                {% else %}
+                <button id="pay-button" class="pay-btn">
+                    <span class="btn-text">Confirm & Pay</span>
+                    <div class="spinner"></div>
+                </button>
+                {% endif %}
+
+                <a href="/Courses" class="back-link">
+                    <i class="fas fa-arrow-left"></i> Back to Courses
+                </a>
+
+                <div id="message-container"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const payButton = document.getElementById('pay-button');
+        const messageContainer = document.getElementById('message-container');
+        const userBalanceSpan = document.getElementById('user-balance');
+        const spinner = document.querySelector('.spinner');
+        const btnText = document.querySelector('.btn-text');
+
+        if (payButton) {
+            payButton.addEventListener('click', async () => {
+                // UI Loading State
+                payButton.disabled = true;
+                spinner.style.display = 'block';
+                btnText.style.display = 'none';
+                messageContainer.style.display = 'none';
+
+                try {
+                    const coursePrice = {{ course.price or 0 }};
+                    const response = await fetch('/pay/course/{{ course.id }}', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            moneytopay: coursePrice
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        messageContainer.textContent = "Purchase successful! Redirecting...";
+                        messageContainer.className = "success-msg";
+                        messageContainer.style.display = "block";
+                        
+                        if (data.new_amoney !== undefined) {
+                            userBalanceSpan.textContent = data.new_amoney;
+                        }
+
+                        // Confetti effect or simple redirect
+                        setTimeout(() => {
+                            window.location.href = "/Courses";
+                        }, 2000);
+                    } else {
+                        messageContainer.textContent = data.message || "An error occurred during payment.";
+                        messageContainer.className = "error-msg";
+                        messageContainer.style.display = "block";
+                        
+                        payButton.disabled = false;
+                        spinner.style.display = 'none';
+                        btnText.style.display = 'block';
+                    }
+                } catch (error) {
+                    messageContainer.textContent = "Network error. Please try again later.";
+                    messageContainer.className = "error-msg";
+                    messageContainer.style.display = "block";
+                    
+                    payButton.disabled = false;
+                    spinner.style.display = 'none';
+                    btnText.style.display = 'block';
+                }
+            });
+        }
+    </script>
+</body>
+</html>

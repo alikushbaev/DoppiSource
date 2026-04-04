@@ -1,0 +1,1543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manager Panel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-base: #0a0b0f;
+            --bg-surface: #111318;
+            --bg-elevated: #181c24;
+            --bg-hover: #1e2330;
+            --border: #1f2535;
+            --border-bright: #2a3248;
+            --accent: #4f8ef7;
+            --accent-glow: rgba(79, 142, 247, 0.15);
+            --accent-dim: rgba(79, 142, 247, 0.08);
+            --success: #22d3a0;
+            --success-bg: rgba(34, 211, 160, 0.08);
+            --danger: #f75f5f;
+            --danger-bg: rgba(247, 95, 95, 0.08);
+            --warn: #f7a94f;
+            --warn-bg: rgba(247, 169, 79, 0.08);
+            --purple: #a78bfa;
+            --purple-bg: rgba(167, 139, 250, 0.08);
+            --purple-border: rgba(167, 139, 250, 0.25);
+            --text-primary: #e8ecf5;
+            --text-secondary: #7a8399;
+            --text-dim: #3d4560;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            font-variant-numeric: oldstyle-nums;
+            background: var(--bg-base);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: -200px; left: -100px;
+            width: 600px; height: 600px;
+            background: radial-gradient(circle, rgba(79,142,247,0.04) 0%, transparent 70%);
+            pointer-events: none; z-index: 0;
+        }
+
+        /* ─── SIDEBAR ─────────────────────────────────── */
+        .sidebar {
+            width: 260px; min-height: 100vh;
+            background: var(--bg-surface); border-right: 1px solid var(--border);
+            display: flex; flex-direction: column;
+            position: fixed; left: 0; top: 0; bottom: 0; z-index: 100;
+        }
+
+        .sidebar-header { padding: 28px 24px 24px; border-bottom: 1px solid var(--border); }
+        .logo { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+        .logo-icon {
+            width: 36px; height: 36px;
+            background: linear-gradient(135deg, #4f8ef7, #7b5cf7);
+            border-radius: 10px; display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 0 20px rgba(79,142,247,0.3); flex-shrink: 0;
+        }
+        .logo-icon svg { width: 18px; height: 18px; fill: white; }
+        .logo-text { font-family: 'Space Mono', monospace; font-size: 0.95rem; font-weight: 700; color: var(--text-primary); letter-spacing: -0.02em; }
+        .logo-sub { font-size: 0.72rem; color: var(--text-secondary); margin-left: 48px; letter-spacing: 0.05em; text-transform: uppercase; }
+
+        .nav-section-label { font-size: 0.65rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--text-dim); padding: 20px 24px 8px; }
+        .nav { flex: 1; padding: 8px 12px; overflow-y: auto; }
+        .nav::-webkit-scrollbar { width: 4px; }
+        .nav::-webkit-scrollbar-track { background: transparent; }
+        .nav::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 2px; }
+
+        .nav-item {
+            display: flex; align-items: center; gap: 12px;
+            padding: 11px 14px; border-radius: 8px; cursor: pointer;
+            transition: all 0.2s ease; color: var(--text-secondary);
+            font-size: 0.875rem; font-weight: 400;
+            position: relative; user-select: none; margin-bottom: 2px;
+        }
+        .nav-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+        .nav-item.active { background: var(--accent-dim); color: var(--accent); font-weight: 500; }
+        .nav-item.active::before {
+            content: ''; position: absolute; left: 0; top: 50%;
+            transform: translateY(-50%); width: 3px; height: 60%;
+            background: var(--accent); border-radius: 0 3px 3px 0;
+            box-shadow: 0 0 8px var(--accent);
+        }
+        .nav-icon { width: 18px; height: 18px; opacity: 0.7; flex-shrink: 0; transition: opacity 0.2s; }
+        .nav-item.active .nav-icon, .nav-item:hover .nav-icon { opacity: 1; }
+
+        .nav-badge { margin-left: auto; background: var(--accent); color: white; font-size: 0.65rem; font-weight: 700; padding: 2px 7px; border-radius: 10px; font-family: 'Space Mono', monospace; }
+        .nav-badge.purple { background: var(--purple); }
+        .nav-badge.green  { background: var(--success); }
+        .nav-badge.red    { background: var(--danger); }
+        .nav-badge.orange { background: var(--warn); }
+        .nav-badge.cyan   { background: #06b6d4; }
+
+
+        .sidebar-footer { padding: 16px 20px; border-top: 1px solid var(--border); }
+        .status-indicator { display: flex; align-items: center; gap: 10px; font-size: 0.8rem; color: var(--text-secondary); }
+        .status-dot { width: 8px; height: 8px; background: var(--success); border-radius: 50%; box-shadow: 0 0 6px var(--success); animation: pulse-dot 2s ease infinite; }
+        @keyframes pulse-dot { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+        /* ─── MAIN ────────────────────────────────────── */
+        .main { margin-left: 260px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; position: relative; z-index: 1; overflow-y: auto; max-height: 100vh; }
+
+        .topbar {
+            padding: 20px 32px; border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between;
+            background: rgba(10,11,15,0.8); backdrop-filter: blur(12px);
+            position: sticky; top: 0; z-index: 50;
+        }
+        .page-title { font-family: 'Space Mono', monospace; font-size: 1.1rem; font-weight: 700; color: var(--text-primary); letter-spacing: -0.02em; }
+        .page-subtitle { font-size: 0.8rem; color: var(--text-secondary); margin-top: 2px; }
+
+        .refresh-btn {
+            display: flex; align-items: center; gap: 8px; padding: 8px 16px;
+            background: var(--bg-elevated); border: 1px solid var(--border-bright);
+            color: var(--text-secondary); border-radius: 7px; cursor: pointer;
+            font-size: 0.8rem; font-family: 'DM Sans', sans-serif; transition: all 0.2s;
+        }
+        .refresh-btn:hover { background: var(--bg-hover); color: var(--text-primary); border-color: var(--accent); }
+
+        /* ─── CONTENT ─────────────────────────────────── */
+        .content { padding: 32px; flex: 1; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: slideIn 0.25s ease; }
+        @keyframes slideIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+        /* ─── ALERTS ──────────────────────────────────── */
+        #alerts { position: fixed; top: 20px; right: 20px; z-index: 999; display: flex; flex-direction: column; gap: 10px; max-width: 360px; }
+        .alert { padding: 14px 18px; border-radius: 10px; font-size: 0.85rem; display: flex; align-items: center; justify-content: space-between; gap: 12px; backdrop-filter: blur(12px); border: 1px solid; animation: alertIn 0.3s ease; box-shadow: 0 8px 32px rgba(0,0,0,0.4); }
+        @keyframes alertIn { from{opacity:0;transform:translateX(20px)} to{opacity:1;transform:translateX(0)} }
+        .alert-success { background:rgba(34,211,160,0.1); border-color:rgba(34,211,160,0.3); color:var(--success); }
+        .alert-error   { background:rgba(247,95,95,0.1);  border-color:rgba(247,95,95,0.3);  color:var(--danger); }
+        .alert-close { background:none; border:none; cursor:pointer; color:inherit; font-size:1.1rem; opacity:0.6; transition:opacity 0.2s; line-height:1; }
+        .alert-close:hover { opacity: 1; }
+
+        /* ─── SECTION HEADER ──────────────────────────── */
+        .section-header { display:flex; align-items:center; gap:12px; margin-bottom:20px; flex-wrap:wrap; }
+        .section-title { font-family:'Space Mono',monospace; font-size:0.85rem; font-weight:700; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.1em; }
+        .count-pill { font-family:'Space Mono',monospace; font-size:0.7rem; padding:3px 10px; background:var(--accent-dim); color:var(--accent); border-radius:20px; border:1px solid rgba(79,142,247,0.2); }
+
+        /* ─── CARD ────────────────────────────────────── */
+        .card { background:var(--bg-surface); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+
+        /* ─── STATS BAR ───────────────────────────────── */
+        .stats-bar   { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:28px; }
+        .stats-bar-4 { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:28px; }
+        .stat-card { background:var(--bg-surface); border:1px solid var(--border); border-radius:10px; padding:18px 20px; position:relative; overflow:hidden; }
+        .stat-card::after { content:''; position:absolute; top:0; left:0; right:0; height:2px; }
+        .stat-card.blue::after   { background: linear-gradient(90deg, var(--accent),  transparent); }
+        .stat-card.green::after  { background: linear-gradient(90deg, var(--success), transparent); }
+        .stat-card.orange::after { background: linear-gradient(90deg, var(--warn),    transparent); }
+        .stat-card.purple::after { background: linear-gradient(90deg, var(--purple),  transparent); }
+        .stat-card.red::after    { background: linear-gradient(90deg, var(--danger),  transparent); }
+        .stat-label { font-size:0.7rem; font-weight:600; text-transform:uppercase; letter-spacing:0.1em; color:var(--text-secondary); margin-bottom:8px; }
+        .stat-value { font-family:'Space Mono',monospace; font-size:1.8rem; font-weight:700; color:var(--text-primary); line-height:1; }
+        .stat-value.sm { font-size:1.3rem; }
+
+        /* ─── WELCOME BANNER ──────────────────────────── */
+        .welcome-banner {
+            background: linear-gradient(135deg, rgba(79,142,247,0.08) 0%, rgba(167,139,250,0.06) 100%);
+            border: 1px solid rgba(79,142,247,0.18);
+            border-radius: 16px; padding: 32px 36px; margin-bottom: 28px;
+            display: flex; align-items: center; justify-content: space-between; gap: 24px;
+        }
+        .welcome-title { font-family: 'Space Mono', monospace; font-size: 1.5rem; font-weight: 700; color: var(--text-primary); margin-bottom: 8px; line-height: 1.3; }
+        .welcome-title span { color: var(--accent); }
+        .welcome-sub { font-size: 0.875rem; color: var(--text-secondary); line-height: 1.7; }
+        .welcome-icon { width: 72px; height: 72px; background: linear-gradient(135deg, #4f8ef7, #7b5cf7); border-radius: 20px; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 40px rgba(79,142,247,0.3); flex-shrink: 0; }
+        .welcome-icon svg { width: 36px; height: 36px; fill: white; }
+
+        /* ─── CHARTS GRID ─────────────────────────────── */
+        .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .chart-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; }
+        .chart-card-title {
+            font-family: 'Space Mono', monospace; font-size: 0.73rem; font-weight: 700;
+            color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.1em;
+            margin-bottom: 20px; display: flex; align-items: center; gap: 8px;
+        }
+        .chart-card-title::before { content: ''; width: 3px; height: 14px; background: var(--accent); border-radius: 2px; }
+        .chart-container { position: relative; height: 230px; }
+
+        /* ─── TAB STATS (below list) ──────────────────── */
+        .tab-stats-section { margin-top: 32px; }
+        .tab-charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .tab-chart-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px 24px; }
+        .tab-chart-title {
+            font-family: 'Space Mono', monospace; font-size: 0.7rem; font-weight: 700;
+            color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.1em;
+            margin-bottom: 16px; display: flex; align-items: center; gap: 8px;
+        }
+        .tab-chart-title::before { content: ''; width: 3px; height: 12px; background: var(--purple); border-radius: 2px; }
+        .tab-chart-container { position: relative; height: 200px; }
+
+        /* ─── REQUEST ITEM ────────────────────────────── */
+        .request-item { padding:20px 24px; border-bottom:1px solid var(--border); transition:background 0.2s; }
+        .request-item:last-child { border-bottom:none; }
+        .request-item:hover { background:var(--bg-elevated); }
+        .request-meta { display:grid; grid-template-columns:repeat(2,1fr); gap:12px 24px; margin-bottom:16px; }
+        .meta-field { display:flex; flex-direction:column; gap:3px; }
+        .meta-label { font-size:0.68rem; font-weight:600; text-transform:uppercase; letter-spacing:0.1em; color:var(--text-dim); }
+        .meta-value { font-size:0.875rem; color:var(--text-primary); font-weight:400; }
+        .meta-value.accent { color:var(--accent); font-family:'Space Mono',monospace; font-size:0.8rem; }
+        .request-actions { display:flex; gap:8px; flex-wrap:wrap; }
+
+        /* ─── CENTER APPLICATION CARD ─────────────────── */
+        .center-app-item { border-bottom: 1px solid var(--border); transition: background 0.2s; }
+        .center-app-item:last-child { border-bottom: none; }
+        .center-app-header { padding: 22px 24px 14px; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+        .center-app-name { font-family: 'Space Mono', monospace; font-size: 1.05rem; font-weight: 700; color: var(--text-primary); letter-spacing: -0.02em; margin-bottom: 8px; }
+        .center-app-badges { display: flex; gap: 7px; flex-wrap: wrap; }
+        .badge { display: inline-flex; align-items: center; gap: 5px; font-size: 0.67rem; font-weight: 600; padding: 3px 10px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap; }
+        .badge-id   { background: var(--accent-dim); color: var(--accent); border: 1px solid rgba(79,142,247,0.25); font-family: 'Space Mono', monospace; }
+        .badge-user { background: var(--purple-bg); color: var(--purple); border: 1px solid var(--purple-border); font-family: 'Space Mono', monospace; }
+        .badge-pending { background: var(--warn-bg); color: var(--warn); border: 1px solid rgba(247,169,79,0.3); }
+        .badge-pending::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--warn); animation: pulse-dot 2s ease infinite; }
+        .badge.red   { background: var(--danger-bg); color: var(--danger); border: 1px solid rgba(247,95,95,0.3); }
+        .badge.blue  { background: var(--accent-dim); color: var(--accent); border: 1px solid rgba(79,142,247,0.3); }
+        .badge.green { background: var(--success-bg); color: var(--success); border: 1px solid rgba(34,211,160,0.3); }
+
+        .center-app-body { padding: 0 24px 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .info-panel { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
+        .info-panel.full { grid-column: 1 / -1; }
+        .info-panel-label { font-size: 0.63rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.13em; color: var(--text-dim); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+        .info-panel-label svg { width: 11px; height: 11px; fill: currentColor; }
+        .info-rows { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 16px; }
+        .info-rows.cols-1 { grid-template-columns: 1fr; }
+        .ir { display: flex; flex-direction: column; gap: 2px; }
+        .ir-label { font-size: 0.63rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.09em; color: var(--text-dim); }
+        .ir-value { font-size: 0.84rem; color: var(--text-primary); line-height: 1.4; word-break: break-word; }
+        .ir-value.mono { font-family: 'Space Mono', monospace; font-size: 0.78rem; color: var(--accent); }
+        .ir-value a { color: var(--accent); text-decoration: none; }
+        .ir-value a:hover { text-decoration: underline; }
+        .desc-box { background: var(--bg-base); border: 1px solid var(--border); border-radius: 6px; padding: 10px 13px; font-size: 0.835rem; color: var(--text-secondary); line-height: 1.65; max-height: 72px; overflow-y: auto; margin-top: 4px; }
+        .desc-box::-webkit-scrollbar { width: 3px; }
+        .desc-box::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 2px; }
+        .center-app-actions { padding: 0 24px 22px; display: flex; gap: 8px; }
+
+        /* ─── BUTTONS ─────────────────────────────────── */
+        .btn { display: inline-flex; align-items: center; gap: 7px; padding: 9px 18px; border: 1px solid; border-radius: 7px; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 0.825rem; font-weight: 500; transition: all 0.2s ease; }
+        .btn svg { width: 13px; height: 13px; }
+        .btn-accept { background:var(--success-bg); border-color:rgba(34,211,160,0.3); color:var(--success); }
+        .btn-accept:hover { background:rgba(34,211,160,0.18); border-color:var(--success); box-shadow:0 0 16px rgba(34,211,160,0.15); transform:translateY(-1px); }
+        .btn-reject { background:var(--danger-bg); border-color:rgba(247,95,95,0.3); color:var(--danger); }
+        .btn-reject:hover { background:rgba(247,95,95,0.18); border-color:var(--danger); box-shadow:0 0 16px rgba(247,95,95,0.15); transform:translateY(-1px); }
+        .btn-primary { background:var(--accent); border-color:var(--accent); color:white; box-shadow:0 0 20px rgba(79,142,247,0.25); }
+        .btn-primary:hover { background:#6ba3ff; box-shadow:0 0 28px rgba(79,142,247,0.4); transform:translateY(-1px); }
+        .btn-secondary { background: var(--bg-hover); color: var(--text-primary); border: 1px solid var(--border-bright); }
+        .btn-secondary:hover { background: var(--border-bright); }
+
+        /* ─── FORM ────────────────────────────────────── */
+        .rate-limit-form { padding: 28px; }
+        .form-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:20px; margin-bottom:24px; }
+        .form-group { display:flex; flex-direction:column; gap:8px; }
+        .form-group label { font-size:0.72rem; font-weight:600; text-transform:uppercase; letter-spacing:0.1em; color:var(--text-secondary); }
+        .form-group input { background:var(--bg-base); border:1px solid var(--border-bright); color:var(--text-primary); padding:11px 14px; border-radius:7px; font-family:'DM Sans',sans-serif; font-size:0.875rem; transition:border-color 0.2s,box-shadow 0.2s; outline:none; }
+        .form-group input::placeholder { color:var(--text-dim); }
+        .form-group input:focus { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-glow); }
+        .form-group textarea { background:var(--bg-base); border:1px solid var(--border-bright); color:var(--text-primary); padding:11px 14px; border-radius:7px; font-family:'DM Sans',sans-serif; font-size:0.875rem; transition:border-color 0.2s,box-shadow 0.2s; outline:none; resize:vertical; }
+        .form-group textarea::placeholder { color:var(--text-dim); }
+        .form-group textarea:focus { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-glow); }
+        .form-divider { height:1px; background:var(--border); margin:0 0 24px; }
+
+        /* ─── EMPTY / LOADING ─────────────────────────── */
+        .empty-state { padding:60px 24px; text-align:center; color:var(--text-secondary); }
+        .empty-icon  { width:48px; height:48px; margin:0 auto 16px; opacity:0.3; }
+        .empty-state p { font-size:0.875rem; }
+        .loading-state { padding:40px 24px; text-align:center; }
+        .spinner { width:28px; height:28px; border:2px solid var(--border-bright); border-top-color:var(--accent); border-radius:50%; animation:spin 0.7s linear infinite; margin:0 auto 12px; }
+        @keyframes spin { to{transform:rotate(360deg)} }
+        .loading-state p { font-size:0.8rem; color:var(--text-secondary); font-family:'Space Mono',monospace; }
+        .notif-empty { padding:32px; text-align:center; color:var(--text-dim); font-size:0.8rem; font-family:'Space Mono',monospace; }
+
+        /* ─── MODAL ───────────────────────────────────── */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(3px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-box {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-bright);
+            border-radius: 12px;
+            width: 90%; max-width: 500px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            animation: slideUp 0.3s ease-out;
+        }
+        @keyframes slideUp { from{transform:translateY(20px);opacity:0} to{transform:translateY(0);opacity:1} }
+        .modal-header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 20px; border-bottom: 1px solid var(--border-bright);
+            font-weight: 500; color: var(--text-primary);
+        }
+        .modal-close {
+            background: none; border: none; color: var(--text-secondary);
+            font-size: 24px; cursor: pointer; padding: 0;
+            width: 30px; height: 30px;
+            display: flex; align-items: center; justify-content: center;
+            transition: color 0.2s;
+        }
+        .modal-close:hover { color: var(--text-primary); }
+        .modal-body { padding: 20px; }
+        .modal-footer {
+            display: flex; gap: 10px; padding: 20px;
+            border-top: 1px solid var(--border-bright);
+            justify-content: flex-end;
+        }
+
+        .filter-select {
+            margin-left: auto;
+            padding: 6px 12px;
+            background: var(--bg-hover);
+            border: 1px solid var(--border-bright);
+            border-radius: 6px;
+            color: var(--text-primary);
+            cursor: pointer;
+            font-size: 0.8rem;
+            outline: none;
+        }
+        .filter-select:focus {
+            border-color: var(--accent);
+        }
+    </style>
+</head>
+<body>
+
+<!-- ─── SIDEBAR ─────────────────────────────── -->
+<aside class="sidebar">
+    <div class="sidebar-header">
+        <div class="logo">
+            <div class="logo-icon">
+                <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+            </div>
+            <span class="logo-text">MANAGER</span>
+        </div>
+        <div class="logo-sub translatable" data-original="Control Panel">Control Panel</div>
+    </div>
+
+    <div class="nav">
+        <div class="nav-section-label translatable" data-original="Navigation">Navigation</div>
+
+        <div class="nav-item active" onclick="switchTab('main', this)">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/>
+            </svg>
+            <span class="translatable" data-original="Main">Main</span>
+        </div>
+
+        <div class="nav-item" onclick="switchTab('center-roles', this)">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+            </svg>
+            <span class="translatable" data-original="Center Roles">Center Roles</span>
+            <span class="nav-badge" id="center-badge">—</span>
+        </div>
+
+        <div class="nav-item" onclick="switchTab('new-centers', this)">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z"/>
+            </svg>
+            <span class="translatable" data-original="Pending Centers">Pending Centers</span>
+            <span class="nav-badge purple" id="newcenter-badge">—</span>
+        </div>
+
+        <div class="nav-item" onclick="switchTab('courses', this)">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 14H8v-2h8v2zm0-4H8v-2h8v2zm0-4H8V6h8v2z"/>
+            </svg>
+            <span class="translatable" data-original="Course Requests">Course Requests</span>
+            <span class="nav-badge green" id="course-badge">—</span>
+        </div>
+
+        <div class="nav-item" onclick="switchTab('tests', this)">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 14.5H7v-2h10v2zm0-4H7v-2h10v2zm0-4H7V7h10v2z"/>
+            </svg>
+            <span class="translatable" data-original="Test Requests">Test Requests</span>
+            <span class="nav-badge orange" id="test-badge">—</span>
+        </div>
+
+        <div class="nav-item" onclick="switchTab('reports', this)">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4H7v-4H3v-2h4V7h6v4h4v2z"/>
+            </svg>
+            Reports
+            <span class="nav-badge red" id="reports-badge">—</span>
+        </div>
+
+        <div class="nav-item" onclick="switchTab('support', this)">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M19 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h3v3l4-3h7c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-5 11h-2v2h2v-2zm0-2V7h-2v4h2z"/>
+            </svg>
+            Support Tickets
+            <span class="nav-badge cyan" id="support-badge">—</span>
+        </div>
+
+        <div class="nav-item" onclick="switchTab('rate-limits', this)">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>
+            </svg>
+            Rate Limits
+        </div>
+    </div>
+
+    <div class="sidebar-footer">
+        <div class="status-indicator">
+            <div class="status-dot"></div>
+            <span>System online</span>
+        </div>
+    </div>
+</aside>
+
+<!-- ─── MAIN ────────────────────────────────── -->
+<main class="main">
+    <div class="topbar">
+        <div>
+            <div class="page-title" id="page-title">Main</div>
+            <div class="page-subtitle" id="page-subtitle">Overview and statistics</div>
+        </div>
+        <button class="refresh-btn" onclick="refreshCurrent()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
+            </svg>
+            <span class="translatable" data-original="Refresh">Refresh</span>
+        </button>
+    </div>
+
+    <div class="content">
+        <div id="alerts"></div>
+
+        <!-- ══ MAIN TAB ══ -->
+        <div id="main" class="tab-content active">
+            <div class="welcome-banner">
+                <div>
+                    <div class="welcome-title"><span class="translatable" data-original="Welcome back">Welcome back</span>, <span class="translatable" data-original="Manager">Manager</span> 👋</div>
+                    <div class="welcome-sub">
+                        <span class="translatable" data-original="Here's a live overview of all pending requests and system activity.">Here's a live overview of all pending requests and system activity.</span><br>
+                        <span class="translatable" data-original="Use the sidebar to navigate between sections and manage requests.">Use the sidebar to navigate between sections and manage requests.</span>
+                    </div>
+                </div>
+                <div class="welcome-icon">
+                    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                </div>
+            </div>
+
+            <div class="stats-bar-4" style="margin-bottom:28px;">
+                <div class="stat-card blue">
+                    <div class="stat-label">Center Role Requests</div>
+                    <div class="stat-value sm" id="main-stat-center">—</div>
+                </div>
+                <div class="stat-card purple">
+                    <div class="stat-label">Pending Centers</div>
+                    <div class="stat-value sm" id="main-stat-newcenters">—</div>
+                </div>
+                <div class="stat-card green">
+                    <div class="stat-label">Course Requests</div>
+                    <div class="stat-value sm" id="main-stat-courses">—</div>
+                </div>
+                <div class="stat-card orange">
+                    <div class="stat-label">Total Actions</div>
+                    <div class="stat-value sm" id="main-stat-total">—</div>
+                </div>
+            </div>
+
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <div class="chart-card-title">Action Distribution — Bar</div>
+                    <div class="chart-container"><canvas id="mainBarChart"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-card-title">Action Distribution — Donut</div>
+                    <div class="chart-container"><canvas id="mainDonutChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══ CENTER ROLES TAB ══ -->
+        <div id="center-roles" class="tab-content">
+            <div class="stats-bar">
+                <div class="stat-card blue"><div class="stat-label">Pending Roles</div><div class="stat-value" id="stat-center">—</div></div>
+                <div class="stat-card green"><div class="stat-label">Approved Today</div><div class="stat-value">0</div></div>
+                <div class="stat-card orange"><div class="stat-label">Rejected Today</div><div class="stat-value">0</div></div>
+            </div>
+            <div class="section-header">
+                <span class="section-title">Pending Requests</span>
+                <span class="count-pill" id="center-count">Loading...</span>
+            </div>
+            <div class="card"><div id="center-requests-list"></div></div>
+
+            <div class="tab-stats-section">
+                <div class="section-header">
+                    <span class="section-title">Statistics</span>
+                    <span class="count-pill" style="background:var(--purple);color:white;border-color:var(--purple);">Live</span>
+                </div>
+                <div class="tab-charts-grid">
+                    <div class="tab-chart-card">
+                        <div class="tab-chart-title">Action Breakdown — Bar</div>
+                        <div class="tab-chart-container"><canvas id="centerBarChart"></canvas></div>
+                    </div>
+                    <div class="tab-chart-card">
+                        <div class="tab-chart-title">Action Breakdown — Donut</div>
+                        <div class="tab-chart-container"><canvas id="centerDonutChart"></canvas></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══ PENDING NEW CENTERS TAB ══ -->
+        <div id="new-centers" class="tab-content">
+            <div class="stats-bar">
+                <div class="stat-card purple"><div class="stat-label">Awaiting Review</div><div class="stat-value" id="stat-newcenters">—</div></div>
+                <div class="stat-card green"><div class="stat-label">Approved Today</div><div class="stat-value">0</div></div>
+                <div class="stat-card orange"><div class="stat-label">Rejected Today</div><div class="stat-value">0</div></div>
+            </div>
+            <div class="section-header">
+                <span class="section-title">New Center Applications</span>
+                <span class="count-pill" id="newcenter-count">Loading...</span>
+            </div>
+            <div class="card"><div id="new-center-list"></div></div>
+
+            <div class="tab-stats-section">
+                <div class="section-header">
+                    <span class="section-title">Statistics</span>
+                    <span class="count-pill" style="background:var(--purple);color:white;border-color:var(--purple);">Live</span>
+                </div>
+                <div class="tab-charts-grid">
+                    <div class="tab-chart-card">
+                        <div class="tab-chart-title">Action Breakdown — Bar</div>
+                        <div class="tab-chart-container"><canvas id="newcenterBarChart"></canvas></div>
+                    </div>
+                    <div class="tab-chart-card">
+                        <div class="tab-chart-title">Action Breakdown — Donut</div>
+                        <div class="tab-chart-container"><canvas id="newcenterDonutChart"></canvas></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══ COURSES TAB ══ -->
+        <div id="courses" class="tab-content">
+            <div class="stats-bar">
+                <div class="stat-card blue"><div class="stat-label">Pending Courses</div><div class="stat-value" id="stat-courses">—</div></div>
+                <div class="stat-card green"><div class="stat-label">Approved Today</div><div class="stat-value">0</div></div>
+                <div class="stat-card orange"><div class="stat-label">Rejected Today</div><div class="stat-value">0</div></div>
+            </div>
+            <div class="section-header">
+                <span class="section-title">Pending Course Requests</span>
+                <span class="count-pill" id="course-count">Loading...</span>
+            </div>
+            <div class="card"><div id="course-requests-list"></div></div>
+
+            <div class="tab-stats-section">
+                <div class="section-header">
+                    <span class="section-title">Statistics</span>
+                    <span class="count-pill" style="background:var(--purple);color:white;border-color:var(--purple);">Live</span>
+                </div>
+                <div class="tab-charts-grid">
+                    <div class="tab-chart-card">
+                        <div class="tab-chart-title">Action Breakdown — Bar</div>
+                        <div class="tab-chart-container"><canvas id="courseBarChart"></canvas></div>
+                    </div>
+                    <div class="tab-chart-card">
+                        <div class="tab-chart-title">Action Breakdown — Donut</div>
+                        <div class="tab-chart-container"><canvas id="courseDonutChart"></canvas></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══ TEST REQUESTS TAB ══ -->
+        <div id="tests" class="tab-content">
+            <div class="stats-bar">
+                <div class="stat-card orange"><div class="stat-label">Pending Tests</div><div class="stat-value" id="stat-tests">—</div></div>
+                <div class="stat-card green"><div class="stat-label">Approved Today</div><div class="stat-value">0</div></div>
+                <div class="stat-card orange"><div class="stat-label">Rejected Today</div><div class="stat-value">0</div></div>
+            </div>
+            <div class="section-header">
+                <span class="section-title">Pending Test Requests</span>
+                <span class="count-pill" id="test-count">Loading...</span>
+            </div>
+            <div class="card"><div id="test-requests-list"></div></div>
+
+            <div class="tab-stats-section">
+                <div class="section-header">
+                    <span class="section-title">Statistics</span>
+                    <span class="count-pill" style="background:var(--purple);color:white;border-color:var(--purple);">Live</span>
+                </div>
+                <div class="tab-charts-grid">
+                    <div class="tab-chart-card">
+                        <div class="tab-chart-title">Test Activity — Bar</div>
+                        <div class="tab-chart-container"><canvas id="testBarChart"></canvas></div>
+                    </div>
+                    <div class="tab-chart-card">
+                        <div class="tab-chart-title">Test Breakdown — Donut</div>
+                        <div class="tab-chart-container"><canvas id="testDonutChart"></canvas></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══ REPORTS TAB ══ -->
+        <div id="reports" class="tab-content">
+            <div class="stats-bar">
+                <div class="stat-card red"><div class="stat-label">Open Reports</div><div class="stat-value" id="stat-reports-open">—</div></div>
+                <div class="stat-card blue"><div class="stat-label">Reviewed</div><div class="stat-value" id="stat-reports-reviewed">—</div></div>
+                <div class="stat-card green"><div class="stat-label">Resolved</div><div class="stat-value" id="stat-reports-resolved">—</div></div>
+            </div>
+            <div class="section-header">
+                <span class="section-title">Content Reports</span>
+                <span class="count-pill" id="reports-count">Loading...</span>
+                <select id="reports-filter" class="filter-select" onchange="filterReports()">
+                    <option value="">All Status</option>
+                    <option value="open">Open</option>
+                    <option value="reviewed">Reviewed</option>
+                    <option value="resolved">Resolved</option>
+                </select>
+            </div>
+            <div class="card"><div id="reports-list"></div></div>
+        </div>
+
+        <!-- ══ RATE LIMITS TAB ══ -->
+        <div id="rate-limits" class="tab-content">
+            <div class="section-header"><span class="section-title">Configure Rate Limits</span></div>
+            <div class="card">
+                <div class="rate-limit-form">
+                    <div class="form-grid">
+                        <div class="form-group"><label for="user-id">User ID</label><input type="number" id="user-id" placeholder="Enter user ID"></div>
+                        <div class="form-group"><label for="action-name">Action Name</label><input type="text" id="action-name" placeholder="e.g. upload_file"></div>
+                        <div class="form-group"><label for="max-requests">Max Requests</label><input type="number" id="max-requests" placeholder="5" value="5"></div>
+                        <div class="form-group"><label for="window-seconds">Window (seconds)</label><input type="number" id="window-seconds" placeholder="60" value="60"></div>
+                    </div>
+                    <div class="form-divider"></div>
+                    <button class="btn btn-primary" onclick="setRateLimit()">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14l-5-5 1.41-1.41L12 14.17l7.59-7.59L21 8l-9 9z"/></svg>
+                        Apply Rate Limit
+                    </button>
+                </div>
+            </div>
+            <div style="margin-top:28px;">
+                <div class="section-header"><span class="section-title">Notifications</span></div>
+                <div class="card"><div class="notif-empty" id="notification-list">No notifications yet</div></div>
+            </div>
+        </div>
+
+        <!-- ══ SUPPORT TICKETS TAB ══ -->
+        <div id="support" class="tab-content">
+            <div class="stats-bar">
+                <div class="stat-card blue"><div class="stat-label">Total Tickets</div><div class="stat-value" id="stat-support-total">—</div></div>
+                <div class="stat-card orange"><div class="stat-label">Open</div><div class="stat-value" id="stat-support-open">—</div></div>
+                <div class="stat-card purple"><div class="stat-label">In Progress</div><div class="stat-value" id="stat-support-progress">—</div></div>
+                <div class="stat-card green"><div class="stat-label">Resolved</div><div class="stat-value" id="stat-support-resolved">—</div></div>
+            </div>
+            <div class="section-header">
+                <span class="section-title">Support Tickets</span>
+                <span class="count-pill" id="support-count">Loading...</span>
+                <select id="support-filter" class="filter-select" onchange="filterSupport()">
+                    <option value="">All Status</option>
+                    <option value="open">Open</option>
+                    <option value="in-progress">In Progress</option>
+                    <option value="resolved">Resolved</option>
+                    <option value="closed">Closed</option>
+                </select>
+            </div>
+            <div class="card"><div id="support-list"></div></div>
+        </div>
+
+        <!-- ══ SUPPORT DETAIL MODAL ══ -->
+        <div id="support-detail-modal" class="modal-overlay" onclick="if(event.target.id==='support-detail-modal') closeSupportModal()">
+            <div class="modal-box" style="max-width: 700px; max-height: 90vh; overflow-y: auto;">
+                <div class="modal-header">
+                    <div>
+                        <span id="support-modal-subject">Support Ticket</span>
+                        <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 4px;">
+                            <span id="support-modal-id"></span> • <span id="support-modal-status"></span>
+                        </div>
+                    </div>
+                    <button class="modal-close" onclick="closeSupportModal()">×</button>
+                </div>
+                <div class="modal-body">
+                    <div style="margin-bottom: 20px;">
+                        <div style="font-size: 0.7rem; font-weight: 600; text-transform: uppercase; color: var(--text-dim); margin-bottom: 8px;">User Info</div>
+                        <div style="display: flex; gap: 12px;">
+                            <div><span style="color: var(--text-dim); font-size: 0.75rem;">Name:</span> <span id="support-modal-user"></span></div>
+                            <div><span style="color: var(--text-dim); font-size: 0.75rem;">Email:</span> <span id="support-modal-email" style="font-family: monospace; font-size: 0.8rem;"></span></div>
+                        </div>
+                    </div>
+                    <div style="margin-bottom: 20px; padding: 12px; background: var(--bg-base); border-radius: 6px; border-left: 3px solid var(--accent);">
+                        <div style="font-size: 0.75rem; font-weight: 600; text-transform: uppercase; color: var(--text-dim); margin-bottom: 6px;">Original Message</div>
+                        <div id="support-modal-message" style="font-size: 0.875rem; line-height: 1.5; color: var(--text-secondary);"></div>
+                    </div>
+                    <div style="margin-bottom: 20px;">
+                        <div style="font-size: 0.75rem; font-weight: 600; text-transform: uppercase; color: var(--text-dim); margin-bottom: 12px;">Details</div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; font-size: 0.8rem;">
+                            <div><span style="color: var(--text-dim);">Priority:</span> <span id="support-modal-priority" style="text-transform: capitalize;"></span></div>
+                            <div><span style="color: var(--text-dim);">Category:</span> <span id="support-modal-category" style="text-transform: capitalize;"></span></div>
+                            <div><span style="color: var(--text-dim);">Created:</span> <span id="support-modal-created"></span></div>
+                            <div><span style="color: var(--text-dim);">Updated:</span> <span id="support-modal-updated"></span></div>
+                        </div>
+                    </div>
+                    <div style="margin-bottom: 20px;">
+                        <div style="font-size: 0.75rem; font-weight: 600; text-transform: uppercase; color: var(--text-dim); margin-bottom: 12px;">Status & Assignment</div>
+                        <select id="support-modal-status-select" style="padding: 8px; background: var(--bg-base); border: 1px solid var(--border-bright); color: var(--text-primary); border-radius: 6px; width: 100%; margin-bottom: 10px;">
+                            <option value="open">Open</option>
+                            <option value="in-progress">In Progress</option>
+                            <option value="resolved">Resolved</option>
+                            <option value="closed">Closed</option>
+                        </select>
+                    </div>
+                    <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border);">
+                        <div style="font-size: 0.75rem; font-weight: 600; text-transform: uppercase; color: var(--text-dim); margin-bottom: 12px;">Responses</div>
+                        <div id="support-modal-responses" style="max-height: 300px; overflow-y: auto; margin-bottom: 16px;">
+                            <div style="text-align: center; color: var(--text-dim); padding: 20px;">Loading...</div>
+                        </div>
+                        <div style="padding: 12px; background: var(--bg-base); border-radius: 6px;">
+                            <textarea id="support-modal-reply" style="width: 100%; padding: 10px; background: var(--bg-elevated); border: 1px solid var(--border-bright); color: var(--text-primary); border-radius: 4px; font-family: 'DM Sans', sans-serif; font-size: 0.875rem; resize: vertical; height: 80px;" placeholder="Add a response..."></textarea>
+                            <label style="display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 0.8rem; color: var(--text-secondary);">
+                                <input type="checkbox" id="support-modal-internal" style="cursor: pointer;">
+                                Internal note (visible only to staff)
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-primary" onclick="submitSupportReply()">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6915026,12.4744748 L3.50612381,13.2599618 C3.19218622,13.2599618 3.03521743,13.4170592 3.03521743,13.5741566 L1.15159189,20.0151496 C0.8376543,20.8006365 0.99,21.89 1.77946707,22.52 C2.41,22.99 3.50612381,23.1 4.13399899,22.8429026 L21.714504,14.0454487 C22.6563168,13.5741566 23.1272231,12.6315722 22.9702544,11.6889879 L4.13399899,1.16683023 C3.34915502,0.9 2.40734225,0.99 1.77946707,1.4429984 C0.994623095,2.02516324 0.8376543,3.11463712 1.15159189,3.89949839 L3.03521743,10.3404914 C3.03521743,10.4975888 3.19218622,10.6546862 3.50612381,10.6546862 L16.6915026,11.4401731 C16.6915026,11.4401731 17.1624089,11.4401731 17.1624089,12.0605983 C17.1624089,12.6315722 16.6915026,12.4744748 16.6915026,12.4744748 Z"/></svg>
+                        Send Response
+                    </button>
+                    <button class="btn btn-secondary" onclick="updateSupportStatus1()">Update Status</button>
+                    <button class="btn btn-secondary" onclick="closeSupportModal()">Close</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══ REJECTION REASON MODAL ══ -->
+        <div id="rejection-modal" class="modal-overlay" onclick="if(event.target.id==='rejection-modal') closeRejectionModal()">
+            <div class="modal-box">
+                <div class="modal-header">
+                    <span>Reject Course</span>
+                    <button class="modal-close" onclick="closeRejectionModal()">×</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group" style="margin:0;">
+                        <label for="rejection-reason-input">Rejection Reason <span style="color:var(--danger);">*</span></label>
+                        <textarea 
+                            id="rejection-reason-input" 
+                            placeholder="Please provide a detailed reason for rejecting this course..." 
+                            rows="5"
+                        ></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-primary" onclick="submitRejection()">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+                        Submit Rejection
+                    </button>
+                    <button class="btn btn-secondary" onclick="closeRejectionModal()">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Test Rejection Modal -->
+        <div id="test-rejection-modal" class="modal-overlay" style="display: none;" onclick="if(event.target.id==='test-rejection-modal') closeTestRejectionModal()">
+            <div class="modal-box">
+                <div class="modal-header">
+                    <span>Reject Test</span>
+                    <button class="modal-close" onclick="closeTestRejectionModal()">×</button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="test-reject-id" />
+                    <div class="form-group" style="margin:0;">
+                        <label for="test-rejection-reason">Rejection Reason <span style="color:var(--danger);">*</span></label>
+                        <textarea 
+                            id="test-rejection-reason" 
+                            placeholder="Please provide a detailed reason for rejecting this test..." 
+                            rows="5"
+                        ></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-primary" onclick="submitTestRejection()">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+                        Submit Rejection
+                    </button>
+                    <button class="btn btn-secondary" onclick="closeTestRejectionModal()">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<script>
+    let pendingRejectionCourseId = null;
+    
+    function openRejectionModal(courseId) {
+        pendingRejectionCourseId = courseId;
+        document.getElementById('rejection-reason-input').value = '';
+        document.getElementById('rejection-modal').classList.add('active');
+    }
+    
+    function closeRejectionModal() {
+        document.getElementById('rejection-modal').classList.remove('active');
+        pendingRejectionCourseId = null;
+    }
+    
+    function submitRejection() {
+        const reason = document.getElementById('rejection-reason-input').value.trim();
+        
+        if (!reason) {
+            showAlert('Please provide a rejection reason', 'error');
+            return;
+        }
+        
+        if (!pendingRejectionCourseId) {
+            showAlert('Course ID not found', 'error');
+            return;
+        }
+        
+        fetch(`${API_BASE}/reject_course_creation`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ 
+                course_id: pendingRejectionCourseId,
+                reason: reason 
+            })
+        }).then(r => r.json())
+            .then(data => {
+                if (data.success || data.message) {
+                    showAlert('Course rejected successfully', 'error');
+                    loadCourseRequests();
+                    closeRejectionModal();
+                } else {
+                    showAlert('Error: ' + (data.error || 'Unknown error'), 'error');
+                }
+            })
+            .catch(e => showAlert('Error: ' + e.message, 'error'));
+    }
+</script>
+
+<script>
+    const API_BASE  = '/api';
+    let currentTab  = 'main';
+    const chartInstances = {};
+
+    const pageMeta = {
+        'main':         { title: getTrans('Main'),            subtitle: getTrans('Overview and statistics') },
+        'center-roles': { title: getTrans('Center Roles'),    subtitle: getTrans('Approve or reject center role requests') },
+        'new-centers':  { title: getTrans('Pending Centers'), subtitle: getTrans('Review new center creation applications') },
+        'courses':      { title: getTrans('Course Requests'), subtitle: getTrans('Review and manage submitted course requests') },
+        'tests':        { title: getTrans('Test Requests'),   subtitle: getTrans('Review and manage test submissions') },
+        'reports':      { title: getTrans('Reports'),         subtitle: getTrans('Review user-submitted content reports') },
+        'support':      { title: getTrans('Support Tickets'), subtitle: getTrans('Manage user support requests and tickets') },
+        'rate-limits':  { title: getTrans('Rate Limits'),     subtitle: getTrans('Configure per-user action rate limits') },
+    };
+
+    const COLORS = ['#4f8ef7','#22d3a0','#f75f5f','#f7a94f','#a78bfa','#f472b6','#34d399'];
+
+    /* ── Chart builders ─────────────────────────── */
+    function buildBar(id, labels, data) {
+        if (chartInstances[id]) chartInstances[id].destroy();
+        const el = document.getElementById(id);
+        if (!el) return;
+        chartInstances[id] = new Chart(el.getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels,
+                datasets: [{
+                    label: 'Count',
+                    data,
+                    backgroundColor: COLORS.map(c => c + 'bb'),
+                    borderColor: COLORS,
+                    borderWidth: 1.5,
+                    borderRadius: 6,
+                    borderSkipped: false,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { ticks: { color: '#7a8399', font: { size: 11 } }, grid: { color: '#1f2535' } },
+                    y: { ticks: { color: '#7a8399', font: { size: 11 } }, grid: { color: '#1f2535' }, beginAtZero: true }
+                }
+            }
+        });
+    }
+
+    function buildDonut(id, labels, data) {
+        if (chartInstances[id]) chartInstances[id].destroy();
+        const el = document.getElementById(id);
+        if (!el) return;
+        chartInstances[id] = new Chart(el.getContext('2d'), {
+            type: 'doughnut',
+            data: {
+                labels,
+                datasets: [{ data, backgroundColor: COLORS, borderColor: '#181c24', borderWidth: 2 }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom', labels: { color: '#e8ecf5', font: { size: 11 }, padding: 14 } }
+                }
+            }
+        });
+    }
+
+    /* ── Load statistics ────────────────────────── */
+    function loadStatistics() {
+        fetch('/stats/manger')
+            .then(r => r.json())
+            .then(stats => {
+                const actionCounts = {};
+                stats.forEach(s => {
+                    actionCounts[s.action] = (actionCounts[s.action] || 0) + s.howmany;
+                });
+
+                const labels = Object.keys(actionCounts);
+                const data   = Object.values(actionCounts);
+                const total  = data.reduce((a, b) => a + b, 0);
+
+                document.getElementById('main-stat-total').textContent = total;
+
+                // Main tab
+                buildBar  ('mainBarChart',   labels, data);
+                buildDonut('mainDonutChart', labels, data);
+
+                // Center Roles tab
+                buildBar  ('centerBarChart',   labels, data);
+                buildDonut('centerDonutChart', labels, data);
+
+                // New Centers tab
+                buildBar  ('newcenterBarChart',   labels, data);
+                buildDonut('newcenterDonutChart', labels, data);
+
+                // Courses tab
+                buildBar  ('courseBarChart',   labels, data);
+                buildDonut('courseDonutChart', labels, data);
+
+                setTimeout(() => Object.values(chartInstances).forEach(c => c.resize()), 60);
+            })
+            .catch(e => showAlert('Failed to load stats: ' + e.message, 'error'));
+    }
+
+    /* ── Tab switching ──────────────────────────── */
+    function switchTab(tabName, el) {
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        document.getElementById(tabName).classList.add('active');
+        if (el) el.classList.add('active');
+        document.getElementById('page-title').textContent    = pageMeta[tabName].title;
+        document.getElementById('page-subtitle').textContent = pageMeta[tabName].subtitle;
+        currentTab = tabName;
+
+        setTimeout(() => Object.values(chartInstances).forEach(c => c.resize()), 60);
+
+        if (tabName === 'center-roles') loadCenterRequests();
+        if (tabName === 'new-centers')  loadNewCenterRequests();
+        if (tabName === 'courses')      loadCourseRequests();
+        if (tabName === 'tests')        loadTestRequests();
+        if (tabName === 'reports')      loadReports();
+        if (tabName === 'support')      loadSupportTickets();
+    }
+
+    function refreshCurrent() {
+        loadStatistics();
+        if (currentTab === 'center-roles') loadCenterRequests();
+        if (currentTab === 'new-centers')  loadNewCenterRequests();
+        if (currentTab === 'courses')      loadCourseRequests();
+        if (currentTab === 'tests')        loadTestRequests();
+        if (currentTab === 'reports')      loadReports();
+        if (currentTab === 'support')      loadSupportTickets();
+    }
+
+    function showAlert(msg, type = 'success') {
+        const el = document.createElement('div');
+        el.className = `alert alert-${type}`;
+        el.innerHTML = `<span>${msg}</span><button class="alert-close" onclick="this.parentElement.remove()">×</button>`;
+        document.getElementById('alerts').appendChild(el);
+        setTimeout(() => el.remove(), 4500);
+    }
+
+    const loadingHTML = () => `<div class="loading-state"><div class="spinner"></div><p>${getTrans('Loading requests...')}</p></div>`;
+    const emptyHTML   = msg => `<div class="empty-state">
+        <svg class="empty-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M19 5v14H5V5h14m0-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zm0 8c-1.65 0-3-1.35-3-3s1.35-3 3-3 3 1.35 3 3-1.35 3-3 3z"/>
+        </svg><p>${getTrans(msg)}</p></div>`;
+
+    /* ── Center Roles ─────────────────────────── */
+    function loadCenterRequests() {
+        const list = document.getElementById('center-requests-list');
+        list.innerHTML = loadingHTML();
+        fetch('/api/get-pending-center-requests').then(r => r.json()).then(reqs => {
+            const c = reqs.length;
+            document.getElementById('center-count').textContent      = `${c} request${c!==1?'s':''}`;
+            document.getElementById('stat-center').textContent       = c;
+            document.getElementById('center-badge').textContent      = c || '0';
+            document.getElementById('main-stat-center').textContent  = c;
+            if (!c) { list.innerHTML = emptyHTML('No pending center role requests'); return; }
+            list.innerHTML = reqs.map(r => `
+                <div class="request-item">
+                    <div class="request-meta">
+                        <div class="meta-field"><span class="meta-label">User ID</span><span class="meta-value accent">#${r.user_id}</span></div>
+                        <div class="meta-field"><span class="meta-label">Request ID</span><span class="meta-value accent">#${r.id}</span></div>
+                        <div class="meta-field"><span class="meta-label">Name</span><span class="meta-value">${r.user_name}</span></div>
+                        <div class="meta-field"><span class="meta-label">Email</span><span class="meta-value">${r.user_email}</span></div>
+                        <div class="meta-field"><span class="meta-label">Role</span><span class="meta-value">${r.role}</span></div>
+                    </div>
+                    <div class="request-actions">
+                        <button class="btn btn-accept" onclick="acceptCenterRole(${r.id})">
+                            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>Accept
+                        </button>
+                        <button class="btn btn-reject" onclick="rejectCenterRole(${r.id})">
+                            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41z"/></svg>Reject
+                        </button>
+                    </div>
+                </div>`).join('');
+        }).catch(e => { list.innerHTML = emptyHTML('Failed to load'); showAlert('Error: '+e.message,'error'); });
+    }
+
+    function acceptCenterRole(id) {
+        fetch(`/api/givecenterrole/${id}`,{method:'POST'}).then(r=>r.json())
+            .then(()=>{showAlert('Center role accepted');loadCenterRequests();})
+            .catch(e=>showAlert('Error: '+e.message,'error'));
+    }
+    function rejectCenterRole(id) {
+        fetch(`/api/rejectrolecenter/${id}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})}).then(r=>r.json())
+            .then(()=>{showAlert('Center role rejected','error');loadCenterRequests();})
+            .catch(e=>showAlert('Error: '+e.message,'error'));
+    }
+
+    /* ── New Center Applications ──────────────── */
+    function loadNewCenterRequests() {
+        const list = document.getElementById('new-center-list');
+        list.innerHTML = loadingHTML();
+        fetch('/api/get-requests-for-new-center').then(r => r.json()).then(reqs => {
+            const c = reqs.length;
+            document.getElementById('newcenter-count').textContent         = `${c} application${c!==1?'s':''}`;
+            document.getElementById('stat-newcenters').textContent         = c;
+            document.getElementById('newcenter-badge').textContent         = c || '0';
+            document.getElementById('main-stat-newcenters').textContent    = c;
+            if (!c) { list.innerHTML = emptyHTML('No pending center creation requests'); return; }
+            list.innerHTML = reqs.map(r => buildCenterAppCard(r)).join('');
+        }).catch(e => { list.innerHTML = emptyHTML('Failed to load'); showAlert('Error: '+e.message,'error'); });
+    }
+
+    function val(v) { return v ? v : '<span style="color:var(--text-dim)">—</span>'; }
+
+    function buildCenterAppCard(r) {
+        const siteHtml      = r.site_url      ? `<a href="${r.site_url}" target="_blank" rel="noopener">${r.site_url}</a>` : '<span style="color:var(--text-dim)">—</span>';
+        const emailHtml     = r.contact_email ? `<a href="mailto:${r.contact_email}">${r.contact_email}</a>`               : '<span style="color:var(--text-dim)">—</span>';
+        const phoneHtml     = r.contact_phone ? `<a href="tel:${r.contact_phone}">${r.contact_phone}</a>`                   : '<span style="color:var(--text-dim)">—</span>';
+        const userEmailHtml = r.user_email    ? `<a href="mailto:${r.user_email}">${r.user_email}</a>`                     : '<span style="color:var(--text-dim)">—</span>';
+        return `
+        <div class="center-app-item">
+            <div class="center-app-header">
+                <div>
+                    <div class="center-app-name">${r.name || 'Unnamed Center'}</div>
+                    <div class="center-app-badges">
+                        <span class="badge badge-id">REQ #${r.id}</span>
+                        <span class="badge badge-user">USER #${r.user_id}</span>
+                        <span class="badge badge-pending">Awaiting Review</span>
+                    </div>
+                </div>
+            </div>
+            <div class="center-app-body">
+                <div class="info-panel">
+                    <div class="info-panel-label">
+                        <svg viewBox="0 0 24 24"><path d="M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z"/></svg>
+                        Center Details
+                    </div>
+                    <div class="info-rows" style="margin-bottom:10px;">
+                        <div class="ir"><span class="ir-label">Center Name</span><span class="ir-value">${val(r.name)}</span></div>
+                        <div class="ir"><span class="ir-label">Location</span><span class="ir-value">${val(r.location)}</span></div>
+                        <div class="ir"><span class="ir-label">Head Teacher</span><span class="ir-value">${val(r.name_teacher)}</span></div>
+                        <div class="ir"><span class="ir-label">Website</span><span class="ir-value">${siteHtml}</span></div>
+                    </div>
+                    <div class="ir">
+                        <span class="ir-label" style="margin-bottom:5px;">Description</span>
+                        <div class="desc-box">${r.description || 'No description provided.'}</div>
+                    </div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:12px;">
+                    <div class="info-panel">
+                        <div class="info-panel-label">
+                            <svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+                            Contact Information
+                        </div>
+                        <div class="info-rows cols-1">
+                            <div class="ir"><span class="ir-label">Contact Email</span><span class="ir-value">${emailHtml}</span></div>
+                            <div class="ir"><span class="ir-label">Contact Phone</span><span class="ir-value">${phoneHtml}</span></div>
+                        </div>
+                    </div>
+                    <div class="info-panel">
+                        <div class="info-panel-label">
+                            <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                            Submitted By
+                        </div>
+                        <div class="info-rows">
+                            <div class="ir"><span class="ir-label">User ID</span><span class="ir-value mono">#${r.user_id}</span></div>
+                            <div class="ir"><span class="ir-label">Full Name</span><span class="ir-value">${val(r.user_name)}</span></div>
+                            <div class="ir" style="grid-column:1/-1"><span class="ir-label">Account Email</span><span class="ir-value">${userEmailHtml}</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="center-app-actions">
+                <button class="btn btn-accept" onclick="approveNewCenter(${r.id})">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+                    Approve Center
+                </button>
+                <button class="btn btn-reject" onclick="rejectNewCenter(${r.id})">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41z"/></svg>
+                    Reject
+                </button>
+            </div>
+        </div>`;
+    }
+
+    function approveNewCenter(id) {
+        fetch(`${API_BASE}/approve-new-center`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})}).then(r=>r.json())
+            .then(()=>{showAlert('Center application approved');loadNewCenterRequests();})
+            .catch(e=>showAlert('Error: '+e.message,'error'));
+    }
+    function rejectNewCenter(id) {
+        fetch(`${API_BASE}/reject-new-center`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})}).then(r=>r.json())
+            .then(()=>{showAlert('Center application rejected','error');loadNewCenterRequests();})
+            .catch(e=>showAlert('Error: '+e.message,'error'));
+    }
+
+    /* ── Courses ──────────────────────────────── */
+    function loadCourseRequests() {
+        const list = document.getElementById('course-requests-list');
+        list.innerHTML = loadingHTML();
+        fetch('/api/moderation/requests?status=pending').then(r => r.json()).then(data => {
+            const reqs = data.data || [];
+            const c = reqs.length;
+            document.getElementById('course-count').textContent       = `${c} request${c!==1?'s':''}`;
+            document.getElementById('stat-courses').textContent       = c;
+            document.getElementById('course-badge').textContent       = c || '0';
+            document.getElementById('main-stat-courses').textContent  = c;
+            if (!c) { list.innerHTML = emptyHTML('No pending course requests'); return; }
+            list.innerHTML = reqs.map(r => buildCourseRequestCard(r)).join('');
+        }).catch(e => { list.innerHTML = emptyHTML('Failed to load'); showAlert('Error: '+e.message,'error'); });
+    }
+
+    function buildCourseRequestCard(r) {
+        // Build tabs HTML
+        const tabsHtml = r.tabs && r.tabs.length > 0 ? `
+            <div style="margin-bottom:12px;padding:10px;background:var(--bg-base);border:1px solid var(--border);border-radius:6px;">
+                <div style="font-size:0.78rem;font-weight:600;color:var(--accent);margin-bottom:8px;">📑 Tabs/Sections:</div>
+                ${r.tabs.map(t => `
+                    <div style="font-size:0.75rem;color:var(--text-secondary);margin:5px 0;padding:5px;background:var(--bg-elevated);border-radius:4px;">
+                        <strong>${t.title}</strong> ${t.description ? '- ' + t.description : ''}
+                    </div>
+                `).join('')}
+            </div>
+        ` : '';
+
+        // Build videos HTML with resources
+        const videosHtml = r.videos && r.videos.length > 0 ? r.videos.map(v => {
+            const resourcesForVideo = r.files && Array.isArray(r.files) ? r.files.filter(f => f.video_id === v.id) : [];
+            return `
+            <div style="background:var(--bg-base);border:1px solid var(--border);border-radius:6px;padding:10px;margin:8px 0;">
+                <div style="font-size:0.8rem;font-weight:600;color:var(--accent);margin-bottom:5px;">📹 ${v.title || 'Untitled Video'}</div>
+                <div style="font-size:0.75rem;color:var(--text-secondary);margin-bottom:8px;">Duration: ${v.duration || 'N/A'} | Size: ${(v.file_size/1024/1024).toFixed(1)}MB</div>
+                <a href="${API_BASE}/download-resource/${v.id}" class="btn btn-primary" style="display:inline-flex;padding:6px 12px;font-size:0.75rem;margin-bottom:8px;text-decoration:none;">
+                    <svg viewBox="0 0 24 24" fill="currentColor" style="width:11px;height:11px;"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg> Download Video
+                </a>
+                ${resourcesForVideo && resourcesForVideo.length > 0 ? `
+                <div style="margin-top:10px;border-top:1px solid var(--border-bright);padding-top:8px;">
+                    <div style="font-size:0.72rem;font-weight:600;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px;">📦 Resources (${resourcesForVideo.length}):</div>
+                    ${resourcesForVideo.map(res => `
+                        <div style="font-size:0.75rem;color:var(--text-secondary);margin:6px 0;display:flex;justify-content:space-between;align-items:center;padding:8px;background:var(--bg-elevated);border-radius:4px;border:1px solid var(--border);">
+                            <span>📄 ${res.title || res.filename} <strong>(${(res.file_size/1024).toFixed(1)}KB)</strong></span>
+                            <a href="${API_BASE}/download-resource/${res.id}" style="text-decoration:none;color:var(--accent);font-weight:600;font-size:0.7rem;">⬇ DL</a>
+                        </div>
+                    `).join('')}
+                </div>
+                ` : '<div style="font-size:0.75rem;color:var(--text-dim);margin-top:8px;">📦 No resources attached</div>'}
+            </div>
+            `;
+        }).join('') : '<div style="color:var(--text-dim);font-size:0.8rem;">No videos in this course</div>';
+
+        return `
+        <div class="request-item">
+            <div class="request-meta">
+                <div class="meta-field"><span class="meta-label">Course ID</span><span class="meta-value accent">#${r.course_id}</span></div>
+                <div class="meta-field"><span class="meta-label">Title</span><span class="meta-value">${r.title}</span></div>
+                <div class="meta-field"><span class="meta-label">Center</span><span class="meta-value">${r.center_name}</span></div>
+                <div class="meta-field"><span class="meta-label">Description</span><span class="meta-value">${r.description||'N/A'}</span></div>
+            </div>
+            <div style="margin:12px 0;padding:12px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+                ${tabsHtml}
+                <div style="font-size:0.78rem;font-weight:600;color:var(--accent);margin-bottom:8px;">📊 Course Videos & Resources:</div>
+                ${videosHtml}
+            </div>
+            <div class="request-actions">
+                <button class="btn btn-accept" onclick="approveCourse(${r.course_id})">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>Approve
+                </button>
+                <button class="btn btn-reject" onclick="rejectCourse(${r.course_id})">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41z"/></svg>Reject
+                </button>
+            </div>
+        </div>`;
+    }
+
+    function approveCourse(id) {
+        fetch(`${API_BASE}/approve_course_creation`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({course_id:id})}).then(r=>r.json())
+            .then(()=>{showAlert('Course approved');loadCourseRequests();})
+            .catch(e=>showAlert('Error: '+e.message,'error'));
+    }
+    function rejectCourse(id) {
+        openRejectionModal(id);
+    }
+
+    function loadTestRequests() {
+        const list = document.getElementById('test-requests-list');
+        list.innerHTML = loadingHTML();
+        fetch('/api/get-pending-test-requests').then(r => r.json()).then(data => {
+            const reqs = Array.isArray(data) ? data : [];
+            const c = reqs.length;
+            document.getElementById('test-count').textContent = `${c} request${c!==1?'s':''}`;
+            document.getElementById('stat-tests').textContent = c;
+            document.getElementById('test-badge').textContent = c || '0';
+            if (!c) { list.innerHTML = emptyHTML('No pending test requests'); return; }
+            list.innerHTML = reqs.map(r => buildTestRequestCard(r)).join('');
+        }).catch(e => { list.innerHTML = emptyHTML('Failed to load'); showAlert('Error: '+e.message,'error'); });
+    }
+
+    function buildTestRequestCard(r) {
+        return `
+            <div class="request-item">
+                <div class="request-meta">
+                    <div class="meta-field"><div class="meta-label">Test Title</div><div class="meta-value">${r.test_title || 'Untitled'}</div></div>
+                    <div class="meta-field"><div class="meta-label">Center</div><div class="meta-value">${r.center_name || 'Unknown'}</div></div>
+                    <div class="meta-field"><div class="meta-label">Submitted By</div><div class="meta-value">${r.user_name || 'Unknown'}</div></div>
+                    <div class="meta-field"><div class="meta-label">Submitted At</div><div class="meta-value">${new Date(r.submitted_at).toLocaleDateString()}</div></div>
+                </div>
+                <div class="request-meta"><div class="meta-field"><div class="meta-label">Questions</div><div class="meta-value accent">${r.questions_count} total</div></div></div>
+                <div class="request-actions">
+                    <button class="btn btn-accept" onclick="approveTest(${r.id})"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>Approve</button>
+                    <button class="btn btn-reject" onclick="openTestRejectionModal(${r.id})"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41z"/></svg>Reject</button>
+                </div>
+            </div>
+        `;
+    }
+
+    function approveTest(id) {
+        fetch(`${API_BASE}/approve-test/${id}`, {method: 'POST', headers: {'Content-Type': 'application/json'}})
+            .then(r => r.json())
+            .then(() => { showAlert('Test approved'); loadTestRequests(); })
+            .catch(e => showAlert('Error: '+e.message, 'error'));
+    }
+
+    function openTestRejectionModal(id) {
+        document.getElementById('test-reject-id').value = id;
+        document.getElementById('test-rejection-modal').style.display = 'flex';
+    }
+
+    function closeTestRejectionModal() {
+        document.getElementById('test-rejection-modal').style.display = 'none';
+    }
+
+    function submitTestRejection() {
+        const id = document.getElementById('test-reject-id').value;
+        const reason = document.getElementById('test-rejection-reason').value;
+        if (!reason) { showAlert('Please provide a reason', 'error'); return; }
+        fetch(`${API_BASE}/reject-test/${id}`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({reason})})
+            .then(r => r.json()).then(() => { showAlert('Test rejected'); closeTestRejectionModal(); loadTestRequests(); })
+            .catch(e => showAlert('Error: '+e.message, 'error'));
+    }
+
+    /* ── Reports ────────────────────────────── */
+    function loadReports() {
+        const list = document.getElementById('reports-list');
+        list.innerHTML = loadingHTML();
+        fetch('/api/reports').then(r => r.json()).then(reports => {
+            const reportsArray = Array.isArray(reports) ? reports : [];
+            updateReportStats(reportsArray);
+            if (!reportsArray.length) { list.innerHTML = emptyHTML('No reports yet'); return; }
+            list.innerHTML = reportsArray.map(r => buildReportCard(r)).join('');
+        }).catch(e => { list.innerHTML = emptyHTML('Failed to load'); showAlert('Error: '+e.message,'error'); });
+    }
+
+    function updateReportStats(reports) {
+        const open = reports.filter(r => r.status === 'open').length;
+        const reviewed = reports.filter(r => r.status === 'reviewed').length;
+        const resolved = reports.filter(r => r.status === 'resolved').length;
+        document.getElementById('reports-count').textContent = `${reports.length} report${reports.length!==1?'s':''}`;
+        document.getElementById('stat-reports-open').textContent = open;
+        document.getElementById('stat-reports-reviewed').textContent = reviewed;
+        document.getElementById('stat-reports-resolved').textContent = resolved;
+        document.getElementById('reports-badge').textContent = open || '—';
+    }
+
+    function buildReportCard(r) {
+        const statusColor = r.status === 'open' ? 'red' : r.status === 'reviewed' ? 'blue' : 'green';
+        const statusLabel = r.status.charAt(0).toUpperCase() + r.status.slice(1);
+        const contentLink = r.content_type === 'test' ? `/test/${r.content_id}` : `/course/${r.content_id}`;
+        return `
+            <div class="request-item">
+                <div class="request-meta">
+                    <div class="meta-field"><div class="meta-label">Reporter</div><div class="meta-value">${r.reporter_name || 'Anonymous'}</div></div>
+                    <div class="meta-field"><div class="meta-label">Content Type</div><div class="meta-value accent">${r.content_type === 'test' ? '📝 Test' : '📚 Course'}</div></div>
+                    <div class="meta-field"><div class="meta-label">Reason</div><div class="meta-value">${r.reason}</div></div>
+                    <div class="meta-field"><div class="meta-label">Status</div><span class="badge ${statusColor}">${statusLabel}</span></div>
+                </div>
+                <div style="margin:12px 0;padding:12px;background:var(--bg-base);border-radius:6px;border-left:3px solid var(--accent);">
+                    <div style="font-size:0.75rem;font-weight:600;color:var(--text-secondary);margin-bottom:6px;">Description:</div>
+                    <div style="font-size:0.8rem;color:var(--text-primary);">${r.description || 'No description provided'}</div>
+                </div>
+                <div class="request-meta"><div class="meta-field"><div class="meta-label">Date</div><div class="meta-value">${new Date(r.created_at).toLocaleDateString()}</div></div></div>
+                <div class="request-actions">
+                    <a href="${contentLink}" class="btn btn-primary" style="text-decoration:none;">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>View Content
+                    </a>
+                    <button class="btn btn-secondary" onclick="updateReportStatus(${r.id}, '${r.status === 'open' ? 'reviewed' : 'resolved'}')">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+                        ${r.status === 'open' ? 'Mark Reviewed' : 'Mark Resolved'}
+                    </button>
+
+                     ${r.status !== 'open' ? `<button class="btn btn-secondary" onclick="updateReportStatus(${r.id}, 'open')">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41z"/></svg>
+                        Reopen
+                    </button>` : ''}
+
+                        ${r.status === 'open' ? `<button class="btn btn-reject" onclick="updateReportStatus(${r.id}, 'rejected')">
+                            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41z"/></svg>
+                            Reject
+                        </button>` : ''}
+                </div>
+            </div>
+        `;
+    }
+
+    function filterReports() {
+        const status = document.getElementById('reports-filter').value;
+        const items = document.querySelectorAll('#reports-list .request-item');
+        if (!status) { items.forEach(i => i.style.display = 'block'); return; }
+        items.forEach(item => {
+            const match = item.textContent.includes(status.charAt(0).toUpperCase() + status.slice(1));
+            item.style.display = match ? 'block' : 'none';
+        });
+    }
+
+    function updateReportStatus(id, newStatus) {
+        fetch(`/api/update-report-status/${id}`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({status: newStatus})})
+            .then(r => r.json()).then(() => { showAlert('Report status updated'); loadReports(); })
+            .catch(e => showAlert('Error: '+e.message, 'error'));
+    }
+
+    /* ── Rate Limits ──────────────────────────── */
+    function setRateLimit() {
+        const userId        = document.getElementById('user-id').value;
+        const action        = document.getElementById('action-name').value;
+        const maxRequests   = document.getElementById('max-requests').value;
+        const windowSeconds = document.getElementById('window-seconds').value;
+        if (!userId || !action) { showAlert('Please fill in User ID and Action fields','error'); return; }
+        fetch(`${API_BASE}/set-rate-limit`,{method:'POST',headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({user_id:userId,action,max_requests:maxRequests,window_seconds:windowSeconds})})
+            .then(r=>r.json()).then(()=>{
+                showAlert('Rate limit applied successfully');
+                document.getElementById('user-id').value='';
+                document.getElementById('action-name').value='';
+            }).catch(e=>showAlert('Error: '+e.message,'error'));
+    }
+
+    /* ── Support Tickets ──────────────────────────── */
+    let currentSupportTicket = null;
+
+    function loadSupportTickets() {
+        const list = document.getElementById('support-list');
+        list.innerHTML = loadingHTML();
+        loadSupportStats();
+
+        const status = document.getElementById('support-filter')?.value;
+        const query = status ? `?status=${encodeURIComponent(status)}` : '';
+
+        fetch(`${API_BASE}/support-tickets${query}`).then(r => r.json()).then(tickets => {
+            const c = tickets.length;
+            document.getElementById('support-count').textContent = `${c} ticket${c!==1?'s':''}`;
+            document.getElementById('support-badge').textContent = c || '0';
+            if (!c) { list.innerHTML = emptyHTML('No support tickets'); return; }
+            list.innerHTML = tickets.map(t => `
+                <div class="request-item" style="cursor:pointer;" onclick="openSupportTicket(${t.id})">
+                    <div class="request-meta">
+                        <div class="meta-field"><span class="meta-label">ID</span><span class="meta-value accent">#${t.id}</span></div>
+                        <div class="meta-field"><span class="meta-label">User</span><span class="meta-value">${t.user_name}</span></div>
+                        <div class="meta-field"><span class="meta-label">Subject</span><span class="meta-value">${t.subject}</span></div>
+                        <div class="meta-field"><span class="meta-label">Status</span><span class="meta-value">${formatSupportStatus(t.status)}</span></div>
+                    </div>
+                </div>
+            `).join('');
+        }).catch(e => { list.innerHTML = emptyHTML('Failed to load'); showAlert('Error: '+e.message,'error'); });
+    }
+
+    function loadSupportStats() {
+        fetch(`${API_BASE}/support-stats`).then(r => r.json()).then(stats => {
+            document.getElementById('stat-support-total').textContent = stats.total || 0;
+            document.getElementById('stat-support-open').textContent = stats.open || 0;
+            document.getElementById('stat-support-progress').textContent = stats.in_progress || 0;
+            document.getElementById('stat-support-resolved').textContent = stats.resolved || 0;
+        }).catch(e => console.log('Failed to load support stats'));
+    }
+
+    function filterSupport() {
+        loadSupportTickets();
+    }
+
+    function formatSupportStatus(status) {
+        if (!status) return 'Unknown';
+        if (status === 'in-progress') return 'In Progress';
+        return status.charAt(0).toUpperCase() + status.slice(1);
+    }
+
+    function openSupportTicket(ticketId) {
+        fetch(`${API_BASE}/support-ticket/${ticketId}`).then(r => r.json()).then(ticket => {
+            currentSupportTicket = ticket;
+            document.getElementById('support-modal-subject').textContent = ticket.subject;
+            document.getElementById('support-modal-id').textContent = `Ticket #${ticket.id}`;
+            document.getElementById('support-modal-status').textContent = formatSupportStatus(ticket.status);
+            document.getElementById('support-modal-user').textContent = ticket.user_name;
+            document.getElementById('support-modal-email').textContent = ticket.user_email;
+            document.getElementById('support-modal-message').textContent = ticket.message;
+            document.getElementById('support-modal-priority').textContent = ticket.priority;
+            document.getElementById('support-modal-category').textContent = ticket.category;
+            document.getElementById('support-modal-created').textContent = new Date(ticket.created_at).toLocaleDateString();
+            document.getElementById('support-modal-updated').textContent = new Date(ticket.updated_at).toLocaleDateString();
+            document.getElementById('support-modal-status-select').value = ticket.status;
+            
+            // Load responses
+            const responsesDiv = document.getElementById('support-modal-responses');
+            if (ticket.responses.length === 0) {
+                responsesDiv.innerHTML = '<div style="text-align: center; color: var(--text-dim); padding: 20px;">No responses yet</div>';
+            } else {
+                responsesDiv.innerHTML = ticket.responses.map(r => `
+                    <div style="padding: 12px; margin-bottom: 8px; background: var(--bg-base); border-radius: 4px; border-left: 3px solid ${r.is_internal ? 'var(--warn)' : 'var(--accent)'};">
+                        <div style="font-size: 0.75rem; font-weight: 600; margin-bottom: 6px;">
+                            <span style="color: var(--accent);">${r.responder}</span> 
+                            <span style="color: var(--text-dim);">${r.responder_role}</span>
+                            ${r.is_internal ? '<span style="margin-left: 8px; color: var(--warn);">🔒 Internal</span>' : ''}
+                        </div>
+                        <div style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.4;">${r.message}</div>
+                        <div style="font-size: 0.7rem; color: var(--text-dim); margin-top: 6px;">${new Date(r.created_at).toLocaleString()}</div>
+                    </div>
+                `).join('');
+            }
+            
+            document.getElementById('support-detail-modal').classList.add('active');
+        }).catch(e => showAlert('Error: '+e.message, 'error'));
+    }
+
+    function closeSupportModal() {
+        document.getElementById('support-detail-modal').classList.remove('active');
+        currentSupportTicket = null;
+    }
+
+    function submitSupportReply() {
+        if (!currentSupportTicket) { showAlert('Ticket not found', 'error'); return; }
+        const message = document.getElementById('support-modal-reply').value.trim();
+        const isInternal = document.getElementById('support-modal-internal').checked;
+        if (!message) { showAlert('Please enter a message', 'error'); return; }
+        
+        fetch(`${API_BASE}/support-ticket/${currentSupportTicket.id}/reply`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({message, is_internal: isInternal})
+        }).then(r => r.json()).then(() => {
+            showAlert('Response added successfully');
+            document.getElementById('support-modal-reply').value = '';
+            document.getElementById('support-modal-internal').checked = false;
+            openSupportTicket(currentSupportTicket.id); // Reload ticket
+        }).catch(e => showAlert('Error: '+e.message, 'error'));
+    }
+
+    async function updateSupportStatus1() {
+        if (!currentSupportTicket) {
+            showAlert('Ticket not found', 'error');
+            return;
+        }
+
+        const newStatus = document.getElementById('support-modal-status-select')?.value;
+
+        if (!newStatus) {
+            showAlert('Status not selected', 'error');
+            return;
+        }
+
+        try {
+            const response = await fetch(`${API_BASE}/support-ticket/${currentSupportTicket.id}/status`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ status: newStatus })
+            });
+
+            if (!response.ok) {
+                throw new Error(`Server error: ${response.status}`);
+            }
+
+            const data = await response.json();
+
+            showAlert(data?.message || 'Ticket status updated');
+            await loadSupportTickets();
+            closeSupportModal();
+
+        } catch (e) {
+            showAlert(`Error: ${e.message}`, 'error');
+        }
+    }
+
+    /* ── Init ────────────────────────────────── */
+    loadStatistics();
+    loadCenterRequests();
+    loadNewCenterRequests();
+    loadCourseRequests();
+    loadTestRequests();
+    loadReports();
+    loadSupportTickets();
+</script>
+{% include 'translations_js.html' %}
+</body>
+</html>

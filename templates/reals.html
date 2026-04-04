@@ -1,0 +1,955 @@
+{% include "header.html" %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Doppi — Reels</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg:      #070b14;
+            --surface: #0d1220;
+            --elevated:#111827;
+            --border:  rgba(255,255,255,0.07);
+            --border2: rgba(99,102,241,0.28);
+            --cyan:    #06b6d4;
+            --cyan2:   #67e8f9;
+            --indigo:  #6366f1;
+            --indigo2: #818cf8;
+            --purple:  #a78bfa;
+            --red:     #f87171;
+            --text:    #f1f5f9;
+            --muted:   #475569;
+            --muted2:  #94a3b8;
+            --safe-b:  env(safe-area-inset-bottom, 0px);
+            --safe-t:  env(safe-area-inset-top, 0px);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html, body {
+            width: 100%; height: 100%;
+            overflow: hidden;
+            background: #000;
+            font-family: 'DM Sans', sans-serif;
+            font-variant-numeric: oldstyle-nums;
+            color: var(--text);
+        }
+
+        /* ─── SHORTS TRACK ─── */
+        #shorts-track {
+            width: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* ─── SINGLE SLIDE ─── */
+        .reel-slide {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100dvh;
+            background: #000;
+            will-change: transform;
+        }
+
+        .reel-video {
+            /* 9:16 vertical — centered, no stretch */
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            height: 100%;
+            width: auto;
+            max-width: 100%;
+            object-fit: contain;
+            display: block;
+            background: #000;
+        }
+
+        /* gradient overlays */
+        .reel-overlay {
+            position: absolute; inset: 0;
+            pointer-events: none;
+            background:
+                linear-gradient(to top,  rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.25) 40%, transparent 65%),
+                linear-gradient(to bottom, rgba(0,0,0,0.45) 0%, transparent 22%);
+        }
+
+        /* ─── TOP BAR ─── */
+        .shorts-topbar {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 40;
+            padding: calc(14px + var(--safe-t)) 16px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            pointer-events: none;
+        }
+
+        .topbar-logo {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, var(--cyan), var(--indigo2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            pointer-events: all;
+        }
+
+        .topbar-actions {
+            display: flex;
+            gap: 8px;
+            pointer-events: all;
+        }
+
+        .icon-btn {
+            width: 36px; height: 36px;
+            border-radius: 10px;
+            background: rgba(0,0,0,0.45);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            display: flex; align-items: center; justify-content: center;
+            color: rgba(255,255,255,0.85);
+            text-decoration: none;
+            cursor: pointer;
+            transition: all .2s;
+        }
+        .icon-btn:hover { background: rgba(255,255,255,0.15); }
+        .icon-btn svg { width: 17px; height: 17px; }
+
+        /* ─── SIDE ACTIONS ─── */
+        .side-actions {
+            position: absolute;
+            right: 14px;
+            bottom: calc(130px + var(--safe-b));
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .side-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .side-icon {
+            width: 48px; height: 48px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.45);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.12);
+            display: flex; align-items: center; justify-content: center;
+            color: #fff;
+            transition: transform .15s, background .2s, border-color .2s;
+        }
+
+        .side-btn:active .side-icon { transform: scale(1.2); }
+
+        .side-btn.liked    .side-icon { background: rgba(248,113,113,0.3); border-color: rgba(248,113,113,0.5); }
+        .side-btn.disliked .side-icon { background: rgba(71,85,105,0.5);   border-color: rgba(71,85,105,0.6); }
+        .side-btn.commented .side-icon { background: rgba(6,182,212,0.25); border-color: rgba(6,182,212,0.45); }
+
+        .side-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            font-weight: 600;
+            color: rgba(255,255,255,0.9);
+            text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+        }
+
+        /* ─── BOTTOM INFO ─── */
+        .reel-info {
+            position: absolute;
+            bottom: 0; left: 0; right: 70px;
+            z-index: 20;
+            padding: 20px 16px calc(18px + var(--safe-b));
+        }
+
+        .center-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.64rem;
+            font-weight: 600;
+            color: var(--indigo2);
+            background: rgba(99,102,241,0.2);
+            border: 1px solid rgba(99,102,241,0.28);
+            padding: 3px 10px;
+            border-radius: 99px;
+            margin-bottom: 8px;
+            backdrop-filter: blur(6px);
+        }
+
+        .reel-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #fff;
+            line-height: 1.3;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.7);
+            margin-bottom: 5px;
+        }
+
+        .reel-desc {
+            font-size: 0.81rem;
+            color: rgba(255,255,255,0.6);
+            line-height: 1.5;
+            text-shadow: 0 1px 4px rgba(0,0,0,0.7);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* ─── PLAY FLASH ─── */
+        .play-flash {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%,-50%) scale(0);
+            width: 72px; height: 72px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(6px);
+            display: flex; align-items: center; justify-content: center;
+            color: #fff;
+            pointer-events: none;
+            z-index: 15;
+            opacity: 0;
+            transition: transform .15s, opacity .3s;
+        }
+        .play-flash.show { transform: translate(-50%,-50%) scale(1); opacity: 1; }
+        .play-flash svg { width: 30px; height: 30px; }
+
+        /* ─── NAV ARROWS (desktop) ─── */
+        .nav-btn {
+            position: fixed;
+            right: 20px;
+            z-index: 50;
+            width: 42px; height: 42px;
+            border-radius: 50%;
+            background: rgba(13,18,32,0.65);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.12);
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            color: rgba(255,255,255,0.8);
+            transition: all .2s;
+        }
+        .nav-btn:hover { background: rgba(99,102,241,0.35); border-color: rgba(99,102,241,0.5); color: #fff; }
+        .nav-btn svg { width: 20px; height: 20px; }
+        .nav-btn.up   { top: 50%; transform: translateY(calc(-50% - 28px)); }
+        .nav-btn.down { top: 50%; transform: translateY(calc(-50% + 28px)); }
+        .nav-btn.off  { opacity: 0.25; pointer-events: none; }
+
+        /* ─── PROGRESS DOTS ─── */
+        .prog-dots {
+            position: fixed;
+            left: 12px; top: 50%;
+            transform: translateY(-50%);
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .pdot {
+            width: 4px; height: 6px;
+            border-radius: 99px;
+            background: rgba(255,255,255,0.2);
+            transition: all .3s;
+            cursor: pointer;
+        }
+
+        .pdot.on {
+            height: 22px;
+            background: var(--cyan2);
+            box-shadow: 0 0 8px var(--cyan);
+        }
+
+        /* ─── COMMENTS SHEET ─── */
+        .backdrop {
+            position: fixed; inset: 0;
+            z-index: 80;
+            background: rgba(0,0,0,0.55);
+            backdrop-filter: blur(4px);
+            opacity: 0; pointer-events: none;
+            transition: opacity .3s;
+        }
+        .backdrop.on { opacity: 1; pointer-events: all; }
+
+        .sheet {
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            z-index: 90;
+            background: var(--surface);
+            border-radius: 22px 22px 0 0;
+            border-top: 1px solid var(--border);
+            transform: translateY(100%);
+            transition: transform .35s cubic-bezier(.4,0,.2,1);
+            max-height: 72dvh;
+            display: flex;
+            flex-direction: column;
+            padding-bottom: var(--safe-b);
+        }
+        .sheet.on { transform: translateY(0); }
+
+        .sheet-handle {
+            width: 36px; height: 4px;
+            border-radius: 99px;
+            background: var(--muted);
+            margin: 12px auto 14px;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        .sheet-head {
+            font-family: 'Syne', sans-serif;
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: var(--text);
+            padding: 0 16px 12px;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .sheet-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .c-item {
+            background: var(--elevated);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 12px;
+        }
+        .c-author { font-size: 0.76rem; font-weight: 600; color: var(--indigo2); margin-bottom: 3px; display: flex; align-items: center; gap: 6px; }
+        .c-author.creator { color: var(--cyan2); }
+        .c-creator-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.58rem; font-weight: 700;
+            color: var(--cyan2);
+            background: rgba(6,182,212,0.12);
+            border: 1px solid rgba(6,182,212,0.25);
+            padding: 1px 6px; border-radius: 5px;
+            letter-spacing: 0.4px;
+        }
+        .c-text   { font-size: 0.81rem; color: var(--muted2); line-height: 1.5; }
+        .c-text.editing { display: none; }
+        .c-edit-wrap { display: none; margin-top: 6px; }
+        .c-edit-wrap.on { display: flex; gap: 6px; }
+        .c-edit-inp {
+            flex: 1;
+            background: var(--bg);
+            border: 1px solid rgba(6,182,212,0.35);
+            border-radius: 8px;
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.81rem;
+            padding: 6px 10px;
+            outline: none;
+        }
+        .c-edit-save {
+            padding: 6px 12px;
+            background: linear-gradient(135deg, var(--indigo), var(--purple));
+            border: none; border-radius: 8px;
+            color: #fff;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.62rem; font-weight: 600;
+            cursor: pointer; letter-spacing: 0.4px;
+        }
+        .c-edit-cancel {
+            padding: 6px 10px;
+            background: var(--elevated);
+            border: 1px solid var(--border); border-radius: 8px;
+            color: var(--muted2);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.62rem; cursor: pointer;
+        }
+        .c-actions { display: flex; align-items: center; gap: 10px; margin-top: 5px; }
+        .c-del  { font-family: 'JetBrains Mono', monospace; font-size: 0.59rem; color: var(--muted); cursor: pointer; transition: color .2s; }
+        .c-del:hover  { color: var(--red); }
+        .c-edit { font-family: 'JetBrains Mono', monospace; font-size: 0.59rem; color: var(--muted); cursor: pointer; transition: color .2s; }
+        .c-edit:hover { color: var(--cyan2); }
+
+        .c-empty {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            color: var(--muted);
+            text-align: center;
+            padding: 24px 0;
+        }
+
+        .sheet-input {
+            display: flex;
+            gap: 8px;
+            padding: 12px 16px;
+            border-top: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .c-inp {
+            flex: 1;
+            background: var(--elevated);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.88rem;
+            padding: 10px 14px;
+            outline: none;
+            transition: border-color .2s;
+        }
+        .c-inp::placeholder { color: var(--muted); }
+        .c-inp:focus { border-color: rgba(6,182,212,0.4); }
+
+        .c-post {
+            padding: 0 18px;
+            background: linear-gradient(135deg, var(--indigo), var(--purple));
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            font-weight: 600;
+            cursor: pointer;
+            letter-spacing: 0.5px;
+            transition: opacity .2s;
+        }
+        .c-post:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        /* ─── LOADING ─── */
+        .loader {
+            position: fixed; inset: 0; z-index: 200;
+            background: var(--bg);
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            gap: 16px;
+            transition: opacity .4s;
+        }
+        .loader.gone { opacity: 0; pointer-events: none; }
+
+        .loader-logo {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.8rem; font-weight: 800;
+            background: linear-gradient(90deg, var(--cyan), var(--indigo2));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+
+        .loader-spin {
+            width: 30px; height: 30px;
+            border: 2px solid var(--border);
+            border-top-color: var(--indigo2);
+            border-radius: 50%;
+            animation: spin .8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ─── EMPTY ─── */
+        .empty-screen {
+            position: fixed; inset: 0; z-index: 200;
+            display: none;
+            flex-direction: column;
+            align-items: center; justify-content: center;
+            gap: 12px; background: var(--bg);
+        }
+        .empty-screen.on { display: flex; }
+        .empty-screen h2 { font-family:'Syne',sans-serif; font-size:1.2rem; font-weight:800; }
+        .empty-screen p  { font-size:0.82rem; color:var(--muted2); }
+
+        /* ─── TOAST ─── */
+        .toast {
+            position: fixed;
+            bottom: calc(80px + var(--safe-b));
+            left: 50%;
+            transform: translateX(-50%) translateY(10px);
+            background: rgba(17,24,39,0.95);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 18px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--text);
+            z-index: 999;
+            opacity: 0; pointer-events: none;
+            transition: all .3s;
+            white-space: nowrap;
+            backdrop-filter: blur(10px);
+        }
+        .toast.err  { border-color: rgba(248,113,113,0.4); color: #fca5a5; }
+        .toast.ok   { border-color: rgba(6,182,212,0.4);   color: var(--cyan2); }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    </style>
+</head>
+<body>
+
+<!-- Loader -->
+<div class="loader" id="loader">
+    <div class="loader-logo">Doppi</div>
+    <div class="loader-spin"></div>
+</div>
+
+<!-- Empty -->
+<div class="empty-screen" id="emptyScreen">
+    <div style="font-size:3rem">🎬</div>
+    <h2>No Reels Yet</h2>
+    <p>Be the first to share a quick lesson!</p>
+</div>
+
+<!-- Shorts track -->
+<div id="shorts-track"></div>
+
+<!-- Top bar -->
+<div class="shorts-topbar">
+    <div class="topbar-logo">Doppi</div>
+    <div class="topbar-actions" id="topbarActions">
+        <a href="/" class="icon-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        </a>
+    </div>
+</div>
+
+<!-- Desktop nav -->
+<div class="nav-btn up off" id="navUp" onclick="step(-1)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+</div>
+<div class="nav-btn down" id="navDown" onclick="step(1)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+</div>
+
+<!-- Progress dots -->
+<div class="prog-dots" id="progDots"></div>
+
+<!-- Comments -->
+<div class="backdrop" id="backdrop" onclick="closeSheet()"></div>
+<div class="sheet" id="sheet">
+    <div class="sheet-handle" onclick="closeSheet()"></div>
+    <div class="sheet-head" id="sheetHead">Comments</div>
+    <div class="sheet-list" id="sheetList"></div>
+    <div class="sheet-input">
+        <input class="c-inp" id="cInp" placeholder="Write a comment...">
+        <button class="c-post" id="cPost" onclick="postComment()">POST</button>
+    </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+    let reels = [];
+    let cur   = 0;
+    let activeId = null;
+    const track = document.getElementById('shorts-track');
+
+    // ── LOAD ──
+    async function init() {
+        try {
+            const res  = await fetch('/api/reals?page=1&per_page=30');
+            const data = await res.json();
+            reels = data.items || [];
+        } catch (e) { reels = []; }
+
+        document.getElementById('loader').classList.add('gone');
+
+        if (!reels.length) {
+            document.getElementById('emptyScreen').classList.add('on');
+            return;
+        }
+
+        buildDots();
+        reels.forEach((r, i) => buildSlide(r, i));
+        const params    = new URLSearchParams(window.location.search);
+        const vidToFind = params.get('videoid');
+        if (vidToFind) {
+            const idx = reels.findIndex(v => String(v.id) === String(vidToFind));
+            goTo(idx >= 0 ? idx : 0, false);
+        } else {
+            goTo(0, false);
+        }
+
+        checkRole();
+    }
+
+    // ── BUILD SLIDE ──
+    function buildSlide(reel, idx) {
+        const div = document.createElement('div');
+        div.className = 'reel-slide';
+        div.id = `s${idx}`;
+        div.style.transform = `translateY(${idx * 100}%)`;
+
+        div.innerHTML = `
+            <video class="reel-video" id="v${idx}" preload="${idx===0?'auto':'metadata'}" loop playsinline webkit-playsinline>
+                <source src="${reel.video_url}" type="video/mp4">
+            </video>
+            <div class="reel-overlay"></div>
+            <div class="play-flash" id="pf${idx}">
+                <svg viewBox="0 0 24 24" fill="currentColor"><polygon id="pfpoly${idx}" points="5 3 19 12 5 21 5 3"/></svg>
+            </div>
+            <div class="side-actions">
+                <button class="side-btn ${reel.user_reaction==='like'?'liked':''}" id="lb${idx}" onclick="doLike(${idx})">
+                    <div class="side-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="${reel.user_reaction==='like'?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>
+                    </div>
+                    <span class="side-label" id="lc${idx}">${reel.likes}</span>
+                </button>
+                <button class="side-btn ${reel.user_reaction==='dislike'?'disliked':''}" id="db${idx}" onclick="doDislike(${idx})">
+                    <div class="side-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="${reel.user_reaction==='dislike'?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/></svg>
+                    </div>
+                    <span class="side-label" id="dc${idx}">${reel.dislikes}</span>
+                </button>
+                <button class="side-btn" id="cb${idx}" onclick="openSheet(${idx})">
+                    <div class="side-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    </div>
+                    <span class="side-label" id="cc${idx}">${reel.comments_count}</span>
+                </button>
+            </div>
+            <div class="reel-info">
+                <div class="center-tag">📍 ${esc(reel.center_name)}</div>
+                <div class="reel-title">${esc(reel.title)}</div>
+                ${reel.description ? `<div class="reel-desc">${esc(reel.description)}</div>` : ''}
+            </div>
+        `;
+
+        // tap to play/pause (ignore action areas)
+        div.addEventListener('click', e => {
+            if (e.target.closest('.side-actions,.reel-info')) return;
+            tapPlay(idx);
+        });
+
+        track.appendChild(div);
+    }
+
+    // ── NAVIGATE ──
+    function goTo(idx, anim = true) {
+        if (idx < 0 || idx >= reels.length) return;
+
+        // pause previous
+        vid(cur)?.pause();
+
+        cur = idx;
+
+        reels.forEach((_, i) => {
+            const s = document.getElementById(`s${i}`);
+            if (!s) return;
+            s.style.transition = anim ? 'transform .42s cubic-bezier(.4,0,.2,1)' : 'none';
+            s.style.transform  = `translateY(${(i - idx) * 100}%)`;
+        });
+
+        // play current
+        const v = vid(idx);
+        if (v) { v.currentTime = 0; v.play().catch(() => {}); }
+
+        // preload next
+        const vn = vid(idx + 1);
+        if (vn) vn.preload = 'auto';
+
+        updDots();
+        updArrows();
+    }
+
+    function step(d) { goTo(cur + d); }
+
+    // ── PLAY/PAUSE TAP ──
+    function tapPlay(idx) {
+        const v  = vid(idx);
+        const pf = document.getElementById(`pf${idx}`);
+        const poly = document.getElementById(`pfpoly${idx}`);
+        if (!v) return;
+
+        if (v.paused) {
+            v.play();
+            poly.setAttribute('points', '5 3 19 12 5 21 5 3');
+        } else {
+            v.pause();
+            poly.setAttribute('points', '6 4 10 4 10 20 6 20 M14 4 18 4 18 20 14 20');
+        }
+
+        pf.classList.add('show');
+        setTimeout(() => pf.classList.remove('show'), 600);
+    }
+
+    // ── DOTS ──
+    function buildDots() {
+        const el = document.getElementById('progDots');
+        const n  = Math.min(reels.length, 8);
+        el.innerHTML = '';
+        for (let i = 0; i < n; i++) {
+            const d = document.createElement('div');
+            d.className = 'pdot';
+            d.onclick   = () => goTo(i);
+            el.appendChild(d);
+        }
+    }
+
+    function updDots() {
+        document.querySelectorAll('.pdot').forEach((d, i) => d.classList.toggle('on', i === cur));
+    }
+
+    function updArrows() {
+        document.getElementById('navUp').classList.toggle('off', cur === 0);
+        document.getElementById('navDown').classList.toggle('off', cur === reels.length - 1);
+    }
+
+    // ── TOUCH SWIPE ──
+    let ty0 = 0, tyD = 0, swiping = false;
+
+    document.addEventListener('touchstart', e => {
+        ty0 = e.touches[0].clientY;
+        swiping = false;
+    }, { passive: true });
+
+    document.addEventListener('touchmove', e => {
+        tyD = e.touches[0].clientY - ty0;
+        if (Math.abs(tyD) > 8) {
+            swiping = true;
+            // live preview
+            reels.forEach((_, i) => {
+                const s = document.getElementById(`s${i}`);
+                if (!s) return;
+                s.style.transition = 'none';
+                s.style.transform  = `translateY(calc(${(i - cur) * 100}% + ${tyD}px))`;
+            });
+        }
+    }, { passive: true });
+
+    document.addEventListener('touchend', () => {
+        if (!swiping) return;
+        const thresh = window.innerHeight * 0.18;
+        if      (tyD < -thresh) goTo(cur + 1);
+        else if (tyD >  thresh) goTo(cur - 1);
+        else                    goTo(cur);
+        swiping = false; tyD = 0;
+    });
+
+    // ── WHEEL ──
+    let wlock = false;
+    document.addEventListener('wheel', e => {
+        if (wlock) return;
+        wlock = true;
+        step(e.deltaY > 0 ? 1 : -1);
+        setTimeout(() => wlock = false, 600);
+    }, { passive: true });
+
+    // ── KEYBOARD ──
+    document.addEventListener('keydown', e => {
+        if (e.key === 'ArrowDown' || e.key === 'j') step(1);
+        if (e.key === 'ArrowUp'   || e.key === 'k') step(-1);
+        if (e.key === ' ') { e.preventDefault(); tapPlay(cur); }
+    });
+
+    // ── LIKE / DISLIKE ──
+    function doLike(idx) {
+        fetch(`/api/reals/${reels[idx].id}/like`, { method: 'POST' })
+            .then(r => r.json())
+            .then(d => {
+                toast(d.message || 'Liked!', 'ok');
+                refreshCounts(idx);
+                const b = document.getElementById(`lb${idx}`);
+                b.classList.toggle('liked');
+                document.getElementById(`db${idx}`).classList.remove('disliked');
+            }).catch(() => toast('Error', 'err'));
+    }
+
+    function doDislike(idx) {
+        fetch(`/api/reals/${reels[idx].id}/dislike`, { method: 'POST' })
+            .then(r => r.json())
+            .then(d => {
+                toast(d.message || 'Ok', 'ok');
+                refreshCounts(idx);
+                const b = document.getElementById(`db${idx}`);
+                b.classList.toggle('disliked');
+                document.getElementById(`lb${idx}`).classList.remove('liked');
+            }).catch(() => toast('Error', 'err'));
+    }
+
+    function refreshCounts(idx) {
+        fetch(`/api/reals/${reels[idx].id}`)
+            .then(r => r.json())
+            .then(r => {
+                reels[idx] = r;
+                const lc = document.getElementById(`lc${idx}`);
+                const dc = document.getElementById(`dc${idx}`);
+                if (lc) lc.textContent = r.likes;
+                if (dc) dc.textContent = r.dislikes;
+            }).catch(() => {});
+    }
+
+    // ── COMMENTS SHEET ──
+    function openSheet(idx) {
+        activeId = reels[idx].id;
+        document.getElementById('cInp').value = '';
+        document.getElementById('sheetHead').textContent = `Comments · ${reels[idx].title}`;
+        document.getElementById('sheet').classList.add('on');
+        document.getElementById('backdrop').classList.add('on');
+        document.getElementById(`cb${idx}`).classList.add('commented');
+        vid(idx)?.pause();
+        loadComments(activeId, idx);
+    }
+
+    function closeSheet() {
+        document.getElementById('sheet').classList.remove('on');
+        document.getElementById('backdrop').classList.remove('on');
+        document.querySelectorAll('.side-btn.commented').forEach(b => b.classList.remove('commented'));
+        vid(cur)?.play().catch(() => {});
+        activeId = null;
+    }
+
+    function loadComments(reelId, idx) {
+        const list = document.getElementById('sheetList');
+        list.innerHTML = `<div class="c-empty">LOADING...</div>`;
+        fetch(`/api/reals/${reelId}/comments`)
+            .then(r => r.json())
+            .then(cs => {
+                if (!cs.length) {
+                    list.innerHTML = `<div class="c-empty">NO COMMENTS YET · BE THE FIRST!</div>`;
+                    return;
+                }
+                list.innerHTML = cs.map(cm => {
+                    const isCreator = cm.is_creator;   // video creator
+                    const isOwner   = cm.is_owner;     // comment owner (can edit/delete)
+                    return `
+                    <div class="c-item" id="ci-${cm.id}">
+                        <div class="c-author ${isCreator ? 'creator' : ''}">
+                            ${esc(cm.user_name)}
+                            ${isCreator ? `<span class="c-creator-tag">CREATOR</span>` : ''}
+                        </div>
+                        <div class="c-text" id="ct-${cm.id}">${esc(cm.content)}</div>
+                        <div class="c-edit-wrap" id="cew-${cm.id}">
+                            <input class="c-edit-inp" id="cei-${cm.id}" value="${esc(cm.content)}">
+                            <button class="c-edit-save" onclick="saveEdit(${cm.id},${reelId},${idx})">SAVE</button>
+                            <button class="c-edit-cancel" onclick="cancelEdit(${cm.id})">✕</button>
+                        </div>
+                        ${isOwner ? `
+                        <div class="c-actions">
+                            <span class="c-del"  onclick="delComment(${cm.id},${reelId},${idx})">DELETE</span>
+                            <span class="c-edit" onclick="startEdit(${cm.id})">EDIT</span>
+                        </div>` : ''}
+                    </div>`;
+                }).join('');
+            });
+    }
+
+    function startEdit(cid) {
+        document.getElementById(`ct-${cid}`).classList.add('editing');
+        document.getElementById(`cew-${cid}`).classList.add('on');
+        document.getElementById(`cei-${cid}`).focus();
+    }
+
+    function cancelEdit(cid) {
+        document.getElementById(`ct-${cid}`).classList.remove('editing');
+        document.getElementById(`cew-${cid}`).classList.remove('on');
+    }
+
+    function saveEdit(cid, reelId, idx) {
+        const inp = document.getElementById(`cei-${cid}`);
+        const txt = inp.value.trim();
+        if (!txt) return;
+        fetch(`/api/reals/comment/${cid}`, {
+            method: 'PATCH',
+            headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({ content: txt })
+        })
+        .then(r => r.json())
+        .then(d => {
+            if (d.error) { toast(d.error, 'err'); return; }
+            toast('Comment updated!', 'ok');
+            loadComments(reelId, idx);
+        })
+        .catch(() => toast('Error', 'err'));
+    }
+
+    function postComment() {
+        const inp = document.getElementById('cInp');
+        const txt = inp.value.trim();
+        if (!txt || !activeId) return;
+        const btn = document.getElementById('cPost');
+        btn.disabled = true;
+        fetch(`/api/reals/${activeId}/comments`, {
+            method: 'POST',
+            headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({ content: txt })
+        })
+        .then(r => r.json())
+        .then(d => {
+            btn.disabled = false;
+            if (d.message) {
+                inp.value = '';
+                toast('Comment posted!', 'ok');
+                const i = reels.findIndex(r => r.id === activeId);
+                if (i >= 0) {
+                    reels[i].comments_count++;
+                    const ce = document.getElementById(`cc${i}`);
+                    if (ce) ce.textContent = reels[i].comments_count;
+                    loadComments(activeId, i);
+                }
+            } else { toast(d.error || 'Error', 'err'); }
+        })
+        .catch(() => { btn.disabled = false; toast('Error', 'err'); });
+    }
+
+    function delComment(cid, rid, idx) {
+        if (!confirm('Delete this comment?')) return;
+        fetch(`/api/reals/comment/${cid}`, { method:'DELETE' })
+            .then(() => { toast('Deleted', 'ok'); loadComments(rid, idx); });
+    }
+
+    document.getElementById('cInp').addEventListener('keydown', e => {
+        if (e.key === 'Enter') postComment();
+    });
+
+    // ── ROLE CHECK ──
+    function checkRole() {
+        fetch('/api/get-centers').then(r => r.json()).then(() => {
+            const role = document.body.getAttribute('data-user-role') || 'user';
+            if (role === 'center') {
+                document.getElementById('topbarActions').innerHTML = `
+                    <a href="/create-reel" class="icon-btn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    </a>
+                    <a href="/" class="icon-btn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    </a>`;
+            }
+        }).catch(() => {});
+    }
+
+    // ── HELPERS ──
+    const vid = i => document.getElementById(`v${i}`);
+
+    function toast(msg, type = 'ok') {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.className = `toast ${type} show`;
+        setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    function esc(t) {
+        if (!t) return '';
+        return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+    // if has arg videoid=X, jump to that video
+
+    init();
+</script>
+</body>
+</html>

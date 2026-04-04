@@ -1,0 +1,79 @@
+
+{% include "header.html" %}
+<div class="container12 mt-5">
+  <h2>Recommendation Questions</h2>
+  
+  <form method="POST">
+    <div class="mb-3">
+      <label for="favorite_subject" class="form-label">What is your favorite subject?</label>
+      <select class="form-select" id="favorite_subject" name="favorite_subject" required>
+        <option value="">Select Subject</option>
+        <option value="math">Math</option>
+        <option value="physics">Physics</option>
+        <option value="chemistry">Chemistry</option>
+        <option value="biology">Biology</option>
+        <option value="literature">Literature</option>
+        <option value="history">History</option>
+        <option value="english">English</option>
+      </select>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Are You Participating in Olympiads?</label>
+      <div class="form-check">
+        <input class="form-check-input" type="radio" name="olympiad" id="yes" value="yes" required>
+        <label class="form-check-label" for="yes">Yes</label>
+      </div>
+      <div class="form-check">
+        <input class="form-check-input" type="radio" name="olympiad" id="no" value="no">
+        <label class="form-check-label" for="no">No</label>
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Submit</button>
+  </form>
+</div>
+<style>
+  body {
+    background: linear-gradient(135deg, #0f172a, #020617);
+    color: #e5e7eb;
+    font-variant-numeric: oldstyle-nums;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  .container12 {
+    max-width: 600px;
+    margin: auto;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 30px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+  }
+  h2 {
+    font-size: 24px;
+    margin-bottom: 20px;
+    letter-spacing: 0.5px;
+  }
+  .form-label {
+    font-size: 16px;
+    margin-bottom: 10px;
+    color: #cbd5f5;
+  }
+  .form-select, .form-check-input {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #0d8696;
+  }
+  .btn-primary {
+    background-color: #3b82f6;
+    border: none;
+    padding: 10px 20px;
+    font-size: 16px;
+    border-radius: 8px;
+    transition: background-color 0.3s ease;
+  }
+  .btn-primary:hover {
+    background-color: #2563eb;
+  }
+</style>

@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Center</title>
+    <!-- importing tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #080c14;
+            --surface: #0e1623;
+            --surface-2: #131d2e;
+            --surface-3: #1a2540;
+            --border: rgba(99, 140, 255, 0.12);
+            --border-bright: rgba(99, 140, 255, 0.3);
+            --accent: #638cff;
+            --accent-soft: rgba(99, 140, 255, 0.15);
+            --accent-glow: rgba(99, 140, 255, 0.4);
+            --emerald: #34d399;
+            --emerald-soft: rgba(52, 211, 153, 0.15);
+            --gold: #f5c842;
+            --text-primary: #e8edf5;
+            --text-secondary: #8a9ab8;
+            --text-muted: #4a5878;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            font-variant-numeric: oldstyle-nums;
+            background: var(--bg);
+            min-height: 100vh;
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        /* Ambient background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -30%;
+            left: -10%;
+            width: 70vw;
+            height: 70vw;
+            background: radial-gradient(circle, rgba(99, 140, 255, 0.06) 0%, transparent 65%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            bottom: -20%;
+            right: -10%;
+            width: 50vw;
+            height: 50vw;
+            background: radial-gradient(circle, rgba(52, 211, 153, 0.04) 0%, transparent 65%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .page-wrapper {
+            position: relative;
+            z-index: 1;
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 40px 24px 80px;
+        }
+
+        /* Back nav */
+        .nav-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: 0.03em;
+            transition: color 0.2s;
+            margin-bottom: 40px;
+        }
+
+        .nav-back:hover {
+            color: var(--accent);
+        }
+
+        .nav-back svg {
+            transition: transform 0.2s;
+        }
+
+        .nav-back:hover svg {
+            transform: translateX(-3px);
+        }
+
+        /* Main card */
+        .center-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            overflow: hidden;
+            animation: fadeUp 0.5s ease both;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Card header band */
+        .card-hero {
+            background: linear-gradient(135deg, #0d1829 0%, #111e35 60%, #0e2030 100%);
+            border-bottom: 1px solid var(--border);
+            padding: 36px 40px 32px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-hero::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: repeating-linear-gradient(
+                -45deg,
+                transparent,
+                transparent 40px,
+                rgba(99, 140, 255, 0.015) 40px,
+                rgba(99, 140, 255, 0.015) 41px
+            );
+        }
+
+        .hero-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 20px;
+            position: relative;
+        }
+
+        .center-name {
+            font-family: 'DM Serif Display', Georgia, serif;
+            font-size: clamp(28px, 5vw, 42px);
+            line-height: 1.1;
+            color: var(--text-primary);
+            letter-spacing: -0.01em;
+        }
+
+        .badge-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 14px;
+            border-radius: 100px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .badge.verified {
+            background: var(--emerald-soft);
+            color: var(--emerald);
+            border: 1px solid rgba(52, 211, 153, 0.25);
+        }
+
+        .badge.pending {
+            background: rgba(245, 200, 66, 0.12);
+            color: var(--gold);
+            border: 1px solid rgba(245, 200, 66, 0.25);
+        }
+
+        .badge svg {
+            width: 12px;
+            height: 12px;
+        }
+
+        /* Star rating */
+        .rating-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 20px;
+            position: relative;
+        }
+
+        .stars {
+            display: flex;
+            gap: 3px;
+        }
+
+        .star {
+            width: 16px;
+            height: 16px;
+            fill: var(--gold);
+        }
+
+        .rating-text {
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .rating-score {
+            font-weight: 700;
+            color: var(--gold);
+        }
+
+        /* Card body */
+        .card-body {
+            padding: 36px 40px;
+        }
+
+        /* Section label */
+        .section-label {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        /* Info grid */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+
+        @media (max-width: 600px) {
+            .info-grid { grid-template-columns: 1fr; }
+            .card-hero, .card-body { padding: 28px 24px; }
+            .stats-grid { grid-template-columns: 1fr; }
+        }
+
+        .info-tile {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px 18px;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .info-tile:hover {
+            border-color: var(--border-bright);
+            background: var(--surface-3);
+        }
+
+        .info-tile-label {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .info-tile-label svg {
+            width: 12px;
+            height: 12px;
+            opacity: 0.6;
+        }
+
+        .info-tile-value {
+            font-size: 15px;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .info-tile-value a {
+            color: var(--accent);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .info-tile-value a:hover {
+            color: #8aabff;
+            text-decoration: underline;
+        }
+
+        /* Divider */
+        .divider {
+            height: 1px;
+            background: var(--border);
+            margin: 28px 0;
+        }
+
+        /* Description */
+        .description-block {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px 22px;
+            margin-bottom: 28px;
+        }
+
+        .description-block p {
+            font-size: 14px;
+            line-height: 1.75;
+            color: var(--text-secondary);
+            font-weight: 300;
+        }
+
+        /* Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+
+        .stat-tile {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 22px 18px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .stat-tile:hover {
+            transform: translateY(-2px);
+            border-color: var(--border-bright);
+        }
+
+        .stat-tile::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .stat-tile:hover::before {
+            opacity: 1;
+        }
+
+        .stat-value {
+            font-family: 'DM Serif Display', serif;
+            font-size: 32px;
+            color: var(--accent);
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        /* Actions */
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 22px;
+            border-radius: 10px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+            letter-spacing: 0.01em;
+        }
+
+        .btn svg {
+            width: 15px;
+            height: 15px;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #fff;
+            box-shadow: 0 0 0 0 var(--accent-glow);
+        }
+
+        .btn-primary:hover {
+            background: #7ba3ff;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px var(--accent-glow);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-ghost:hover {
+            color: var(--text-primary);
+            border-color: var(--border-bright);
+            background: var(--surface-3);
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 80px 40px;
+        }
+
+        .empty-icon {
+            width: 64px;
+            height: 64px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+        }
+
+        .empty-icon svg {
+            width: 28px;
+            height: 28px;
+            color: var(--text-muted);
+        }
+
+        .empty-state h3 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 24px;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 28px;
+            line-height: 1.6;
+        }
+
+        /* Website tile full-width */
+        .website-tile {
+            margin-top: 12px;
+            grid-column: 1 / -1;
+        }
+    </style>
+</head>
+<body>
+
+
+    {% include "header.html" %}
+
+    <div class="page-wrapper">
+
+        <a href="/" class="nav-back">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M10 12L6 8L10 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Back to Home
+        </a>
+
+
+        {% if center %}
+        <div class="center-card">
+
+            <!-- Hero header -->
+            <div class="card-hero">
+                <div class="hero-top">
+                    <div>
+                        <h1 class="center-name">{{ center.name }}</h1>
+                        <div class="badge-row">
+                            <span class="badge verified">
+                                <svg viewBox="0 0 12 12" fill="none"><path d="M2 6L5 9L10 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                Verified
+                            </span>
+
+                        </div>
+                    </div>
+                </div>
+
+                <div class="rating-row">
+                    <div class="stars">
+                        <svg class="star" viewBox="0 0 20 20"><path d="M10 1L12.4 7.1H19L13.8 11L15.9 17.5L10 13.8L4.1 17.5L6.2 11L1 7.1H7.6L10 1Z"/></svg>
+                        <svg class="star" viewBox="0 0 20 20"><path d="M10 1L12.4 7.1H19L13.8 11L15.9 17.5L10 13.8L4.1 17.5L6.2 11L1 7.1H7.6L10 1Z"/></svg>
+                        <svg class="star" viewBox="0 0 20 20"><path d="M10 1L12.4 7.1H19L13.8 11L15.9 17.5L10 13.8L4.1 17.5L6.2 11L1 7.1H7.6L10 1Z"/></svg>
+                        <svg class="star" viewBox="0 0 20 20"><path d="M10 1L12.4 7.1H19L13.8 11L15.9 17.5L10 13.8L4.1 17.5L6.2 11L1 7.1H7.6L10 1Z"/></svg>
+                        <svg class="star" viewBox="0 0 20 20"><path d="M10 1L12.4 7.1H19L13.8 11L15.9 17.5L10 13.8L4.1 17.5L6.2 11L1 7.1H7.6L10 1Z"/></svg>
+                    </div>
+                    <span class="rating-text"><span class="rating-score">{{ center.stars }}</span> &nbsp;·&nbsp; Rating</span>
+                </div>
+            </div>
+
+            <!-- Card body -->
+            <div class="card-body">
+
+                <p class="section-label">Center Details</p>
+
+                <div class="info-grid">
+                    <div class="info-tile">
+                        <div class="info-tile-label">
+                            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1.5C5.5 1.5 3.5 3.5 3.5 6C3.5 9.5 8 14.5 8 14.5C8 14.5 12.5 9.5 12.5 6C12.5 3.5 10.5 1.5 8 1.5Z"/><circle cx="8" cy="6" r="1.5"/></svg>
+                            Location
+                        </div>
+                        <div class="info-tile-value">{{ center.location }}</div>
+                    </div>
+
+                    <div class="info-tile">
+                        <div class="info-tile-label">
+                            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5"/><path d="M1.5 5.5L8 9.5L14.5 5.5"/></svg>
+                            Contact Email
+                        </div>
+                        <div class="info-tile-value">{{ center.contact_email or 'N/A' }}</div>
+                    </div>
+
+                    <div class="info-tile">
+                        <div class="info-tile-label">
+                            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 2.5C2 2.5 3.5 1.5 4.5 2L6 4.5C6 4.5 5 5.5 5.5 6.5C6 7.5 9.5 10.5 10.5 10.5C11.5 10.5 12 9.5 12 9.5L14.5 11C15 12 14 13.5 14 13.5C13 14.5 4 11 2 2.5Z"/></svg>
+                            Contact Phone
+                        </div>
+                        <div class="info-tile-value">{{ center.contact_phone or 'N/A' }}</div>
+                    </div>
+
+                    <div class="info-tile">
+                        <div class="info-tile-label">
+                            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="5" r="3"/><path d="M2 14C2 11.2 4.7 9 8 9C11.3 9 14 11.2 14 14"/></svg>
+                            Teacher Name
+                        </div>
+                        <div class="info-tile-value">{{ nameteacher or 'N/A' }}</div>
+                    </div>
+
+                    {% if center.site_url %}
+                    <div class="info-tile website-tile">
+                        <div class="info-tile-label">
+                            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 2C8 2 6 5 6 8C6 11 8 14 8 14M8 2C8 2 10 5 10 8C10 11 8 14 8 14M2 8H14"/></svg>
+                            Website
+                        </div>
+                        <div class="info-tile-value">
+                            <a href="{{ center.site_url }}" target="_blank">{{ center.site_url }}</a>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                {% if center.description %}
+                <p class="section-label">About</p>
+                <div class="description-block">
+                    <p>{{ center.description }}</p>
+                </div>
+                {% endif %}
+
+                <div class="divider"></div>
+
+                <p class="section-label">Statistics</p>
+                <div class="stats-grid">
+                    <div class="stat-tile">
+                        <div class="stat-value">{{ center.views }}</div>
+                        <div class="stat-label">Total Views</div>
+                    </div>
+                    <div class="stat-tile">
+                        <div class="stat-value">{{ center.stars }}</div>
+                        <div class="stat-label">Rating</div>
+                    </div>
+                    <div class="stat-tile">
+                        <div class="stat-value">#{{ center.id }}</div>
+                        <div class="stat-label">Center ID</div>
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <!-- make riderect-->
+                    <button class="btn btn-primary" onclick="location.href='/create-reel'"> 
+                        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10.5 2.5L13.5 5.5L5.5 13.5H2.5V10.5L10.5 2.5Z"/></svg>
+                        Create Reel
+                    </button>
+                    <button class="btn btn-ghost" onclick="location.href='/createtests'">
+                        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M5 6H11M5 9H9"/></svg>
+                        Create Test
+                    </button>
+                    <button class="btn btn-ghost" onclick="location.href='/course-upload'">
+                        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 2H12C12.6 2 13 2.4 13 3V13C13 13.6 12.6 14 12 14H4C3.4 14 3 13.6 3 13V3C3 2.4 3.4 2 4 2Z"/><path d="M6 6L7.5 7.5L10 5"/><path d="M6 10H10"/></svg>
+                        Create Course
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+        {% else %}
+        <div class="center-card">
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <rect x="3" y="3" width="22" height="22" rx="4"/>
+                        <path d="M14 9V14M14 14V19M14 14H9M14 14H19" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <h3>No Center Yet</h3>
+                <p>You haven't created a center yet.<br>Set one up to start sharing your courses.</p>
+                <button class="btn btn-primary" onclick="location.href='/createcenter'">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 3V13M3 8H13" stroke-linecap="round"/></svg>
+                    Create Center
+                </button>
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+
+    <script>
+        function editCenter() { alert('Edit Center feature coming soon!'); }
+        function viewCourses() { alert('View Courses feature coming soon!'); }
+        function viewTests() { alert('View Tests feature coming soon!'); }
+    </script>
+</body>
+</html>

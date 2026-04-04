@@ -1,0 +1,341 @@
+{% include 'header.html' %}
+            <p>&nbsp;</p>
+            <p>&nbsp;</p>
+            <p>&nbsp;</p>
+            <p>&nbsp;</p>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Doppi — Olympiads</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #070b14; --surface: #0d1220; --elevated: #111827;
+            --border: rgba(255,255,255,0.07); --border2: rgba(99,102,241,0.28);
+            --cyan: #06b6d4; --cyan2: #67e8f9; --indigo: #6366f1; --indigo2: #818cf8;
+            --purple: #a78bfa; --gold: #fbbf24; --text: #f1f5f9;
+            --muted: #475569; --muted2: #94a3b8; --radius: 14px; --radius-lg: 20px;
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'DM Sans', sans-serif;font-variant-numeric: oldstyle-nums; background: var(--bg); color: var(--text);
+            min-height: 100vh; overflow-x: hidden; padding: 0 18px 40px;
+        }
+        body::before {
+            content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+            background: radial-gradient(ellipse 90% 50% at 50% -10%, rgba(6,182,212,0.1) 0%, transparent 60%),
+                        radial-gradient(ellipse 60% 40% at 90% 80%, rgba(99,102,241,0.08) 0%, transparent 55%);
+        }
+        .page { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; }
+        .top-bar {
+            position: sticky; top: 0; z-index: 50; background: rgba(7,11,20,0.92);
+            backdrop-filter: blur(20px); border-bottom: 1px solid var(--border);
+            padding: 14px 18px; display: flex; align-items: center; justify-content: space-between;
+            margin: 0 -18px 24px;
+        }
+        .top-bar-logo {
+            font-family: 'Syne', sans-serif; font-size: 1.15rem; font-weight: 800;
+            background: linear-gradient(90deg, var(--cyan) 0%, var(--indigo2) 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .top-bar-actions { display: flex; gap: 10px; align-items: center; }
+        .user-badge {
+            padding: 6px 12px; background: rgba(6,182,212,0.1); border: 1px solid rgba(6,182,212,0.2);
+            border-radius: 8px; font-size: 0.75rem; color: var(--cyan2); font-weight: 600;
+        }
+        .icon-btn {
+            width: 36px; height: 36px; border-radius: 10px; background: var(--elevated);
+            border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+            color: var(--muted2); cursor: pointer; transition: all .2s;
+        }
+        .icon-btn:hover { border-color: var(--border2); color: var(--cyan2); }
+        .btn {
+            padding: 12px 20px; background: linear-gradient(135deg, var(--cyan), var(--indigo));
+            border: none; border-radius: 10px; color: #fff; font-weight: 600;
+            font-size: 0.85rem; cursor: pointer; transition: all .2s;
+        }
+        .btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(6,182,212,0.3); }
+        .btn-full { width: 100%; }
+        .hero { padding: 28px 0 20px; text-align: center; }
+        .hero-title {
+            font-family: 'Syne', sans-serif; font-size: 2.4rem; font-weight: 800;
+            line-height: 1.1; letter-spacing: -1px; margin-bottom: 10px;
+        }
+        .gradient {
+            background: linear-gradient(90deg, var(--cyan) 0%, var(--indigo2) 50%, var(--purple) 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .olympiad-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 18px; margin-bottom: 40px;
+        }
+        .olympiad-card {
+            background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+            padding: 20px; cursor: pointer; transition: all .2s;
+        }
+        .olympiad-card:hover { border-color: var(--border2); transform: translateY(-2px); }
+        .modal {
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+            z-index: 1000; padding: 20px; overflow-y: auto;
+        }
+        .modal.active { display: flex; align-items: flex-start; justify-content: center; }
+        .modal-content {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: var(--radius-lg); max-width: 900px; width: 100%; margin: 40px auto;
+        }
+        .modal-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 20px; border-bottom: 1px solid var(--border);
+        }
+        .modal-title { font-family: 'Syne', sans-serif; font-size: 1.3rem; font-weight: 700; }
+        .close-btn {
+            width: 32px; height: 32px; border-radius: 8px; background: var(--elevated);
+            border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+            cursor: pointer; color: var(--muted2);
+        }
+        .modal-body { padding: 20px; }
+        .form-group { margin-bottom: 18px; }
+        .form-label {
+            display: block; font-size: 0.75rem; font-weight: 600; color: var(--muted);
+            margin-bottom: 6px; font-family: 'JetBrains Mono', monospace;
+        }
+        .comment-input {
+            width: 100%; padding: 12px; background: var(--elevated); border: 1px solid var(--border);
+            border-radius: 10px; color: var(--text); font-family: inherit; font-size: 0.85rem;
+        }
+        .comment-input:focus { outline: none; border-color: var(--border2); }
+        .error-msg {
+            display: none; padding: 10px; background: rgba(239,68,68,0.1);
+            border: 1px solid rgba(239,68,68,0.2); border-radius: 8px;
+            color: #fca5a5; font-size: 0.8rem; margin-bottom: 12px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="page">
+        <div class="hero">
+            <h1 class="hero-title"><span class="gradient">Olympiads</span></h1>
+            <p style="font-size: 0.9rem; color: var(--muted2); margin-bottom: 24px;">Test your knowledge and compete for amazing prizes</p>
+        </div>
+
+        <div class="olympiad-grid" id="olympiad-grid">
+            <div style="text-align: center; padding: 40px; color: var(--muted);">Loading...</div>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="modal-header">
+                <h2 class="modal-title">Sign In</h2>
+                <div class="close-btn" onclick="closeLoginModal()">✕</div>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">USERNAME</label>
+                    <input type="text" class="comment-input" id="loginUsername" placeholder="Enter username">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">PASSWORD</label>
+                    <input type="password" class="comment-input" id="loginPassword" placeholder="Enter password">
+                </div>
+                <div class="error-msg" id="loginError"></div>
+                <button class="btn btn-full" onclick="doLogin()">Sign In</button>
+                <div style="text-align: center; margin-top: 12px; font-size: 0.8rem; color: var(--muted);">
+                    Don't have an account? <a href="#" onclick="showRegisterModal(); return false;" style="color: var(--cyan);">Register</a>
+                </div>
+                <div style="margin-top: 12px; padding: 10px; background: rgba(251,191,36,0.1); border-radius: 8px; font-size: 0.75rem; color: var(--gold);">
+                    <strong>Demo:</strong> admin / admin123
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div class="modal" id="registerModal">
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="modal-header">
+                <h2 class="modal-title">Register</h2>
+                <div class="close-btn" onclick="closeRegisterModal()">✕</div>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">USERNAME</label>
+                    <input type="text" class="comment-input" id="registerUsername" placeholder="Choose username">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">PASSWORD</label>
+                    <input type="password" class="comment-input" id="registerPassword" placeholder="Choose password">
+                </div>
+                <div class="error-msg" id="registerError"></div>
+                <button class="btn btn-full" onclick="doRegister()">Register</button>
+                <div style="text-align: center; margin-top: 12px; font-size: 0.8rem; color: var(--muted);">
+                    Already have an account? <a href="#" onclick="showLoginModal(); return false;" style="color: var(--cyan);">Sign In</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+
+        // Check auth status
+        async function checkAuth() {
+            try {
+                const response = await fetch('/api/auth/me');
+                const data = await response.json();
+                
+                if (data.authenticated) {
+                    currentUser = data;
+                    document.getElementById('userInfo').style.display = 'flex';
+                    document.getElementById('userNameDisplay').textContent = data.username;
+                    document.getElementById('loginBtn').style.display = 'none';
+                } else {
+                    currentUser = null;
+                    document.getElementById('userInfo').style.display = 'none';
+                    document.getElementById('loginBtn').style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Auth check failed:', error);
+            }
+        }
+
+        async function doLogin() {
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            const errorDiv = document.getElementById('loginError');
+            
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                if (response.ok) {
+                    closeLoginModal();
+                    await checkAuth();
+                    loadOlympiads();
+                } else {
+                    errorDiv.textContent = 'Invalid credentials';
+                    errorDiv.style.display = 'block';
+                }
+            } catch (error) {
+                errorDiv.textContent = 'Login failed';
+                errorDiv.style.display = 'block';
+            }
+        }
+
+        async function doRegister() {
+            const username = document.getElementById('registerUsername').value;
+            const password = document.getElementById('registerPassword').value;
+            const errorDiv = document.getElementById('registerError');
+            
+            if (!username || !password) {
+                errorDiv.textContent = 'Please fill all fields';
+                errorDiv.style.display = 'block';
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                if (response.ok) {
+                    closeRegisterModal();
+                    await checkAuth();
+                    loadOlympiads();
+                } else {
+                    const data = await response.json();
+                    errorDiv.textContent = data.error || 'Registration failed';
+                    errorDiv.style.display = 'block';
+                }
+            } catch (error) {
+                errorDiv.textContent = 'Registration failed';
+                errorDiv.style.display = 'block';
+            }
+        }
+
+        async function logout() {
+            try {
+                await fetch('/api/auth/logout', { method: 'POST' });
+                currentUser = null;
+                await checkAuth();
+                loadOlympiads();
+            } catch (error) {
+                console.error('Logout failed:', error);
+            }
+        }
+
+        function showLoginModal() {
+            document.getElementById('loginModal').classList.add('active');
+            document.getElementById('loginError').style.display = 'none';
+        }
+
+        function closeLoginModal() {
+            document.getElementById('loginModal').classList.remove('active');
+        }
+
+        function showRegisterModal() {
+            closeLoginModal();
+            document.getElementById('registerModal').classList.add('active');
+            document.getElementById('registerError').style.display = 'none';
+        }
+
+        function closeRegisterModal() {
+            document.getElementById('registerModal').classList.remove('active');
+        }
+
+        async function loadOlympiads() {
+            try {
+                const response = await fetch('/api/olympiads');
+                const olympiads = await response.json();
+                
+                const grid = document.getElementById('olympiad-grid');
+                grid.innerHTML = '';
+                
+                if (olympiads.length === 0) {
+                    grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 40px; color: var(--muted);">No olympiads available yet</div>';
+                    return;
+                }
+                
+                olympiads.forEach(o => {
+                    const card = document.createElement('div');
+                    card.className = 'olympiad-card';
+                    card.onclick = () => {
+                        if (!currentUser) {
+                            showLoginModal();
+                            return;
+                        }
+                        alert('Olympiad details - implement modal here');
+                    };
+                    
+                    const statusClass = o.status === 'live' ? 'Live 🔴' : 
+                                      o.status === 'upcoming' ? 'Upcoming ⏰' : 'Completed ✅';
+                    
+                    card.innerHTML = `
+                        <div style="margin-bottom: 12px;"><strong style="color: var(--cyan);">${statusClass}</strong></div>
+                        <div style="font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700; margin-bottom: 8px;">${o.name}</div>
+                        <div style="font-size: 0.82rem; color: var(--muted2); margin-bottom: 12px;">${o.description || 'No description'}</div>
+                        <div style="font-size: 0.75rem; color: var(--muted);">👥 ${o.participants_count} participating</div>
+                        ${o.prize_first ? `<div style="margin-top: 12px; padding: 10px; background: rgba(251,191,36,0.05); border: 1px solid rgba(251,191,36,0.15); border-radius: 10px; font-size: 0.75rem; color: var(--gold);">🏆 ${o.prize_first}</div>` : ''}
+                    `;
+                    
+                    grid.appendChild(card);
+                });
+            } catch (error) {
+                console.error('Error loading olympiads:', error);
+            }
+        }
+
+        // Initialize
+        checkAuth().then(() => loadOlympiads());
+    </script>
+</body>
+</html>

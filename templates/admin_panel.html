@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doppi — Create Olympiad</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg:        #070b14;
+            --surface:   #0d1220;
+            --elevated:  #111827;
+            --border:    rgba(255,255,255,0.07);
+            --border2:   rgba(99,102,241,0.28);
+            --cyan:      #06b6d4;
+            --cyan2:     #67e8f9;
+            --indigo:    #6366f1;
+            --indigo2:   #818cf8;
+            --purple:    #a78bfa;
+            --gold:      #fbbf24;
+            --text:      #f1f5f9;
+            --muted:     #475569;
+            --muted2:    #94a3b8;
+            --radius:    14px;
+            --radius-lg: 20px;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            font-variant-numeric: oldstyle-nums;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 0 18px 40px;
+        }
+
+        body::before {
+            content: '';
+            position: fixed; inset: 0; z-index: 0; pointer-events: none;
+            background:
+                radial-gradient(ellipse 90% 50% at 50% -10%, rgba(6,182,212,0.1) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 40% at 90% 80%, rgba(99,102,241,0.08) 0%, transparent 55%);
+        }
+
+        .page { position: relative; z-index: 1; max-width: 1000px; margin: 0 auto; }
+
+        .top-bar {
+            position: sticky; top: 0; z-index: 50;
+            background: rgba(7,11,20,0.92);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 0 -18px 24px;
+        }
+
+        .top-bar-logo {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, var(--cyan) 0%, var(--indigo2) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+        }
+
+        .back-btn {
+            padding: 8px 16px;
+            background: var(--elevated);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all .2s;
+        }
+
+        .back-btn:hover {
+            border-color: var(--border2);
+        }
+
+        .hero {
+            padding: 28px 0 20px;
+            text-align: center;
+        }
+
+        .hero-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 800;
+            line-height: 1.1;
+            letter-spacing: -1px;
+            margin-bottom: 10px;
+        }
+
+        .hero-title .gradient {
+            background: linear-gradient(90deg, var(--cyan) 0%, var(--indigo2) 50%, var(--purple) 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: 0.9rem;
+            color: var(--muted2);
+            margin-bottom: 32px;
+        }
+
+        .form-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        .form-section-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--muted2);
+            margin-bottom: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            letter-spacing: 0.3px;
+        }
+
+        .form-input, .form-textarea, .form-select {
+            width: 100%;
+            padding: 12px;
+            background: var(--elevated);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.9rem;
+            transition: border-color .2s;
+        }
+
+        .form-input:focus, .form-textarea:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--border2);
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .question-card {
+            background: var(--elevated);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            margin-bottom: 12px;
+            position: relative;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .question-number {
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            color: var(--cyan2);
+            font-size: 0.9rem;
+        }
+
+        .remove-btn {
+            padding: 6px 12px;
+            background: rgba(239,68,68,0.1);
+            border: 1px solid rgba(239,68,68,0.2);
+            border-radius: 8px;
+            color: #fca5a5;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all .2s;
+        }
+
+        .remove-btn:hover {
+            background: rgba(239,68,68,0.15);
+        }
+
+        .btn {
+            padding: 14px 24px;
+            background: linear-gradient(135deg, var(--cyan), var(--indigo));
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all .2s;
+            font-family: 'Syne', sans-serif;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(6,182,212,0.3);
+        }
+
+        .btn-secondary {
+            background: var(--elevated);
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--border2);
+            box-shadow: none;
+        }
+
+        .btn-full {
+            width: 100%;
+        }
+
+        .option-input-group {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .option-input {
+            flex: 1;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .success-message {
+            background: rgba(34,197,94,0.1);
+            border: 1px solid rgba(34,197,94,0.2);
+            border-radius: 10px;
+            padding: 14px;
+            color: #86efac;
+            text-align: center;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .olympiad-list {
+            margin-top: 32px;
+        }
+
+        .olympiad-item {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .olympiad-info {
+            flex: 1;
+        }
+
+        .olympiad-name {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .olympiad-meta {
+            font-size: 0.75rem;
+            color: var(--muted);
+        }
+
+        .olympiad-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            padding: 8px 12px;
+            background: var(--elevated);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all .2s;
+        }
+
+        .action-btn:hover {
+            border-color: var(--border2);
+        }
+
+        .action-btn.delete {
+            background: rgba(239,68,68,0.1);
+            border-color: rgba(239,68,68,0.2);
+            color: #fca5a5;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <div class="top-bar-logo">DOPPI ADMIN</div>
+        <div style="display: flex; gap: 10px; align-items: center;">
+            <span style="padding: 6px 12px; background: rgba(167,139,250,0.1); border: 1px solid rgba(167,139,250,0.2); border-radius: 8px; font-size: 0.75rem; color: var(--purple); font-weight: 600;">
+                <span id="userRole">Loading...</span>
+            </span>
+            <a href="/" class="back-btn">← Back to Olympiads</a>
+        </div>
+    </div>
+
+    <div class="page">
+        <div class="hero">
+            <h1 class="hero-title">
+                <span class="gradient">Create Olympiad</span>
+            </h1>
+            <p class="hero-subtitle">Set up a new olympiad competition with prizes and questions</p>
+        </div>
+
+        <div class="success-message" id="successMessage">
+            ✅ Olympiad created successfully!
+        </div>
+
+        <form id="olympiadForm">
+            <!-- Basic Info -->
+            <div class="form-card">
+                <div class="form-section-title">
+                    📋 Basic Information
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">OLYMPIAD NAME *</label>
+                    <input type="text" class="form-input" id="name" required placeholder="e.g., International Physics Challenge 2026">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">SUBJECT *</label>
+                        <select class="form-select" id="subject" required>
+                            <option value="">Select subject</option>
+                            <option value="mathematics">Mathematics 📐</option>
+                            <option value="physics">Physics ⚡</option>
+                            <option value="chemistry">Chemistry 🧪</option>
+                            <option value="biology">Biology 🧬</option>
+                            <option value="english">English 🌍</option>
+                            <option value="history">History 📚</option>
+                            <option value="geography">Geography 🗺️</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">STATUS *</label>
+                        <select class="form-select" id="status" required>
+                            <option value="upcoming">⏰ Upcoming</option>
+                            <option value="live">🔴 Live</option>
+                            <option value="completed">✅ Completed</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">DESCRIPTION</label>
+                    <textarea class="form-textarea" id="description" placeholder="Describe the olympiad, its goals, and what participants can expect..."></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">START DATE *</label>
+                        <input type="datetime-local" class="form-input" id="start_date" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">END DATE *</label>
+                        <input type="datetime-local" class="form-input" id="end_date" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">MAX PARTICIPANTS (0 = unlimited)</label>
+                    <input type="number" class="form-input" id="max_participants" min="0" value="0">
+                </div>
+            </div>
+
+            <!-- Prizes -->
+            <div class="form-card">
+                <div class="form-section-title">
+                    🏆 Prizes
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">🥇 FIRST PLACE PRIZE</label>
+                    <input type="text" class="form-input" id="prize_first" placeholder="e.g., $1000 + Trophy">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">🥈 SECOND PLACE PRIZE</label>
+                    <input type="text" class="form-input" id="prize_second" placeholder="e.g., $500 + Medal">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">🥉 THIRD PLACE PRIZE</label>
+                    <input type="text" class="form-input" id="prize_third" placeholder="e.g., $250 + Certificate">
+                </div>
+            </div>
+
+            <!-- Questions -->
+            <div class="form-card">
+                <div class="form-section-title">
+                    ❓ Questions
+                </div>
+
+                <div id="questionsContainer"></div>
+
+                <button type="button" class="btn btn-secondary btn-full" onclick="addQuestion()">
+                    + Add Question
+                </button>
+            </div>
+
+            <!-- Submit -->
+            <button type="submit" class="btn btn-full" style="margin-bottom: 20px;">
+                🚀 Create Olympiad
+            </button>
+        </form>
+
+        <!-- Existing Olympiads -->
+        <div class="form-card">
+            <div class="form-section-title">
+                📚 Existing Olympiads
+            </div>
+            <div class="olympiad-list" id="olympiadList">
+                <div style="text-align: center; color: var(--muted); padding: 20px;">Loading...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let questionCount = 0;
+        let currentUser = null;
+
+        // Check if user is admin
+        async function checkAdminAccess() {
+            try {
+                const response = await fetch('/api/auth/me');
+                const data = await response.json();
+                
+                if (!data.authenticated || !data.is_admin) {
+                    alert('❌ Access Denied!\n\nOnly Manager, HeadAdmin, and Owner can access this panel.');
+                    window.location.href = '/';
+                    return false;
+                }
+                
+                currentUser = data;
+                document.getElementById('userRole').textContent = data.role;
+                return true;
+            } catch (error) {
+                alert('Authentication error');
+                window.location.href = '/';
+                return false;
+            }
+        }
+
+        function addQuestion() {
+            questionCount++;
+            const container = document.getElementById('questionsContainer');
+            
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            card.id = `question-${questionCount}`;
+            
+            card.innerHTML = `
+                <div class="question-header">
+                    <div class="question-number">Question ${questionCount}</div>
+                    <button type="button" class="remove-btn" onclick="removeQuestion(${questionCount})">Remove</button>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">QUESTION TEXT *</label>
+                    <textarea class="form-textarea" data-question-id="${questionCount}" data-field="text" required style="min-height: 80px;" placeholder="Enter your question here..."></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">TYPE *</label>
+                        <select class="form-select" data-question-id="${questionCount}" data-field="type" onchange="updateQuestionType(${questionCount}, this.value)">
+                            <option value="multiple_choice">Multiple Choice</option>
+                            <option value="true_false">True/False</option>
+                            <option value="text">Text Answer</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">POINTS *</label>
+                        <input type="number" class="form-input" data-question-id="${questionCount}" data-field="points" min="1" value="10">
+                    </div>
+                </div>
+
+                <div id="options-${questionCount}" class="form-group">
+                    <label class="form-label">OPTIONS</label>
+                    <div class="option-input-group">
+                        <input type="text" class="form-input option-input" data-question-id="${questionCount}" data-option="0" placeholder="Option A">
+                    </div>
+                    <div class="option-input-group">
+                        <input type="text" class="form-input option-input" data-question-id="${questionCount}" data-option="1" placeholder="Option B">
+                    </div>
+                    <div class="option-input-group">
+                        <input type="text" class="form-input option-input" data-question-id="${questionCount}" data-option="2" placeholder="Option C">
+                    </div>
+                    <div class="option-input-group">
+                        <input type="text" class="form-input option-input" data-question-id="${questionCount}" data-option="3" placeholder="Option D">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">CORRECT ANSWER *</label>
+                    <input type="text" class="form-input" data-question-id="${questionCount}" data-field="correct_answer" required placeholder="Enter the correct answer">
+                </div>
+            `;
+            
+            container.appendChild(card);
+        }
+
+        function removeQuestion(id) {
+            const card = document.getElementById(`question-${id}`);
+            if (card) {
+                card.remove();
+            }
+        }
+
+        function updateQuestionType(id, type) {
+            const optionsContainer = document.getElementById(`options-${id}`);
+            
+            if (type === 'multiple_choice') {
+                optionsContainer.style.display = 'block';
+            } else {
+                optionsContainer.style.display = 'none';
+            }
+        }
+
+        document.getElementById('olympiadForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = {
+                name: document.getElementById('name').value,
+                subject: document.getElementById('subject').value,
+                description: document.getElementById('description').value,
+                start_date: document.getElementById('start_date').value,
+                end_date: document.getElementById('end_date').value,
+                prize_first: document.getElementById('prize_first').value,
+                prize_second: document.getElementById('prize_second').value,
+                prize_third: document.getElementById('prize_third').value,
+                max_participants: parseInt(document.getElementById('max_participants').value) || 0,
+                status: document.getElementById('status').value,
+                questions: []
+            };
+
+            // Collect questions
+            const questionCards = document.querySelectorAll('.question-card');
+            questionCards.forEach(card => {
+                const questionId = card.id.split('-')[1];
+                
+                const text = card.querySelector(`[data-question-id="${questionId}"][data-field="text"]`).value;
+                const type = card.querySelector(`[data-question-id="${questionId}"][data-field="type"]`).value;
+                const points = parseInt(card.querySelector(`[data-question-id="${questionId}"][data-field="points"]`).value);
+                const correct_answer = card.querySelector(`[data-question-id="${questionId}"][data-field="correct_answer"]`).value;
+                
+                const options = [];
+                if (type === 'multiple_choice') {
+                    card.querySelectorAll(`[data-question-id="${questionId}"][data-option]`).forEach(input => {
+                        if (input.value.trim()) {
+                            options.push(input.value.trim());
+                        }
+                    });
+                }
+                
+                formData.questions.push({
+                    text,
+                    type,
+                    points,
+                    options,
+                    correct_answer
+                });
+            });
+
+            try {
+                const response = await fetch('/api/olympiads', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+
+                if (response.ok) {
+                    document.getElementById('successMessage').style.display = 'block';
+                    document.getElementById('olympiadForm').reset();
+                    document.getElementById('questionsContainer').innerHTML = '';
+                    questionCount = 0;
+                    
+                    setTimeout(() => {
+                        document.getElementById('successMessage').style.display = 'none';
+                    }, 3000);
+                    
+                    loadOlympiads();
+                } else {
+                    alert('Error creating olympiad');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error creating olympiad');
+            }
+        });
+
+        async function loadOlympiads() {
+            try {
+                const response = await fetch('/api/olympiads');
+                const olympiads = await response.json();
+                
+                const list = document.getElementById('olympiadList');
+                list.innerHTML = '';
+                
+                if (olympiads.length === 0) {
+                    list.innerHTML = '<div style="text-align: center; color: var(--muted); padding: 20px;">No olympiads created yet</div>';
+                    return;
+                }
+                
+                olympiads.forEach(o => {
+                    const item = document.createElement('div');
+                    item.className = 'olympiad-item';
+                    item.innerHTML = `
+                        <div class="olympiad-info">
+                            <div class="olympiad-name">${o.name}</div>
+                            <div class="olympiad-meta">
+                                ${o.subject} • ${o.status} • ${o.participants_count} participants
+                            </div>
+                        </div>
+                        <div class="olympiad-actions">
+                            <button class="action-btn" onclick="updateStatus(${o.id}, '${o.status === 'live' ? 'completed' : 'live'}')">
+                                ${o.status === 'live' ? '✅ Complete' : '🔴 Go Live'}
+                            </button>
+                            <button class="action-btn delete" onclick="deleteOlympiad(${o.id})">
+                                🗑️ Delete
+                            </button>
+                        </div>
+                    `;
+                    list.appendChild(item);
+                });
+            } catch (error) {
+                console.error('Error loading olympiads:', error);
+            }
+        }
+
+        async function updateStatus(id, status) {
+            try {
+                await fetch(`/api/olympiads/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status })
+                });
+                
+                loadOlympiads();
+            } catch (error) {
+                console.error('Error updating status:', error);
+            }
+        }
+
+        async function deleteOlympiad(id) {
+            if (!confirm('Are you sure you want to delete this olympiad?')) {
+                return;
+            }
+            
+            try {
+                await fetch(`/api/olympiads/${id}`, {
+                    method: 'DELETE'
+                });
+                
+                loadOlympiads();
+            } catch (error) {
+                console.error('Error deleting olympiad:', error);
+            }
+        }
+
+        // Initial load
+        checkAdminAccess().then(isAdmin => {
+            if (isAdmin) {
+                loadOlympiads();
+                addQuestion();
+            }
+        });
+    </script>
+</body>
+</html>

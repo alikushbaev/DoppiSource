@@ -1,0 +1,1070 @@
+{% include 'header.html' %}
+            <p>&nbsp;</p>
+            <p>&nbsp;</p>
+            <p>&nbsp;</p>
+            <p>&nbsp;</p>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Golden Maze Challenge</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 50%, #1a1a1a 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+            font-variant-numeric: oldstyle-nums;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(218, 165, 32, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 215, 0, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(184, 134, 11, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #ffd700;
+            font-size: 3.5em;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.5), 2px 2px 4px rgba(0,0,0,0.5);
+            font-weight: 900;
+        }
+
+        .header p {
+            color: #d4af37;
+            font-size: 1.2em;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .game-card {
+            background: linear-gradient(135deg, rgba(30, 30, 30, 0.95) 0%, rgba(40, 40, 40, 0.95) 100%);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            border: 2px solid rgba(218, 165, 32, 0.3);
+            box-shadow: 
+                0 8px 32px rgba(0,0,0,0.5),
+                inset 0 1px 0 rgba(255, 215, 0, 0.1),
+                0 0 40px rgba(218, 165, 32, 0.2);
+        }
+
+        /* Mode Selection */
+        .mode-selection {
+            text-align: center;
+            padding: 40px 0;
+        }
+
+        .mode-selection h2 {
+            color: #ffd700;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.4);
+        }
+
+        .mode-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .mode-btn {
+            padding: 40px 30px;
+            font-size: 1.5em;
+            font-weight: bold;
+            border: 3px solid rgba(218, 165, 32, 0.5);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, rgba(218, 165, 32, 0.2) 0%, rgba(184, 134, 11, 0.2) 100%);
+            color: #ffd700;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mode-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 215, 0, 0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .mode-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .mode-btn:hover {
+            transform: scale(1.05);
+            border-color: #ffd700;
+            box-shadow: 0 6px 25px rgba(255, 215, 0, 0.4);
+        }
+
+        .mode-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .mode-desc {
+            font-size: 0.6em;
+            color: #d4af37;
+            margin-top: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Difficulty Selection */
+        .difficulty-selection {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .difficulty-selection h3 {
+            color: #ffd700;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.4);
+        }
+
+        .difficulty-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .difficulty-btn {
+            padding: 20px;
+            font-size: 1.2em;
+            font-weight: bold;
+            border: 2px solid;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(218, 165, 32, 0.15);
+        }
+
+        .difficulty-btn.easy {
+            border-color: #4ade80;
+            color: #4ade80;
+        }
+
+        .difficulty-btn.medium {
+            border-color: #fbbf24;
+            color: #fbbf24;
+        }
+
+        .difficulty-btn.hard {
+            border-color: #f97316;
+            color: #f97316;
+        }
+
+        .difficulty-btn.expert {
+            border-color: #ef4444;
+            color: #ef4444;
+        }
+
+        .difficulty-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 20px currentColor;
+        }
+
+        .difficulty-info {
+            font-size: 0.7em;
+            opacity: 0.8;
+            margin-top: 5px;
+        }
+
+        /* Game Area */
+        .game-area {
+            text-align: center;
+        }
+
+        .stats-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-item {
+            background: linear-gradient(135deg, rgba(218, 165, 32, 0.2) 0%, rgba(184, 134, 11, 0.2) 100%);
+            padding: 15px;
+            border-radius: 15px;
+            border: 2px solid rgba(218, 165, 32, 0.4);
+        }
+
+        .stat-label {
+            color: #d4af37;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-value {
+            color: #ffd700;
+            font-size: 1.8em;
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+
+        .maze-container {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px auto;
+            display: inline-block;
+            border: 2px solid rgba(218, 165, 32, 0.3);
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.5);
+            max-width: 100%;
+            overflow: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .maze {
+            display: grid;
+            gap: 2px;
+            background: rgba(218, 165, 32, 0.2);
+            padding: 2px;
+            border-radius: 10px;
+            width: fit-content;
+            margin: 0 auto;
+        }
+
+        .cell {
+            width: 40px;
+            height: 40px;
+            background: #2a2a2a;
+            border: 1px solid rgba(218, 165, 32, 0.2);
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .cell.wall {
+            background: linear-gradient(135deg, #1a1a1a 0%, #0a0a0a 100%);
+            border-color: rgba(0, 0, 0, 0.5);
+            box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.8);
+        }
+
+        .cell.path {
+            background: linear-gradient(135deg, #3a3a3a 0%, #2a2a2a 100%);
+        }
+
+        .cell.start {
+            background: linear-gradient(135deg, #4ade80 0%, #22c55e 100%);
+            box-shadow: 0 0 15px rgba(74, 222, 128, 0.6);
+        }
+
+        .cell.finish {
+            background: linear-gradient(135deg, #ffd700 0%, #daa520 100%);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.8);
+            animation: pulse-gold 2s infinite;
+        }
+
+        @keyframes pulse-gold {
+            0%, 100% { box-shadow: 0 0 20px rgba(255, 215, 0, 0.6); }
+            50% { box-shadow: 0 0 30px rgba(255, 215, 0, 1); }
+        }
+
+        .cell.player {
+            background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+            box-shadow: 0 0 20px rgba(96, 165, 250, 0.8);
+            border-radius: 50%;
+        }
+
+        .cell.ai {
+            background: linear-gradient(135deg, #f87171 0%, #ef4444 100%);
+            box-shadow: 0 0 20px rgba(248, 113, 113, 0.8);
+            border-radius: 50%;
+        }
+
+        .cell.visited {
+            background: rgba(96, 165, 250, 0.2);
+        }
+
+        .cell.ai-visited {
+            background: rgba(248, 113, 113, 0.2);
+        }
+
+        .controls {
+            margin-top: 25px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            font-size: 1.1em;
+            font-weight: bold;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ffd700 0%, #daa520 100%);
+            color: #1a1a1a;
+            box-shadow: 0 4px 15px rgba(218, 165, 32, 0.4);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #ffed4e 0%, #ffd700 100%);
+            box-shadow: 0 6px 20px rgba(255, 215, 0, 0.6);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: rgba(218, 165, 32, 0.3);
+            border: 2px solid rgba(218, 165, 32, 0.5);
+            color: #ffd700;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(218, 165, 32, 0.4);
+            border-color: #ffd700;
+            transform: translateY(-2px);
+        }
+
+        .message {
+            color: #ffd700;
+            font-size: 1.5em;
+            font-weight: bold;
+            margin: 20px 0;
+            min-height: 40px;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+
+        .winner-message {
+            font-size: 2em;
+            animation: glow 1s infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 10px #ffd700, 0 0 20px #ffd700; }
+            to { text-shadow: 0 0 20px #ffd700, 0 0 30px #ffd700, 0 0 40px #ffed4e; }
+        }
+
+        .instructions {
+            background: linear-gradient(135deg, rgba(218, 165, 32, 0.1) 0%, rgba(184, 134, 11, 0.1) 100%);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 1px solid rgba(218, 165, 32, 0.3);
+        }
+
+        .instructions h3 {
+            color: #ffd700;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+        }
+
+        .instructions p {
+            color: #d4af37;
+            margin: 8px 0;
+            line-height: 1.6;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Touch Controls */
+        .touch-controls {
+            display: none;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            max-width: 300px;
+            margin: 20px auto;
+        }
+
+        .touch-btn {
+            padding: 20px;
+            font-size: 2em;
+            background: linear-gradient(135deg, rgba(218, 165, 32, 0.3) 0%, rgba(184, 134, 11, 0.3) 100%);
+            border: 2px solid rgba(218, 165, 32, 0.5);
+            border-radius: 15px;
+            color: #ffd700;
+            cursor: pointer;
+            user-select: none;
+            touch-action: manipulation;
+            transition: all 0.1s ease;
+        }
+
+        .touch-btn:active {
+            transform: scale(0.95);
+            background: linear-gradient(135deg, rgba(218, 165, 32, 0.5) 0%, rgba(184, 134, 11, 0.5) 100%);
+        }
+
+        .touch-btn.empty {
+            background: transparent;
+            border: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .header p {
+                font-size: 1em;
+            }
+
+            .game-card {
+                padding: 15px;
+            }
+
+            .mode-btn {
+                padding: 30px 20px;
+                font-size: 1.2em;
+            }
+
+            .mode-icon {
+                font-size: 2em;
+            }
+
+            .mode-buttons {
+                grid-template-columns: 1fr;
+            }
+
+            .difficulty-buttons {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .maze-container {
+                padding: 10px;
+                max-width: 100vw;
+                overflow-x: auto;
+                overflow-y: auto;
+                max-height: 60vh;
+            }
+
+            .cell {
+                width: 25px;
+                height: 25px;
+            }
+
+            .message {
+                font-size: 1.2em;
+            }
+
+            .touch-controls {
+                display: grid;
+            }
+
+            .instructions {
+                padding: 15px;
+            }
+
+            .instructions h3 {
+                font-size: 1.1em;
+            }
+
+            .instructions p {
+                font-size: 0.9em;
+            }
+
+            .stat-label {
+                font-size: 0.8em;
+            }
+
+            .stat-value {
+                font-size: 1.5em;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .cell {
+                width: 20px;
+                height: 20px;
+            }
+
+            .mode-btn {
+                padding: 25px 15px;
+                font-size: 1.1em;
+            }
+
+            .difficulty-btn {
+                padding: 15px;
+                font-size: 1em;
+            }
+
+            .btn {
+                padding: 12px 20px;
+                font-size: 1em;
+            }
+
+            .stats-panel {
+                gap: 10px;
+            }
+
+            .stat-item {
+                padding: 10px;
+            }
+
+            .maze-container {
+                max-height: 50vh;
+            }
+        }
+
+        /* Для очень маленьких экранов и больших лабиринтов */
+        @media (max-width: 380px) {
+            .cell {
+                width: 15px;
+                height: 15px;
+            }
+
+            .header h1 {
+                font-size: 1.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏆 Golden Maze Challenge</h1>
+            <p>Navigate through the labyrinth!</p>
+        </div>
+
+        <div class="game-card">
+            <!-- Mode Selection Screen -->
+            <div id="modeSelection" class="mode-selection">
+                <h2>Choose Your Challenge</h2>
+                <div class="mode-buttons">
+                    <button class="mode-btn" onclick="selectMode('solo')">
+                        <span class="mode-icon">🧑</span>
+                        <div style="position: relative; z-index: 1;">
+                            <div>SOLO</div>
+                            <div class="mode-desc">Race against the clock</div>
+                        </div>
+                    </button>
+                    <button class="mode-btn" onclick="selectMode('ai')">
+                        <span class="mode-icon">🤖</span>
+                        <div style="position: relative; z-index: 1;">
+                            <div>VS AI</div>
+                            <div class="mode-desc">Compete with AI opponent</div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Difficulty Selection Screen -->
+            <div id="difficultySelection" class="difficulty-selection hidden">
+                <h3>Select Difficulty</h3>
+                <div class="difficulty-buttons">
+                    <button class="difficulty-btn easy" onclick="selectDifficulty('easy')">
+                        Easy
+                        <div class="difficulty-info">10×10 Maze</div>
+                    </button>
+                    <button class="difficulty-btn medium" onclick="selectDifficulty('medium')">
+                        Medium
+                        <div class="difficulty-info">15×15 Maze</div>
+                    </button>
+                    <button class="difficulty-btn hard" onclick="selectDifficulty('hard')">
+                        Hard
+                        <div class="difficulty-info">20×20 Maze</div>
+                    </button>
+                    <button class="difficulty-btn expert" onclick="selectDifficulty('expert')">
+                        Expert
+                        <div class="difficulty-info">25×25 Maze</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Game Area -->
+            <div id="gameArea" class="game-area hidden">
+                <div class="stats-panel" id="statsPanel"></div>
+                
+                <div class="message" id="message">Use arrow keys to move!</div>
+
+                <div class="maze-container">
+                    <div class="maze" id="maze"></div>
+                </div>
+
+                <div class="touch-controls" id="touchControls">
+                    <div class="touch-btn empty"></div>
+                    <div class="touch-btn" ontouchstart="handleTouch(event, 0, -1)" onmousedown="handleTouch(event, 0, -1)">⬆️</div>
+                    <div class="touch-btn empty"></div>
+                    <div class="touch-btn" ontouchstart="handleTouch(event, -1, 0)" onmousedown="handleTouch(event, -1, 0)">⬅️</div>
+                    <div class="touch-btn empty"></div>
+                    <div class="touch-btn" ontouchstart="handleTouch(event, 1, 0)" onmousedown="handleTouch(event, 1, 0)">➡️</div>
+                    <div class="touch-btn empty"></div>
+                    <div class="touch-btn" ontouchstart="handleTouch(event, 0, 1)" onmousedown="handleTouch(event, 0, 1)">⬇️</div>
+                    <div class="touch-btn empty"></div>
+                </div>
+
+                <div class="controls">
+                    <button class="btn btn-secondary" onclick="backToMenu()">Main Menu</button>
+                    <button class="btn btn-primary" onclick="restartGame()">New Maze</button>
+                </div>
+
+                <div class="instructions">
+                    <h3>Controls:</h3>
+                    <p id="controlsText">🎮 Use <strong>Arrow Keys</strong> or <strong>WASD</strong> to move</p>
+                    <p>🎯 Reach the golden finish before the AI (in VS mode)</p>
+                    <p>⏱️ Complete as fast as possible (in Solo mode)</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let gameMode = null; // 'solo' or 'ai'
+        let difficulty = null;
+        let maze = [];
+        let mazeSize = 10;
+        let playerPos = { x: 0, y: 0 };
+        let aiPos = { x: 0, y: 0 };
+        let finishPos = { x: 0, y: 0 };
+        let gameActive = false;
+        let startTime = 0;
+        let playerMoves = 0;
+        let aiMoves = 0;
+        let aiInterval = null;
+        let visitedCells = new Set();
+        let aiVisitedCells = new Set();
+
+        const difficulties = {
+            easy: { size: 10, aiSpeed: 800 },
+            medium: { size: 15, aiSpeed: 600 },
+            hard: { size: 20, aiSpeed: 400 },
+            expert: { size: 25, aiSpeed: 300 }
+        };
+
+        function selectMode(mode) {
+            gameMode = mode;
+            document.getElementById('modeSelection').classList.add('hidden');
+            document.getElementById('difficultySelection').classList.remove('hidden');
+        }
+
+        function selectDifficulty(diff) {
+            difficulty = diff;
+            mazeSize = difficulties[diff].size;
+            document.getElementById('difficultySelection').classList.add('hidden');
+            document.getElementById('gameArea').classList.remove('hidden');
+            initGame();
+        }
+
+        function initGame() {
+            generateMaze();
+            renderMaze();
+            updateStats();
+            gameActive = true;
+            startTime = Date.now();
+            playerMoves = 0;
+            aiMoves = 0;
+            visitedCells.clear();
+            aiVisitedCells.clear();
+
+            // Обновляем инструкции для мобильных
+            if (window.innerWidth <= 768) {
+                document.getElementById('controlsText').innerHTML = '📱 Use <strong>Touch Buttons</strong> below to move';
+            }
+
+            if (gameMode === 'ai') {
+                startAI();
+            }
+
+            document.getElementById('message').textContent = 'Go! Reach the golden finish!';
+        }
+
+        function generateMaze() {
+            // Initialize maze with walls
+            maze = Array(mazeSize).fill().map(() => Array(mazeSize).fill(1));
+
+            // Recursive backtracking maze generation
+            function carve(x, y) {
+                maze[y][x] = 0;
+                const directions = [
+                    [0, -2], [2, 0], [0, 2], [-2, 0]
+                ].sort(() => Math.random() - 0.5);
+
+                for (let [dx, dy] of directions) {
+                    const nx = x + dx;
+                    const ny = y + dy;
+                    
+                    if (nx >= 0 && nx < mazeSize && ny >= 0 && ny < mazeSize && maze[ny][nx] === 1) {
+                        maze[y + dy/2][x + dx/2] = 0;
+                        carve(nx, ny);
+                    }
+                }
+            }
+
+            carve(0, 0);
+
+            // Set start and finish positions
+            playerPos = { x: 0, y: 0 };
+            aiPos = { x: 0, y: 0 };
+            
+            // Find a valid finish position (path cell far from start)
+            let maxDist = 0;
+            let bestFinish = { x: mazeSize - 1, y: mazeSize - 1 };
+            
+            for (let y = 0; y < mazeSize; y++) {
+                for (let x = 0; x < mazeSize; x++) {
+                    if (maze[y][x] === 0) {
+                        const dist = Math.abs(x - 0) + Math.abs(y - 0);
+                        if (dist > maxDist) {
+                            maxDist = dist;
+                            bestFinish = { x, y };
+                        }
+                    }
+                }
+            }
+            
+            finishPos = bestFinish;
+            
+            // Ensure start and finish are paths
+            maze[0][0] = 0;
+            maze[finishPos.y][finishPos.x] = 0;
+            
+            // Make sure there's a path to finish by creating corridors if needed
+            let currentX = 0;
+            let currentY = 0;
+            
+            while (currentX !== finishPos.x || currentY !== finishPos.y) {
+                maze[currentY][currentX] = 0;
+                
+                if (currentX < finishPos.x) {
+                    currentX++;
+                } else if (currentX > finishPos.x) {
+                    currentX--;
+                } else if (currentY < finishPos.y) {
+                    currentY++;
+                } else if (currentY > finishPos.y) {
+                    currentY--;
+                }
+                
+                maze[currentY][currentX] = 0;
+            }
+        }
+
+        function renderMaze() {
+            const mazeEl = document.getElementById('maze');
+            mazeEl.innerHTML = '';
+            mazeEl.style.gridTemplateColumns = `repeat(${mazeSize}, 1fr)`;
+
+            // Адаптивный размер клеток в зависимости от размера лабиринта
+            let cellSize;
+            if (window.innerWidth <= 480) {
+                if (mazeSize <= 10) cellSize = '25px';
+                else if (mazeSize <= 15) cellSize = '20px';
+                else if (mazeSize <= 20) cellSize = '15px';
+                else cellSize = '12px';
+            } else if (window.innerWidth <= 768) {
+                if (mazeSize <= 10) cellSize = '30px';
+                else if (mazeSize <= 15) cellSize = '25px';
+                else if (mazeSize <= 20) cellSize = '20px';
+                else cellSize = '15px';
+            } else {
+                if (mazeSize <= 15) cellSize = '40px';
+                else if (mazeSize <= 20) cellSize = '30px';
+                else cellSize = '25px';
+            }
+
+            for (let y = 0; y < mazeSize; y++) {
+                for (let x = 0; x < mazeSize; x++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.id = `cell-${x}-${y}`;
+                    cell.style.width = cellSize;
+                    cell.style.height = cellSize;
+
+                    // Финиш всегда путь, не стена
+                    const isFinish = (x === finishPos.x && y === finishPos.y);
+                    
+                    if (maze[y][x] === 1 && !isFinish) {
+                        cell.classList.add('wall');
+                    } else {
+                        cell.classList.add('path');
+                    }
+
+                    if (x === playerPos.x && y === playerPos.y) {
+                        cell.classList.add('player');
+                    }
+                    if (gameMode === 'ai' && x === aiPos.x && y === aiPos.y) {
+                        cell.classList.add('ai');
+                    }
+                    if (isFinish) {
+                        cell.classList.add('finish');
+                    }
+
+                    mazeEl.appendChild(cell);
+                }
+            }
+        }
+
+        function updateCell(x, y) {
+            const cell = document.getElementById(`cell-${x}-${y}`);
+            if (!cell) return;
+
+            cell.className = 'cell';
+            
+            // Финиш всегда путь, не стена
+            const isFinish = (x === finishPos.x && y === finishPos.y);
+            
+            if (maze[y][x] === 1 && !isFinish) {
+                cell.classList.add('wall');
+            } else {
+                cell.classList.add('path');
+            }
+
+            const cellKey = `${x}-${y}`;
+            if (visitedCells.has(cellKey)) {
+                cell.classList.add('visited');
+            }
+            if (aiVisitedCells.has(cellKey)) {
+                cell.classList.add('ai-visited');
+            }
+
+            if (x === playerPos.x && y === playerPos.y) {
+                cell.classList.add('player');
+            }
+            if (gameMode === 'ai' && x === aiPos.x && y === aiPos.y) {
+                cell.classList.add('ai');
+            }
+            if (isFinish) {
+                cell.classList.add('finish');
+            }
+        }
+
+        // Touch controls handler
+        function handleTouch(event, dx, dy) {
+            event.preventDefault();
+            movePlayer(dx, dy);
+        }
+
+        function movePlayer(dx, dy) {
+            if (!gameActive) return;
+
+            const newX = playerPos.x + dx;
+            const newY = playerPos.y + dy;
+
+            // Проверяем что новая позиция в границах лабиринта и это путь (не стена)
+            if (newX >= 0 && newX < mazeSize && newY >= 0 && newY < mazeSize && maze[newY][newX] === 0) {
+                updateCell(playerPos.x, playerPos.y);
+                visitedCells.add(`${playerPos.x}-${playerPos.y}`);
+                
+                playerPos.x = newX;
+                playerPos.y = newY;
+                playerMoves++;
+                
+                updateCell(newX, newY);
+                updateStats();
+
+                // Проверяем победу
+                if (newX === finishPos.x && newY === finishPos.y) {
+                    winGame('player');
+                }
+            }
+        }
+
+        function startAI() {
+            aiInterval = setInterval(() => {
+                if (!gameActive) {
+                    clearInterval(aiInterval);
+                    return;
+                }
+                moveAI();
+            }, difficulties[difficulty].aiSpeed);
+        }
+
+        function moveAI() {
+            // Simple AI: move towards finish with some randomness
+            const possibleMoves = [];
+            const directions = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+
+            for (let [dx, dy] of directions) {
+                const newX = aiPos.x + dx;
+                const newY = aiPos.y + dy;
+
+                if (newX >= 0 && newX < mazeSize && newY >= 0 && newY < mazeSize && maze[newY][newX] === 0) {
+                    const distToFinish = Math.abs(finishPos.x - newX) + Math.abs(finishPos.y - newY);
+                    possibleMoves.push({ dx, dy, dist: distToFinish });
+                }
+            }
+
+            if (possibleMoves.length > 0) {
+                // 70% chance to move towards finish, 30% random
+                let move;
+                if (Math.random() < 0.7) {
+                    possibleMoves.sort((a, b) => a.dist - b.dist);
+                    move = possibleMoves[0];
+                } else {
+                    move = possibleMoves[Math.floor(Math.random() * possibleMoves.length)];
+                }
+
+                updateCell(aiPos.x, aiPos.y);
+                aiVisitedCells.add(`${aiPos.x}-${aiPos.y}`);
+                
+                aiPos.x += move.dx;
+                aiPos.y += move.dy;
+                aiMoves++;
+                
+                updateCell(aiPos.x, aiPos.y);
+                updateStats();
+
+                if (aiPos.x === finishPos.x && aiPos.y === finishPos.y) {
+                    winGame('ai');
+                }
+            }
+        }
+
+        function winGame(winner) {
+            gameActive = false;
+            if (aiInterval) clearInterval(aiInterval);
+
+            const elapsedTime = ((Date.now() - startTime) / 1000).toFixed(1);
+            const messageEl = document.getElementById('message');
+
+            if (winner === 'player') {
+                if (gameMode === 'solo') {
+                    messageEl.innerHTML = `🎉 Victory! Time: ${elapsedTime}s | Moves: ${playerMoves}`;
+                } else {
+                    messageEl.innerHTML = `🏆 You Won! Time: ${elapsedTime}s | Your Moves: ${playerMoves} | AI Moves: ${aiMoves}`;
+                }
+                messageEl.className = 'message winner-message';
+            } else {
+                messageEl.innerHTML = `😔 AI Won! Time: ${elapsedTime}s | Your Moves: ${playerMoves} | AI Moves: ${aiMoves}`;
+                messageEl.className = 'message';
+                messageEl.style.color = '#f87171';
+            }
+        }
+
+        function updateStats() {
+            const statsPanel = document.getElementById('statsPanel');
+            const elapsedTime = gameActive ? ((Date.now() - startTime) / 1000).toFixed(1) : '0.0';
+
+            let statsHTML = `
+                <div class="stat-item">
+                    <div class="stat-label">Time</div>
+                    <div class="stat-value">${elapsedTime}s</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Your Moves</div>
+                    <div class="stat-value">${playerMoves}</div>
+                </div>
+            `;
+
+            if (gameMode === 'ai') {
+                statsHTML += `
+                    <div class="stat-item">
+                        <div class="stat-label">AI Moves</div>
+                        <div class="stat-value">${aiMoves}</div>
+                    </div>
+                `;
+            }
+
+            statsPanel.innerHTML = statsHTML;
+        }
+
+        function restartGame() {
+            if (aiInterval) clearInterval(aiInterval);
+            initGame();
+        }
+
+        function backToMenu() {
+            if (aiInterval) clearInterval(aiInterval);
+            gameActive = false;
+            document.getElementById('gameArea').classList.add('hidden');
+            document.getElementById('modeSelection').classList.remove('hidden');
+            document.getElementById('difficultySelection').classList.add('hidden');
+        }
+
+        // Keyboard controls
+        document.addEventListener('keydown', (e) => {
+            if (!gameActive) return;
+
+            switch(e.key) {
+                case 'ArrowUp':
+                case 'w':
+                case 'W':
+                    e.preventDefault();
+                    movePlayer(0, -1);
+                    break;
+                case 'ArrowDown':
+                case 's':
+                case 'S':
+                    e.preventDefault();
+                    movePlayer(0, 1);
+                    break;
+                case 'ArrowLeft':
+                case 'a':
+                case 'A':
+                    e.preventDefault();
+                    movePlayer(-1, 0);
+                    break;
+                case 'ArrowRight':
+                case 'd':
+                case 'D':
+                    e.preventDefault();
+                    movePlayer(1, 0);
+                    break;
+            }
+        });
+
+        // Update timer
+        setInterval(() => {
+            if (gameActive) {
+                updateStats();
+            }
+        }, 100);
+    </script>
+</body>
+</html>

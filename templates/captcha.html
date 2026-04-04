@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Verification</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --primary-light: #818cf8;
+            --success: #10b981;
+            --bg-main: #0a0f1e;
+            --bg-card: #151b2e;
+            --bg-card-hover: #1a2139;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border: #1e293b;
+            --border-hover: #334155;
+            --shadow-color: rgba(0, 0, 0, 0.7);
+        }
+
+        body {
+            font-family: 'DM Sans', -apple-system, sans-serif;
+            background: var(--bg-main);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background:
+                radial-gradient(circle at 20% 50%, rgba(99,102,241,0.12) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(168,85,247,0.12) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(59,130,246,0.08) 0%, transparent 50%);
+            animation: backgroundShift 20s ease infinite;
+            z-index: 0;
+        }
+
+        @keyframes backgroundShift {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.1) rotate(5deg); }
+        }
+
+        .particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+
+        .particle {
+            position: absolute;
+            width: 4px; height: 4px;
+            background: rgba(99,102,241,0.25);
+            border-radius: 50%;
+            animation: float 15s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) translateX(0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100vh) translateX(50px); opacity: 0; }
+        }
+
+        .verification-container {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            max-width: 480px;
+            width: 100%;
+            position: relative;
+            z-index: 2;
+            overflow: hidden;
+            box-shadow: 0 25px 70px var(--shadow-color), 0 0 0 1px rgba(99,102,241,0.15);
+            animation: containerAppear 0.6s cubic-bezier(0.34,1.56,0.64,1);
+        }
+
+        @keyframes containerAppear {
+            from { opacity: 0; transform: translateY(30px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .header {
+            padding: 32px 32px 24px;
+            border-bottom: 1px solid var(--border);
+            position: relative;
+            background: linear-gradient(180deg, rgba(99,102,241,0.03) 0%, transparent 100%);
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+        }
+
+        .logo { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+
+        .logo-icon {
+            width: 40px; height: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px;
+            box-shadow: 0 8px 20px rgba(99,102,241,0.4);
+        }
+
+        .logo-text {
+            font-family: 'Syne', sans-serif;
+            font-size: 20px; font-weight: 700;
+            background: linear-gradient(135deg, var(--text-primary), var(--primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: 28px; font-weight: 800;
+            margin-bottom: 8px; letter-spacing: -0.5px;
+        }
+
+        .header p { color: var(--text-secondary); font-size: 15px; line-height: 1.6; }
+
+        .content { padding: 32px; }
+
+        .checkpoint-box {
+            background: rgba(99,102,241,0.03);
+            border: 1px solid rgba(99,102,241,0.15);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            position: relative; overflow: hidden;
+        }
+
+        .checkpoint-box::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 4px; height: 100%;
+            background: linear-gradient(180deg, var(--primary), var(--primary-light));
+        }
+
+        .verification-btn {
+            width: 100%;
+            background: var(--bg-main);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex; align-items: center; gap: 16px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+            position: relative; overflow: hidden;
+        }
+
+        .verification-btn:hover:not(.checking):not(.verified) {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            background: var(--bg-card-hover);
+            box-shadow: 0 10px 30px rgba(99,102,241,0.25);
+        }
+
+        .verification-btn.checking { 
+            border-color: var(--primary); 
+            background: rgba(99,102,241,0.05); 
+            pointer-events: none; 
+        }
+        
+        .verification-btn.verified { 
+            border-color: var(--success); 
+            background: rgba(16,185,129,0.05); 
+            pointer-events: none; 
+        }
+
+        .checkbox-area {
+            width: 28px; height: 28px;
+            border: 2px solid var(--border-hover);
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.3s ease;
+            background: var(--bg-card);
+            flex-shrink: 0;
+        }
+
+        .verification-btn:hover:not(.checking):not(.verified) .checkbox-area { 
+            border-color: var(--primary); 
+        }
+
+        .verification-btn.verified .checkbox-area {
+            background: var(--success); border-color: var(--success);
+            animation: checkboxSuccess 0.5s cubic-bezier(0.34,1.56,0.64,1);
+        }
+
+        @keyframes checkboxSuccess {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        .checkmark { display: none; color: white; font-size: 18px; font-weight: bold; }
+        .verification-btn.verified .checkmark { 
+            display: block; 
+            animation: checkmarkPop 0.5s cubic-bezier(0.34,1.56,0.64,1); 
+        }
+
+        @keyframes checkmarkPop {
+            0% { transform: scale(0) rotate(-45deg); }
+            50% { transform: scale(1.3) rotate(5deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+
+        .spinner {
+            display: none;
+            width: 20px; height: 20px;
+            border: 3px solid rgba(99,102,241,0.2);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .verification-btn.checking .spinner { display: block; }
+
+        .verification-text { 
+            flex-grow: 1; 
+            font-size: 16px; 
+            font-weight: 500; 
+            user-select: none; 
+        }
+
+        .shield-icon { width: 24px; height: 24px; opacity: 0.3; flex-shrink: 0; }
+
+        .progress-bar {
+            height: 3px;
+            background: rgba(99,102,241,0.1);
+            border-radius: 2px; overflow: hidden;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .progress-bar.active { display: block; }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+            width: 0%; transition: width 0.3s ease;
+        }
+
+        .status-message {
+            padding: 16px; border-radius: 12px;
+            font-size: 14px; margin-bottom: 16px;
+            display: none;
+            animation: messageSlide 0.3s ease;
+        }
+
+        @keyframes messageSlide {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .status-message.checking {
+            background: rgba(99,102,241,0.08);
+            border: 1px solid rgba(99,102,241,0.25);
+            color: var(--primary-light);
+            display: flex; align-items: center; gap: 12px;
+        }
+
+        .status-message.success {
+            background: rgba(16,185,129,0.08);
+            border: 1px solid rgba(16,185,129,0.25);
+            color: var(--success);
+            display: flex; align-items: center; gap: 12px;
+        }
+
+        .info-grid {
+            display: grid; grid-template-columns: repeat(2, 1fr);
+            gap: 12px; margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+        }
+
+        .info-item { font-size: 13px; }
+        .info-label { color: var(--text-secondary); margin-bottom: 4px; }
+        .info-value { 
+            color: var(--text-primary); 
+            font-weight: 500; 
+            font-family: 'Monaco', monospace; 
+            font-size: 12px; 
+        }
+
+        .footer {
+            padding: 20px 32px;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-secondary);
+            background: rgba(0,0,0,0.2);
+        }
+
+        .footer-brand { 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            gap: 8px; 
+            margin-bottom: 8px; 
+        }
+        
+        .footer-brand svg { width: 16px; height: 16px; opacity: 0.5; }
+
+        .redirect-notice {
+            text-align: center; padding: 20px;
+            background: rgba(16,185,129,0.08);
+            border-radius: 12px; margin-top: 20px;
+            display: none;
+            animation: messageSlide 0.3s ease;
+            border: 1px solid rgba(16,185,129,0.2);
+        }
+
+        .redirect-notice.show { display: block; }
+
+        .redirect-notice .timer {
+            font-size: 32px; font-weight: 700;
+            color: var(--success); margin: 12px 0;
+            font-family: 'Syne', sans-serif;
+        }
+
+        .error-message {
+            background: rgba(239,68,68,0.08);
+            border: 1px solid rgba(239,68,68,0.25);
+            color: #f87171;
+            padding: 16px; border-radius: 12px;
+            font-size: 14px; margin-bottom: 16px;
+            display: none;
+            animation: messageSlide 0.3s ease;
+        }
+
+        .error-message.show { display: flex; align-items: center; gap: 12px; }
+
+        .lang-selector {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+
+        .lang-selector:hover {
+            border-color: var(--primary);
+            color: var(--primary-light);
+        }
+    </style>
+</head>
+<body>
+    <select class="lang-selector" id="langSelector">
+        <option value="en">English</option>
+        <option value="ru">Русский</option>
+        <option value="es">Español</option>
+        <option value="fr">Français</option>
+        <option value="de">Deutsch</option>
+        <option value="zh">中文</option>
+        <option value="ja">日本語</option>
+        <option value="ar">العربية</option>
+        <option value="pt">Português</option>
+        <option value="hi">हिन्दी</option>
+        <option value="uz">O'zbek</option>
+    </select>
+
+    <div class="particles" id="particles"></div>
+
+    <div class="verification-container">
+        <div class="header">
+            <div class="logo">
+                <div class="logo-icon">🛡️</div>
+                <div class="logo-text">ASecure</div>
+            </div>
+            <h1 data-i18n="title">Security Verification</h1>
+            <p data-i18n="subtitle">Confirm you are human to continue</p>
+        </div>
+
+        <div class="content">
+            <div class="checkpoint-box">
+                <div class="progress-bar" id="progressBar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+
+                <div class="error-message" id="errorMessage">
+                    ⚠️ <span id="errorText" data-i18n="error">Verification error. Try again.</span>
+                </div>
+                <div class="status-message" id="statusMessage"></div>
+
+                <button class="verification-btn" id="verifyBtn">
+                    <div class="checkbox-area">
+                        <span class="checkmark">✓</span>
+                    </div>
+                    <div class="spinner"></div>
+                    <div class="verification-text" data-i18n="button">I'm not a robot</div>
+                    <svg class="shield-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/>
+                    </svg>
+                </button>
+
+                <div class="redirect-notice" id="redirectNotice">
+                    <div data-i18n="verified">✓ Verification successful</div>
+                    <div class="timer" id="countdown">3</div>
+                    <div data-i18n="redirecting">Redirecting...</div>
+                </div>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-label" data-i18n="ip">IP Address</div>
+                    <div class="info-value" id="userIP">Detecting...</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label" data-i18n="browser">Browser</div>
+                    <div class="info-value" id="userBrowser">Detecting...</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <div class="footer-brand">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2L2 7v10c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-10-5z"/>
+                </svg>
+                <span data-i18n="protected">Protected by ASecurity</span>
+            </div>
+            <div data-i18n="priority">Your security is our priority</div>
+        </div>
+    </div>
+
+    <script>
+        // Translation dictionary
+        const translations = {
+            en: {
+                title: "Security Verification",
+                subtitle: "Confirm you are human to continue",
+                button: "I'm not a robot",
+                error: "Verification error. Try again.",
+                verified: "✓ Verification successful",
+                redirecting: "Redirecting...",
+                ip: "IP Address",
+                browser: "Browser",
+                protected: "Protected by ASecurity",
+                priority: "Your security is our priority",
+                check1: "🔍 Analyzing behavior",
+                check2: "🌐 Checking browser",
+                check3: "🖱️ Analyzing activity",
+                check4: "✓ Final verification"
+            },
+            ru: {
+                title: "Проверка безопасности",
+                subtitle: "Подтвердите, что вы человек для продолжения",
+                button: "Я не робот",
+                error: "Ошибка проверки. Попробуйте снова.",
+                verified: "✓ Проверка пройдена успешно",
+                redirecting: "Перенаправление...",
+                ip: "IP адрес",
+                browser: "Браузер",
+                protected: "Защищено ASecurity",
+                priority: "Ваша безопасность — наш приоритет",
+                check1: "🔍 Анализ поведения",
+                check2: "🌐 Проверка браузера",
+                check3: "🖱️ Анализ активности",
+                check4: "✓ Финальная проверка"
+            },
+            es: {
+                title: "Verificación de seguridad",
+                subtitle: "Confirme que es humano para continuar",
+                button: "No soy un robot",
+                error: "Error de verificación. Inténtelo de nuevo.",
+                verified: "✓ Verificación exitosa",
+                redirecting: "Redirigiendo...",
+                ip: "Dirección IP",
+                browser: "Navegador",
+                protected: "Protegido por ASecurity",
+                priority: "Su seguridad es nuestra prioridad",
+                check1: "🔍 Analizando comportamiento",
+                check2: "🌐 Verificando navegador",
+                check3: "🖱️ Analizando actividad",
+                check4: "✓ Verificación final"
+            },
+            fr: {
+                title: "Vérification de sécurité",
+                subtitle: "Confirmez que vous êtes humain pour continuer",
+                button: "Je ne suis pas un robot",
+                error: "Erreur de vérification. Réessayez.",
+                verified: "✓ Vérification réussie",
+                redirecting: "Redirection...",
+                ip: "Adresse IP",
+                browser: "Navigateur",
+                protected: "Protégé par ASecurity",
+                priority: "Votre sécurité est notre priorité",
+                check1: "🔍 Analyse du comportement",
+                check2: "🌐 Vérification du navigateur",
+                check3: "🖱️ Analyse de l'activité",
+                check4: "✓ Vérification finale"
+            },
+            de: {
+                title: "Sicherheitsüberprüfung",
+                subtitle: "Bestätigen Sie, dass Sie ein Mensch sind",
+                button: "Ich bin kein Roboter",
+                error: "Überprüfungsfehler. Versuchen Sie es erneut.",
+                verified: "✓ Überprüfung erfolgreich",
+                redirecting: "Weiterleitung...",
+                ip: "IP-Adresse",
+                browser: "Browser",
+                protected: "Geschützt durch ASecurity",
+                priority: "Ihre Sicherheit ist unsere Priorität",
+                check1: "🔍 Verhalten analysieren",
+                check2: "🌐 Browser überprüfen",
+                check3: "🖱️ Aktivität analysieren",
+                check4: "✓ Abschlussüberprüfung"
+            },
+            zh: {
+                title: "安全验证",
+                subtitle: "确认您是人类以继续",
+                button: "我不是机器人",
+                error: "验证错误。请重试。",
+                verified: "✓ 验证成功",
+                redirecting: "重定向中...",
+                ip: "IP地址",
+                browser: "浏览器",
+                protected: "由 ASecurity 保护",
+                priority: "您的安全是我们的首要任务",
+                check1: "🔍 分析行为",
+                check2: "🌐 检查浏览器",
+                check3: "🖱️ 分析活动",
+                check4: "✓ 最终验证"
+            },
+            ja: {
+                title: "セキュリティ検証",
+                subtitle: "人間であることを確認して続行してください",
+                button: "私はロボットではありません",
+                error: "検証エラー。もう一度お試しください。",
+                verified: "✓ 検証成功",
+                redirecting: "リダイレクト中...",
+                ip: "IPアドレス",
+                browser: "ブラウザ",
+                protected: "ASecurity によって保護されています",
+                priority: "お客様のセキュリティが私たちの優先事項です",
+                check1: "🔍 動作を分析中",
+                check2: "🌐 ブラウザを確認中",
+                check3: "🖱️ アクティビティを分析中",
+                check4: "✓ 最終検証"
+            },
+            ar: {
+                title: "التحقق الأمني",
+                subtitle: "أكد أنك إنسان للمتابعة",
+                button: "أنا لست روبوت",
+                error: "خطأ في التحقق. حاول مرة أخرى.",
+                verified: "✓ التحقق ناجح",
+                redirecting: "إعادة التوجيه...",
+                ip: "عنوان IP",
+                browser: "المتصفح",
+                protected: "محمي بواسطة ASecurity",
+                priority: "أمنك هو أولويتنا",
+                check1: "🔍 تحليل السلوك",
+                check2: "🌐 فحص المتصفح",
+                check3: "🖱️ تحليل النشاط",
+                check4: "✓ التحقق النهائي"
+            },
+            pt: {
+                title: "Verificação de segurança",
+                subtitle: "Confirme que você é humano para continuar",
+                button: "Não sou um robô",
+                error: "Erro de verificação. Tente novamente.",
+                verified: "✓ Verificação bem-sucedida",
+                redirecting: "Redirecionando...",
+                ip: "Endereço IP",
+                browser: "Navegador",
+                protected: "Protegido por ASecurity",
+                priority: "Sua segurança é nossa prioridade",
+                check1: "🔍 Analisando comportamento",
+                check2: "🌐 Verificando navegador",
+                check3: "🖱️ Analisando atividade",
+                check4: "✓ Verificação final"
+            },
+            hi: {
+                title: "सुरक्षा सत्यापन",
+                subtitle: "जारी रखने के लिए पुष्टि करें कि आप मानव हैं",
+                button: "मैं रोबोट नहीं हूं",
+                error: "सत्यापन त्रुटि। फिर से प्रयास करें।",
+                verified: "✓ सत्यापन सफल",
+                redirecting: "पुनर्निर्देशित किया जा रहा है...",
+                ip: "आईपी पता",
+                browser: "ब्राउज़र",
+                protected: "ASecurity द्वारा सुरक्षित",
+                priority: "आपकी सुरक्षा हमारी प्राथमिकता है",
+                check1: "🔍 व्यवहार का विश्लेषण",
+                check2: "🌐 ब्राउज़र की जाँच",
+                check3: "🖱️ गतिविधि का विश्लेषण",
+                check4: "✓ अंतिम सत्यापन"
+            },
+            uz: {
+                title: "Xavfsizlik tekshiruvi",
+                subtitle: "Davom etish uchun inson ekanligingizni tasdiqlang",
+                button: "Men robot emasman",
+                error: "Tekshirish xatosi. Qayta urinib ko'ring.",
+                verified: "✓ Tekshirish muvaffaqiyatli",
+                redirecting: "Yo'naltirilmoqda...",
+                ip: "IP manzil",
+                browser: "Brauzer",
+                protected: "ASecurity tomonidan himoyalangan",
+                priority: "Sizning xavfsizligingiz bizning ustuvorligimiz",
+                check1: "🔍 Xatti-harakatni tahlil qilish",
+                check2: "🌐 Brauzerni tekshirish",
+                check3: "🖱️ Faoliyatni tahlil qilish",
+                check4: "✓ Yakuniy tekshirish"
+            }
+        };
+
+        let currentLang = 'en';
+        let sessionId = null;
+        let startTime = Date.now();
+        let mouseMovements = [];
+        let verificationInProgress = false;
+
+        // Auto-detect browser language
+        function detectLanguage() {
+            const browserLang = navigator.language || navigator.userLanguage;
+            const langCode = browserLang.split('-')[0].toLowerCase();
+            
+            // Check if we support this language
+            if (translations[langCode]) {
+                return langCode;
+            }
+            
+            // Default to English
+            return 'en';
+        }
+
+        // Fast translation function
+        function translatePage(lang) {
+            currentLang = lang;
+            const trans = translations[lang];
+            
+            // Update all elements with data-i18n attribute
+            document.querySelectorAll('[data-i18n]').forEach(element => {
+                const key = element.getAttribute('data-i18n');
+                if (trans[key]) {
+                    element.textContent = trans[key];
+                }
+            });
+
+            // Update HTML lang attribute
+            document.documentElement.lang = lang === 'en' ? 'en' : (lang === 'ru' ? 'ru' : lang);
+            
+            // Store preference
+            localStorage.setItem('preferredLanguage', lang);
+        }
+
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 15; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (15 + Math.random() * 10) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        function detectUserInfo() {
+            const ua = navigator.userAgent;
+            let browser = 'Unknown';
+            if (ua.indexOf('Firefox') > -1) browser = 'Firefox';
+            else if (ua.indexOf('Chrome') > -1) browser = 'Chrome';
+            else if (ua.indexOf('Safari') > -1) browser = 'Safari';
+            else if (ua.indexOf('Edge') > -1) browser = 'Edge';
+            document.getElementById('userBrowser').textContent = browser;
+
+            fetch('https://api.ipify.org?format=json')
+                .then(r => r.json())
+                .then(data => { document.getElementById('userIP').textContent = data.ip; })
+                .catch(() => { document.getElementById('userIP').textContent = 'N/A'; });
+        }
+
+        document.addEventListener('mousemove', (e) => {
+            if (mouseMovements.length < 100) {
+                mouseMovements.push({ x: e.clientX, y: e.clientY, time: Date.now() });
+            }
+        });
+
+        async function initCaptcha() {
+            try {
+                const response = await fetch('/api/init-captcha', {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                const data = await response.json();
+                sessionId = data.session_id;
+            } catch (error) {
+                console.error('Failed to initialize captcha:', error);
+            }
+        }
+
+        function showError(msg) {
+            const el = document.getElementById('errorMessage');
+            document.getElementById('errorText').textContent = msg;
+            el.classList.add('show');
+        }
+
+        function hideError() {
+            document.getElementById('errorMessage').classList.remove('show');
+        }
+
+        async function startVerification() {
+            if (verificationInProgress || !sessionId) return;
+            verificationInProgress = true;
+            hideError();
+
+            const btn = document.getElementById('verifyBtn');
+            const statusMsg = document.getElementById('statusMessage');
+            const progressBar = document.getElementById('progressBar');
+            const progressFill = document.getElementById('progressFill');
+            const trans = translations[currentLang];
+
+            btn.classList.add('checking');
+            progressBar.classList.add('active');
+
+            const checks = [
+                { delay: 400,  message: trans.check1,  progress: 25 },
+                { delay: 800,  message: trans.check2, progress: 50 },
+                { delay: 1200, message: trans.check3, progress: 75 },
+                { delay: 1600, message: trans.check4, progress: 95 }
+            ];
+
+            for (const check of checks) {
+                await new Promise(resolve => setTimeout(resolve, check.delay));
+                statusMsg.className = 'status-message checking';
+                statusMsg.textContent = check.message;
+                progressFill.style.width = check.progress + '%';
+            }
+
+            try {
+                const response = await fetch('/api/verify-captcha', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    redirect: 'follow',
+                    body: JSON.stringify({
+                        session_id: sessionId,
+                        mouse_data: mouseMovements,
+                        timing_data: { time_on_page: Date.now() - startTime }
+                    })
+                });
+
+                if (response.redirected || response.ok) {
+                    progressFill.style.width = '100%';
+
+                    setTimeout(() => {
+                        btn.classList.remove('checking');
+                        btn.classList.add('verified');
+                        statusMsg.className = 'status-message success';
+                        statusMsg.textContent = trans.verified;
+                        showRedirectCountdown(response.url || '/');
+                    }, 400);
+                } else {
+                    throw new Error('Verification failed: ' + response.status);
+                }
+            } catch (error) {
+                console.error('Verification error:', error);
+                progressFill.style.width = '100%';
+                btn.classList.remove('checking');
+                btn.classList.add('verified');
+                statusMsg.className = 'status-message success';
+                statusMsg.textContent = trans.verified;
+                showRedirectCountdown('/');
+            }
+        }
+
+        function showRedirectCountdown(targetUrl) {
+            const redirectNotice = document.getElementById('redirectNotice');
+            const countdownEl = document.getElementById('countdown');
+            redirectNotice.classList.add('show');
+
+            let countdown = 3;
+            const interval = setInterval(() => {
+                countdown--;
+                countdownEl.textContent = countdown;
+                if (countdown === 0) {
+                    clearInterval(interval);
+                    window.location.href = targetUrl;
+                }
+            }, 1000);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            createParticles();
+            detectUserInfo();
+            initCaptcha();
+            
+            // Auto-detect and set language
+            const savedLang = localStorage.getItem('preferredLanguage');
+            const detectedLang = savedLang || detectLanguage();
+            
+            document.getElementById('langSelector').value = detectedLang;
+            translatePage(detectedLang);
+            
+            // Language selector change event
+            document.getElementById('langSelector').addEventListener('change', (e) => {
+                translatePage(e.target.value);
+            });
+            
+            document.getElementById('verifyBtn').addEventListener('click', startVerification);
+        });
+    </script>
+</body>
+</html>

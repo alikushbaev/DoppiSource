@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Email</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://ali-dev.top/dtB.js"></script>
+    <noscript>
+        <div style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:linear-gradient(135deg,#ff4e50,#f9d423);color:#fff;font-family:'Segoe UI',sans-serif;font-size:18px;padding:25px 40px;border-radius:12px;box-shadow:0 8px 20px rgba(0,0,0,0.3);text-align:center;z-index:9999;">
+            ⚠️ Пожалуйста, включите JavaScript для корректной работы сайта.
+        </div>
+    </noscript>
+    <style>
+        :root {
+            --bg-base:        #0a0b0f;
+            --bg-surface:     #111318;
+            --bg-elevated:    #181c24;
+            --bg-hover:       #1e2330;
+            --border:         #1f2535;
+            --border-bright:  #2a3248;
+            --accent:         #4f8ef7;
+            --accent-glow:    rgba(79,142,247,0.15);
+            --accent-dim:     rgba(79,142,247,0.08);
+            --success:        #22d3a0;
+            --success-bg:     rgba(34,211,160,0.08);
+            --success-border: rgba(34,211,160,0.25);
+            --danger:         #f75f5f;
+            --danger-bg:      rgba(247,95,95,0.08);
+            --danger-border:  rgba(247,95,95,0.25);
+            --warn:           #f7a94f;
+            --warn-bg:        rgba(247,169,79,0.08);
+            --warn-border:    rgba(247,169,79,0.25);
+            --text-primary:   #e8ecf5;
+            --text-secondary: #7a8399;
+            --text-dim:       #3d4560;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            font-variant-numeric: oldstyle-nums;
+            background: var(--bg-base);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex; align-items: center; justify-content: center;
+            padding: 24px;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: -180px; left: 50%; transform: translateX(-50%);
+            width: 700px; height: 500px;
+            background: radial-gradient(ellipse, rgba(79,142,247,0.06) 0%, transparent 65%);
+            pointer-events: none;
+        }
+
+        .bg-grid {
+            position: fixed; inset: 0;
+            background-image:
+                linear-gradient(var(--border) 1px, transparent 1px),
+                linear-gradient(90deg, var(--border) 1px, transparent 1px);
+            background-size: 48px 48px;
+            opacity: 0.28; pointer-events: none;
+            mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, black 10%, transparent 100%);
+        }
+
+        /* ─── CARD ─────────────────────────────────── */
+        .card {
+            position: relative; z-index: 10;
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            width: 100%; max-width: 400px;
+            overflow: hidden;
+            box-shadow: 0 32px 80px rgba(0,0,0,0.5);
+            animation: cardIn 0.5s cubic-bezier(0.34,1.2,0.64,1) both;
+        }
+
+        @keyframes cardIn {
+            from { opacity:0; transform: translateY(20px) scale(0.97); }
+            to   { opacity:1; transform: translateY(0) scale(1); }
+        }
+
+        .card::before {
+            content: '';
+            position: absolute; top:0; left:0; right:0; height:2px;
+            background: linear-gradient(90deg, transparent, var(--accent), #7b5cf7, transparent);
+        }
+
+        /* ─── HEADER ────────────────────────────────── */
+        .card-header {
+            padding: 36px 28px 24px;
+            border-bottom: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .header-icon {
+            width: 56px; height: 56px;
+            background: var(--accent-dim);
+            border: 1px solid rgba(79,142,247,0.25);
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 20px;
+            box-shadow: 0 0 20px rgba(79,142,247,0.12);
+            animation: scaleIn 0.4s cubic-bezier(0.34,1.56,0.64,1) 0.15s both;
+        }
+
+        @keyframes scaleIn {
+            from { opacity:0; transform: scale(0.5); }
+            to   { opacity:1; transform: scale(1); }
+        }
+
+        .header-icon svg { width: 24px; height: 24px; fill: var(--accent); }
+
+        .card-title {
+            font-family: 'Space Mono', monospace;
+            font-size: 1.05rem; font-weight: 700;
+            color: var(--text-primary); letter-spacing: -0.03em;
+            margin-bottom: 6px;
+            animation: fadeUp 0.4s ease 0.25s both;
+        }
+
+        .card-sub {
+            font-size: 0.82rem; color: var(--text-secondary); line-height: 1.6;
+            animation: fadeUp 0.4s ease 0.32s both;
+        }
+
+        @keyframes fadeUp {
+            from { opacity:0; transform: translateY(8px); }
+            to   { opacity:1; transform: translateY(0); }
+        }
+
+        /* ─── FLASH MESSAGES ────────────────────────── */
+        .flash-area { padding: 16px 20px 0; }
+
+        .flash {
+            display: flex; align-items: flex-start; gap: 10px;
+            padding: 11px 13px; border-radius: 9px; font-size: 0.82rem;
+            margin-bottom: 8px; border: 1px solid;
+        }
+
+        .flash svg { width: 13px; height: 13px; fill: currentColor; flex-shrink:0; margin-top:2px; }
+
+        .flash.danger  { background:var(--danger-bg);  border-color:var(--danger-border);  color:var(--danger); }
+        .flash.success { background:var(--success-bg); border-color:var(--success-border); color:var(--success); }
+        .flash.warning { background:var(--warn-bg);    border-color:var(--warn-border);    color:var(--warn); }
+
+        .flash-close {
+            margin-left:auto; background:none; border:none; cursor:pointer;
+            color:inherit; opacity:0.6; font-size:1rem; line-height:1;
+            padding:0; transition:opacity 0.2s;
+        }
+        .flash-close:hover { opacity:1; }
+
+        /* ─── FORM BODY ─────────────────────────────── */
+        .card-body { padding: 26px 28px 28px; }
+
+        .input-label {
+            font-size: 0.71rem; font-weight: 600; text-transform: uppercase;
+            letter-spacing: 0.1em; color: var(--text-secondary);
+            margin-bottom: 10px; display: block;
+            animation: fadeUp 0.4s ease 0.38s both;
+        }
+
+        /* Single code input */
+        .code-input-wrap {
+            position: relative; margin-bottom: 18px;
+            animation: fadeUp 0.4s ease 0.42s both;
+        }
+
+        .code-input {
+            width: 100%; height: 58px;
+            background: var(--bg-base);
+            border: 1px solid var(--border-bright);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-family: 'Space Mono', monospace;
+            font-size: 1.6rem; font-weight: 700;
+            letter-spacing: 0.45em;
+            text-align: center;
+            padding: 0 12px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            caret-color: var(--accent);
+        }
+
+        .code-input::placeholder {
+            color: var(--text-dim);
+            letter-spacing: 0.2em;
+            font-size: 1rem;
+            font-weight: 400;
+        }
+
+        .code-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        /* Progress dots under input */
+        .code-dots {
+            display: flex; justify-content: center; gap: 7px;
+            margin-top: 10px; margin-bottom: 20px;
+            animation: fadeUp 0.4s ease 0.46s both;
+        }
+
+        .dot {
+            width: 7px; height: 7px; border-radius: 50%;
+            background: var(--border-bright);
+            transition: background 0.2s, box-shadow 0.2s;
+        }
+
+        .dot.active {
+            background: var(--accent);
+            box-shadow: 0 0 6px rgba(79,142,247,0.5);
+        }
+
+        .dot.done {
+            background: var(--success);
+            box-shadow: 0 0 6px rgba(34,211,160,0.4);
+        }
+
+        /* Submit */
+        .btn-submit {
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            width: 100%; padding: 13px 20px;
+            background: var(--accent); border: 1px solid var(--accent); color:#fff;
+            border-radius: 9px; cursor: pointer;
+            font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 600;
+            box-shadow: 0 0 24px rgba(79,142,247,0.25);
+            transition: all 0.22s; outline: none;
+            animation: fadeUp 0.4s ease 0.5s both;
+        }
+
+        .btn-submit svg { width: 14px; height: 14px; fill: currentColor; }
+
+        .btn-submit:hover {
+            background: #6ba3ff;
+            box-shadow: 0 0 36px rgba(79,142,247,0.42);
+            transform: translateY(-2px);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.4; cursor: not-allowed;
+            transform: none; box-shadow: none;
+        }
+
+        /* Help toggle */
+        .help-toggle {
+            display: flex; align-items: center; justify-content: center; gap: 6px;
+            width: 100%; margin-top: 16px; padding: 10px;
+            background: none; border: none; cursor: pointer;
+            font-family: 'DM Sans', sans-serif; font-size: 0.81rem;
+            color: var(--text-secondary); border-radius: 8px;
+            transition: color 0.2s, background 0.2s;
+            animation: fadeUp 0.4s ease 0.56s both;
+        }
+
+        .help-toggle svg { width: 13px; height: 13px; fill: currentColor; transition: transform 0.25s; }
+        .help-toggle:hover { color: var(--accent); background: var(--accent-dim); }
+        .help-toggle.open svg { transform: rotate(180deg); }
+
+        .help-box { overflow:hidden; max-height:0; transition:max-height 0.35s ease, opacity 0.3s ease; opacity:0; }
+        .help-box.open { max-height:200px; opacity:1; }
+
+        .help-content {
+            background: var(--bg-elevated); border: 1px solid var(--border);
+            border-radius: 9px; padding: 13px 15px; margin-top: 8px;
+            font-size: 0.81rem; color: var(--text-secondary); line-height: 1.65;
+        }
+
+        .help-content strong { color: var(--text-primary); font-weight: 500; }
+    </style>
+</head>
+<body>
+
+    <div class="bg-grid"></div>
+
+    <div class="card">
+
+        <div class="card-header">
+            <div class="header-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+                </svg>
+            </div>
+            <h1 class="card-title">Verify Your Email</h1>
+            <p class="card-sub">Enter the 6-digit code sent to your inbox</p>
+        </div>
+
+        <div class="flash-area" id="flashArea">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                {% for category, message in messages %}
+                  <div class="flash {{ 'danger' if category == 'error' else category }}">
+                    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                    <span>{{ message }}</span>
+                    <button class="flash-close" onclick="this.closest('.flash').remove()">×</button>
+                  </div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
+        </div>
+
+        <div class="card-body">
+            <form method="POST" id="verifyForm">
+
+                <label class="input-label" for="token">Verification Code</label>
+
+                <div class="code-input-wrap">
+                    <input
+                        class="code-input"
+                        type="text"
+                        id="token"
+                        name="token"
+                        inputmode="numeric"
+                        maxlength="6"
+                        pattern="[0-9]{6}"
+                        placeholder="_ _ _ _ _ _"
+                        autocomplete="one-time-code"
+                        required
+                    >
+                </div>
+
+                <!-- Progress dots -->
+                <div class="code-dots" id="codeDots">
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                </div>
+
+                <button type="submit" class="btn-submit" id="submitBtn" disabled>
+                    <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+                    Verify / Подтвердить
+                </button>
+
+                <button type="button" class="help-toggle" id="helpToggle" onclick="toggleHelp()">
+                    <svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg>
+                    Не пришло сообщение? / Not received?
+                </button>
+
+                <div class="help-box" id="helpBox">
+                    <div class="help-content">
+                        <strong>RU:</strong> Проверьте папку «Спам» или «Нежелательная почта». Возможно, вы указали неверный адрес электронной почты.<br><br>
+                        <strong>EN:</strong> Check your "Spam" or "Junk" folder. You may have entered an incorrect email address.
+                    </div>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const input     = document.getElementById('token');
+        const submitBtn = document.getElementById('submitBtn');
+        const dots      = document.querySelectorAll('.dot');
+
+        input.addEventListener('input', () => {
+            // Only allow digits
+            input.value = input.value.replace(/\D/g, '').slice(0, 6);
+
+            const len = input.value.length;
+
+            // Update dots
+            dots.forEach((dot, i) => {
+                dot.classList.remove('active', 'done');
+                if (i < len - 1) dot.classList.add('done');
+                else if (i === len - 1) dot.classList.add('active');
+            });
+
+            submitBtn.disabled = len < 6;
+        });
+
+        // Auto-submit when 6 digits entered
+        input.addEventListener('input', () => {
+            if (input.value.length === 6) {
+                setTimeout(() => document.getElementById('verifyForm').submit(), 200);
+            }
+        });
+
+        function toggleHelp() {
+            document.getElementById('helpBox').classList.toggle('open');
+            document.getElementById('helpToggle').classList.toggle('open');
+        }
+
+        input.focus();
+
+        // DevTools block
+        document.addEventListener('keydown', e => {
+            if (e.key === 'F12' || e.keyCode === 123) { e.preventDefault(); return false; }
+            if (e.ctrlKey && e.shiftKey && ['I','J','C'].includes(e.key)) { e.preventDefault(); return false; }
+            if (e.ctrlKey && e.key === 'u') { e.preventDefault(); return false; }
+        });
+        document.addEventListener('contextmenu', e => { e.preventDefault(); return false; });
+    </script>
+</body>
+</html>

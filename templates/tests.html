@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tests — Doppi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+        --bg:       #070b14;
+        --surface:  #0d1424;
+        --surface2: #111827;
+        --border:   rgba(255,255,255,0.07);
+        --border2:  rgba(6,182,212,0.22);
+        --cyan:     #06b6d4;
+        --cyan2:    #67e8f9;
+        --indigo:   #818cf8;
+        --purple:   #a78bfa;
+        --text:     #e2e8f0;
+        --muted:    #64748b;
+        --muted2:   #94a3b8;
+    }
+
+    body {
+        font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+        background: var(--bg);
+        font-variant-numeric: oldstyle-nums;
+        color: var(--text);
+        min-height: 100vh;
+        padding-top: 72px;
+        overflow-x: hidden;
+    }
+
+    /* ── AMBIENT BG ── */
+    .bg-scene { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+    .bg-orb { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .3; }
+    .bg-orb-1 {
+        width: 600px; height: 600px; top: -200px; left: -100px;
+        background: radial-gradient(circle, rgba(6,182,212,0.15), transparent 70%);
+        animation: orbDrift 22s ease-in-out infinite;
+    }
+    .bg-orb-2 {
+        width: 500px; height: 500px; top: 30%; right: -150px;
+        background: radial-gradient(circle, rgba(129,140,248,0.1), transparent 70%);
+        animation: orbDrift 28s ease-in-out infinite reverse;
+    }
+    @keyframes orbDrift { 0%,100%{transform:translate(0,0)} 50%{transform:translate(30px,40px)} }
+
+    /* ── PAGE ── */
+    .page {
+        position: relative; z-index: 1;
+        max-width: 1240px; margin: 0 auto;
+        padding: 48px 24px 100px;
+    }
+
+    /* ── HERO HEADER ── */
+    .page-hero { margin-bottom: 40px; }
+    .page-eyebrow {
+        display: inline-flex; align-items: center; gap: 7px;
+        padding: 5px 14px; border-radius: 99px;
+        background: rgba(6,182,212,0.08); border: 1px solid rgba(6,182,212,0.18);
+        color: var(--cyan2); font-size: 12.5px; font-weight: 500;
+        margin-bottom: 16px;
+        animation: fadeUp .5s ease both;
+    }
+    .eyebrow-dot {
+        width: 5px; height: 5px; border-radius: 50%;
+        background: var(--cyan); box-shadow: 0 0 6px var(--cyan);
+        animation: blink 2s ease-in-out infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+    .page-hero h1 {
+        font-size: clamp(2rem, 4vw, 3rem);
+        font-weight: 900; letter-spacing: -1px; line-height: 1.1;
+        margin-bottom: 10px;
+        animation: fadeUp .5s .06s ease both;
+    }
+    .grad {
+        background: linear-gradient(90deg, var(--cyan) 0%, var(--indigo) 55%, var(--purple) 100%);
+        -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .page-hero p {
+        font-size: 1rem; color: var(--muted2); font-weight: 300;
+        animation: fadeUp .5s .12s ease both;
+    }
+
+    /* ── TOOLBAR ── */
+    .toolbar {
+        display: flex; gap: 12px; flex-wrap: wrap; align-items: center;
+        margin-bottom: 32px;
+        animation: fadeUp .5s .18s ease both;
+    }
+    .search-wrap {
+        flex: 1; min-width: 220px; position: relative;
+    }
+    .search-wrap svg {
+        position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+        color: var(--muted); pointer-events: none; flex-shrink: 0;
+    }
+    .search-input {
+        width: 100%; padding: 11px 16px 11px 42px;
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: 13px; color: var(--text); font-size: 14px;
+        font-family: 'Outfit', sans-serif; outline: none;
+        transition: border-color .2s, box-shadow .2s;
+    }
+    .search-input::placeholder { color: var(--muted); }
+    .search-input:focus {
+        border-color: rgba(6,182,212,0.35);
+        box-shadow: 0 0 0 3px rgba(6,182,212,0.08);
+    }
+
+    .sort-select {
+        padding: 11px 16px;
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: 13px; color: var(--text); font-size: 14px;
+        font-family: 'Outfit', sans-serif; outline: none; cursor: pointer;
+        transition: border-color .2s;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 14px center;
+        padding-right: 38px;
+    }
+    .sort-select:focus { border-color: rgba(6,182,212,0.35); }
+    .sort-select option { background: #111827; }
+
+    .create-btn {
+        display: inline-flex; align-items: center; gap: 7px;
+        padding: 11px 22px; border-radius: 13px; border: none;
+        background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);
+        color: #fff; font-size: 14px; font-weight: 700;
+        font-family: 'Outfit', sans-serif; cursor: pointer;
+        text-decoration: none; white-space: nowrap;
+        transition: all .25s cubic-bezier(.34,1.56,.64,1);
+        box-shadow: 0 0 24px rgba(6,182,212,0.25), inset 0 1px 0 rgba(255,255,255,0.2);
+    }
+    .create-btn:hover {
+        transform: translateY(-2px) scale(1.03);
+        box-shadow: 0 4px 28px rgba(6,182,212,0.45), inset 0 1px 0 rgba(255,255,255,0.2);
+    }
+    .create-btn:active { transform: scale(.97); }
+
+    /* ── STATS ROW ── */
+    .stats-row {
+        display: flex; gap: 12px; flex-wrap: wrap;
+        margin-bottom: 32px;
+        animation: fadeUp .5s .22s ease both;
+    }
+    .stat-chip {
+        display: inline-flex; align-items: center; gap: 7px;
+        padding: 7px 14px; border-radius: 10px;
+        background: var(--surface); border: 1px solid var(--border);
+        font-size: 13px; color: var(--muted2);
+    }
+    .stat-chip strong { color: var(--cyan2); font-weight: 700; }
+
+    /* ── TESTS GRID ── */
+    .tests-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 20px;
+    }
+
+    /* ── TEST CARD ── */
+    .test-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 24px;
+        cursor: pointer;
+        position: relative; overflow: hidden;
+        transition: transform .28s cubic-bezier(.34,1.2,.64,1),
+                    border-color .28s ease,
+                    box-shadow .28s ease;
+        animation: fadeUp .5s ease both;
+    }
+    /* stagger */
+    .test-card:nth-child(1){animation-delay:.04s} .test-card:nth-child(2){animation-delay:.08s}
+    .test-card:nth-child(3){animation-delay:.12s} .test-card:nth-child(4){animation-delay:.16s}
+    .test-card:nth-child(5){animation-delay:.20s} .test-card:nth-child(6){animation-delay:.24s}
+    .test-card:nth-child(7){animation-delay:.28s} .test-card:nth-child(8){animation-delay:.32s}
+    .test-card:nth-child(9){animation-delay:.36s}
+
+    .test-card::before {
+        content: '';
+        position: absolute; top: 0; left: 0; right: 0; height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(6,182,212,0.45), transparent);
+        opacity: 0; transition: opacity .28s ease;
+    }
+    .test-card::after {
+        content: '';
+        position: absolute; inset: 0; border-radius: 20px;
+        background: radial-gradient(ellipse at top left, rgba(6,182,212,0.05), transparent 60%);
+        opacity: 0; transition: opacity .28s ease;
+        pointer-events: none;
+    }
+    .test-card:hover {
+        transform: translateY(-5px);
+        border-color: var(--border2);
+        box-shadow: 0 16px 48px rgba(6,182,212,0.1), 0 0 0 1px rgba(6,182,212,0.06);
+    }
+    .test-card:hover::before,
+    .test-card:hover::after { opacity: 1; }
+
+    /* Card top row */
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 16px; }
+    .card-icon {
+        width: 46px; height: 46px; border-radius: 13px; flex-shrink: 0;
+        display: flex; align-items: center; justify-content: center;
+        background: linear-gradient(135deg, rgba(6,182,212,0.15), rgba(129,140,248,0.1));
+        border: 1px solid rgba(6,182,212,0.15);
+        box-shadow: 0 0 16px rgba(6,182,212,0.08);
+        color: var(--cyan);
+        transition: box-shadow .25s ease, transform .25s ease;
+    }
+    .test-card:hover .card-icon {
+        box-shadow: 0 0 24px rgba(6,182,212,0.25);
+        transform: scale(1.06) rotate(-3deg);
+    }
+
+    .report-btn {
+        background: none; border: none; cursor: pointer;
+        color: var(--muted); padding: 6px; border-radius: 8px;
+        display: flex; align-items: center; justify-content: center;
+        transition: color .2s, background .2s;
+        flex-shrink: 0;
+    }
+    .report-btn:hover { color: #f87171; background: rgba(248,113,113,0.08); }
+
+    /* Card body */
+    .card-title {
+        font-size: 1rem; font-weight: 700; color: var(--text);
+        margin-bottom: 7px; line-height: 1.45;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+        transition: color .2s;
+    }
+    .test-card:hover .card-title { color: var(--cyan2); }
+
+    .card-desc {
+        font-size: .85rem; color: var(--muted); line-height: 1.6;
+        margin-bottom: 18px; font-weight: 300;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+
+    /* Card meta */
+    .card-meta {
+        display: flex; align-items: center; justify-content: space-between;
+        padding-top: 14px; margin-bottom: 16px;
+        border-top: 1px solid rgba(255,255,255,0.055);
+        font-size: .8rem; color: var(--muted);
+    }
+    .meta-left { display: flex; align-items: center; gap: 14px; }
+    .meta-item { display: flex; align-items: center; gap: 5px; }
+    .meta-item svg { flex-shrink: 0; }
+    .meta-num { color: var(--cyan2); font-weight: 700; font-size: .85rem; }
+    .meta-views { display: flex; align-items: center; gap: 5px; }
+
+    /* Subject tag */
+    .card-subject {
+        display: inline-flex; align-items: center; gap: 5px;
+        padding: 3px 10px; border-radius: 8px; margin-bottom: 12px;
+        font-size: 11px; font-weight: 600; letter-spacing: .4px; text-transform: uppercase;
+        background: rgba(6,182,212,0.1); color: var(--cyan2);
+        border: 1px solid rgba(6,182,212,0.15);
+    }
+
+    /* Card actions */
+    .card-actions { display: flex; gap: 8px; }
+    .btn-start {
+        flex: 1; padding: 9px 14px; border-radius: 11px; border: none;
+        background: rgba(6,182,212,0.12); color: var(--cyan2);
+        font-size: 13.5px; font-weight: 700; font-family: 'Outfit', sans-serif;
+        cursor: pointer; transition: all .22s ease;
+        display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-start:hover {
+        background: rgba(6,182,212,0.22);
+        box-shadow: 0 0 16px rgba(6,182,212,0.2);
+        transform: translateY(-1px);
+    }
+    .btn-view {
+        padding: 9px 12px; border-radius: 11px; border: 1px solid var(--border);
+        background: rgba(255,255,255,0.04); color: var(--muted2);
+        font-size: 13px; font-weight: 600; font-family: 'Outfit', sans-serif;
+        cursor: pointer; transition: all .22s ease;
+        display: flex; align-items: center; gap: 5px;
+    }
+    .btn-view:hover {
+        background: rgba(255,255,255,0.07);
+        border-color: rgba(255,255,255,0.12);
+        color: var(--text);
+        transform: translateY(-1px);
+    }
+
+    /* ── EMPTY STATE ── */
+    .empty-state {
+        text-align: center; padding: 80px 24px;
+        animation: fadeUp .5s ease both;
+    }
+    .empty-icon-wrap {
+        width: 80px; height: 80px; border-radius: 22px; margin: 0 auto 20px;
+        display: flex; align-items: center; justify-content: center;
+        background: var(--surface); border: 1px solid var(--border);
+        color: var(--muted);
+    }
+    .empty-state h3 { font-size: 1.15rem; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+    .empty-state p  { font-size: .9rem; color: var(--muted); }
+
+    /* ── REPORT MODAL ── */
+    .modal-backdrop {
+        position: fixed; inset: 0; z-index: 1000;
+        background: rgba(0,0,0,0.85); backdrop-filter: blur(12px);
+        display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-backdrop.active { display: flex; }
+    .modal-box {
+        background: rgba(9,13,24,0.98); border: 1px solid rgba(6,182,212,0.2);
+        border-radius: 22px; padding: 28px;
+        max-width: 420px; width: 100%;
+        box-shadow: 0 0 0 1px rgba(6,182,212,0.06), 0 32px 64px rgba(0,0,0,0.7);
+        animation: doppiSlideUp .3s cubic-bezier(.16,1,.3,1);
+        position: relative;
+    }
+    @keyframes doppiSlideUp {
+        from { transform: translateY(30px) scale(.97); opacity: 0; }
+        to   { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .modal-box::before {
+        content: '';
+        position: absolute; top: 0; left: 15%; right: 15%; height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(248,113,113,0.4), transparent);
+    }
+    .modal-title {
+        font-size: 1.05rem; font-weight: 800; color: var(--text);
+        margin-bottom: 20px; display: flex; align-items: center; gap: 9px;
+    }
+    .modal-title-icon {
+        width: 32px; height: 32px; border-radius: 9px;
+        background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.2);
+        display: flex; align-items: center; justify-content: center; color: #f87171;
+    }
+    .modal-label { font-size: 12.5px; color: var(--muted); font-weight: 500; margin-bottom: 7px; display: block; }
+    .modal-input, .modal-select, .modal-textarea {
+        width: 100%; padding: 10px 14px;
+        background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+        border-radius: 11px; color: var(--text); font-size: 13.5px;
+        font-family: 'Outfit', sans-serif; outline: none;
+        transition: border-color .2s, box-shadow .2s;
+    }
+    .modal-input:focus, .modal-select:focus, .modal-textarea:focus {
+        border-color: rgba(6,182,212,0.3);
+        box-shadow: 0 0 0 3px rgba(6,182,212,0.07);
+    }
+    .modal-select { cursor: pointer; appearance: none; }
+    .modal-select option { background: #111827; }
+    .modal-textarea { resize: none; height: 88px; }
+    .modal-field { margin-bottom: 16px; }
+    .modal-actions { display: flex; gap: 8px; margin-top: 20px; }
+    .btn-cancel {
+        flex: 1; padding: 10px; border-radius: 11px;
+        background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+        color: var(--muted2); font-size: 13.5px; font-weight: 600;
+        font-family: 'Outfit', sans-serif; cursor: pointer; transition: all .2s;
+    }
+    .btn-cancel:hover { background: rgba(255,255,255,0.07); color: var(--text); }
+    .btn-report-submit {
+        flex: 1; padding: 10px; border-radius: 11px; border: none;
+        background: linear-gradient(135deg, #dc2626, #b91c1c);
+        color: #fff; font-size: 13.5px; font-weight: 700;
+        font-family: 'Outfit', sans-serif; cursor: pointer;
+        transition: all .22s ease;
+        box-shadow: 0 0 16px rgba(220,38,38,0.2);
+    }
+    .btn-report-submit:hover {
+        box-shadow: 0 0 24px rgba(220,38,38,0.4);
+        transform: translateY(-1px);
+    }
+
+    /* Toast */
+    .doppi-toast-wrap {
+        position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%);
+        z-index: 9000; display: flex; flex-direction: column; gap: 8px; align-items: center;
+    }
+
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(16px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Mobile */
+    @media (max-width: 640px) {
+        .toolbar { flex-direction: column; }
+        .search-wrap { min-width: 100%; }
+        .sort-select, .create-btn { width: 100%; }
+        .tests-grid { grid-template-columns: 1fr; }
+    }
+    </style>
+</head>
+<body>
+
+<div class="bg-scene">
+    <div class="bg-orb bg-orb-1"></div>
+    <div class="bg-orb bg-orb-2"></div>
+</div>
+
+{% include "header.html" %}
+
+<div class="page">
+
+    <!-- Hero Header -->
+    <div class="page-hero">
+        <div class="page-eyebrow">
+            <span class="eyebrow-dot"></span>
+            Knowledge Hub
+        </div>
+        <h1>Tests & <em class="grad">Quizzes</em></h1>
+        <p>Challenge yourself and test your knowledge across every subject</p>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+        <div class="search-wrap">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" id="searchInput" class="search-input" placeholder="Search tests by title, subject…">
+        </div>
+        <select id="sortSelect" class="sort-select">
+            <option value="newest">Newest first</option>
+            <option value="popular">Most popular</option>
+            <option value="questions">Most questions</option>
+        </select>
+
+    </div>
+
+    <!-- Stats chips -->
+    <div class="stats-row" id="statsRow" style="display:none">
+        <div class="stat-chip">
+            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#67e8f9" stroke-width="2"><path d="M12 17h.01"/><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/></svg>
+            <strong id="statTotal">0</strong> tests available
+        </div>
+        <div class="stat-chip">
+            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#67e8f9" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            <strong id="statViews">0</strong> total views
+        </div>
+    </div>
+
+    <!-- Tests Grid -->
+    <div class="tests-grid" id="testsContainer">
+        {% for test in tests %}
+        <div class="test-card" onclick="viewTest({{ test.id }})">
+            <div class="card-top">
+                <div class="card-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17h.01"/><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M9.1 9a3 3 0 0 1 5.82 1c0 2-3 3-3 3"/></svg>
+                </div>
+                <button class="report-btn" onclick="event.stopPropagation(); reportContent('test', {{ test.id }}, '{{ test.title }}')" title="Report">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+                </button>
+            </div>
+
+            {% if test.subject %}
+            <div class="card-subject">📘 {{ test.subject }}</div>
+            {% endif %}
+
+            <div class="card-title">{{ test.title }}</div>
+            <div class="card-desc">{{ test.description or 'No description provided.' }}</div>
+
+            <div class="card-meta">
+                <div class="meta-left">
+                    <div class="meta-item">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17h.01"/><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/></svg>
+                        <span class="meta-num">{{ test.questions|length }}</span>
+                        <span>questions</span>
+                    </div>
+                </div>
+                <div class="meta-views">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    {{ test.views }}
+                </div>
+            </div>
+
+            <div class="card-actions">
+                <button class="btn-start" onclick="event.stopPropagation(); startTest({{ test.id }})">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                    Start Test
+                </button>
+                <button class="btn-view" onclick="viewTest({{ test.id }})">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    View
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Empty state -->
+    {% if not tests %}
+    <div class="empty-state" id="emptyState">
+        <div class="empty-icon-wrap">
+            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17h.01"/><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M9.1 9a3 3 0 0 1 5.82 1c0 2-3 3-3 3"/></svg>
+        </div>
+        <h3>No tests found</h3>
+        <p>Try adjusting your search, or be the first to create one!</p>
+    </div>
+    {% endif %}
+
+</div>
+
+<!-- Report Modal -->
+<div class="modal-backdrop" id="reportModal">
+    <div class="modal-box">
+        <input type="hidden" id="reportType">
+        <input type="hidden" id="reportId">
+        <input type="hidden" id="reportTitle">
+
+        <div class="modal-title">
+            <div class="modal-title-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+            </div>
+            Report Content
+        </div>
+
+        <div class="modal-field">
+            <label class="modal-label">Reason</label>
+            <select id="reportReason" class="modal-select">
+                <option value="">Select a reason…</option>
+                <option value="inappropriate_content">Inappropriate Content</option>
+                <option value="spam">Spam</option>
+                <option value="incorrect_answers">Incorrect Answers</option>
+                <option value="plagiarism">Plagiarism</option>
+                <option value="other">Other</option>
+            </select>
+        </div>
+
+        <div class="modal-field">
+            <label class="modal-label">Description <span style="color:var(--muted);font-weight:400">(optional)</span></label>
+            <textarea id="reportDesc" class="modal-textarea" placeholder="Describe the issue…"></textarea>
+        </div>
+
+        <div class="modal-actions">
+            <button class="btn-cancel" onclick="closeReportModal()">Cancel</button>
+            <button class="btn-report-submit" onclick="submitReport()">Submit Report</button>
+        </div>
+    </div>
+</div>
+
+<div class="doppi-toast-wrap" id="toastWrap"></div>
+
+<script>
+/* ── Toast ── */
+function showToast(msg, isError) {
+    const wrap = document.getElementById('toastWrap');
+    const t = document.createElement('div');
+    t.textContent = msg;
+    Object.assign(t.style, {
+        padding:'10px 22px', borderRadius:'32px',
+        background:'rgba(8,12,24,0.95)',
+        border:`1px solid ${isError ? 'rgba(248,113,113,0.3)' : 'rgba(6,182,212,0.3)'}`,
+        color: isError ? '#fca5a5' : '#67e8f9',
+        fontSize:'13px', fontWeight:'600',
+        boxShadow:'0 8px 32px rgba(0,0,0,0.5)',
+        fontFamily:"'Outfit',sans-serif",
+        animation:'fadeUp .3s ease both'
+    });
+    wrap.appendChild(t);
+    setTimeout(() => t.style.opacity = '0', 2400);
+    setTimeout(() => t.remove(), 2800);
+}
+
+/* ── Stats ── */
+(function initStats() {
+    const cards = document.querySelectorAll('.test-card');
+    if (!cards.length) return;
+    let totalViews = 0;
+    cards.forEach(card => {
+        const viewEl = card.querySelector('.meta-views');
+        if (viewEl) totalViews += parseInt(viewEl.textContent.trim()) || 0;
+    });
+    document.getElementById('statTotal').textContent = cards.length;
+    document.getElementById('statViews').textContent = totalViews.toLocaleString();
+    document.getElementById('statsRow').style.display = 'flex';
+})();
+
+/* ── Search ── */
+document.getElementById('searchInput').addEventListener('input', function() {
+    const q = this.value.toLowerCase();
+    const cards = document.querySelectorAll('#testsContainer .test-card');
+    let visible = 0;
+    cards.forEach(card => {
+        const match = card.textContent.toLowerCase().includes(q);
+        card.style.display = match ? '' : 'none';
+        if (match) visible++;
+    });
+    const empty = document.getElementById('emptyState');
+    if (empty) empty.style.display = (visible === 0 && q) ? 'block' : 'none';
+});
+
+/* ── Sort ── */
+document.getElementById('sortSelect').addEventListener('change', function() {
+    const grid = document.getElementById('testsContainer');
+    const cards = Array.from(grid.querySelectorAll('.test-card'));
+    cards.sort((a, b) => {
+        if (this.value === 'popular') {
+            const va = parseInt(a.querySelector('.meta-views')?.textContent) || 0;
+            const vb = parseInt(b.querySelector('.meta-views')?.textContent) || 0;
+            return vb - va;
+        }
+        if (this.value === 'questions') {
+            const qa = parseInt(a.querySelector('.meta-num')?.textContent) || 0;
+            const qb = parseInt(b.querySelector('.meta-num')?.textContent) || 0;
+            return qb - qa;
+        }
+        return 0; // newest — server order
+    });
+    cards.forEach(c => grid.appendChild(c));
+});
+
+/* ── Navigation ── */
+function viewTest(id)  { window.location.href = `/test/${id}`; }
+function startTest(id) { window.location.href = `/test/${id}/start`; }
+
+/* ── Report ── */
+function reportContent(type, id, title) {
+    document.getElementById('reportType').value  = type;
+    document.getElementById('reportId').value    = id;
+    document.getElementById('reportTitle').value = title;
+    document.getElementById('reportModal').classList.add('active');
+}
+function closeReportModal() {
+    document.getElementById('reportModal').classList.remove('active');
+    document.getElementById('reportReason').value = '';
+    document.getElementById('reportDesc').value   = '';
+}
+async function submitReport() {
+    const reason = document.getElementById('reportReason').value;
+    if (!reason) { showToast('Please select a reason', true); return; }
+    try {
+        const res = await fetch('/api/report', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                type:        document.getElementById('reportType').value,
+                id:          document.getElementById('reportId').value,
+                reason,
+                description: document.getElementById('reportDesc').value
+            })
+        });
+        if (res.ok) { showToast('Report submitted'); closeReportModal(); }
+        else        { showToast('Failed to submit report', true); }
+    } catch { showToast('Network error', true); }
+}
+
+/* Close modal on backdrop click */
+document.getElementById('reportModal').addEventListener('click', function(e) {
+    if (e.target === this) closeReportModal();
+});
+/* Close on Esc */
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeReportModal(); });
+</script>
+</body>
+</html>

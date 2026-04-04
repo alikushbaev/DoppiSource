@@ -1,0 +1,1114 @@
+{% include 'header.html' %}
+            <p>&nbsp;</p>
+            <p>&nbsp;</p>
+            <p>&nbsp;</p>
+            <p>&nbsp;</p>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚡ MATH SPEED TEST</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;600;700&family=Teko:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:      #06080e;
+  --surface: #0b0f1a;
+  --card:    #0e1422;
+  --border:  #151e35;
+  --border2: #1f2d50;
+  --lime:    #c6ff00;
+  --lime2:   #a8db00;
+  --red:     #ff3535;
+  --blue:    #3d8eff;
+  --pink:    #ff2d78;
+  --yellow:  #ffd700;
+  --text:    #d4e0f8;
+  --muted:   #3a4d70;
+  --muted2:  #263349;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+body {
+  background:var(--bg); color:var(--text);
+  font-family:'Rajdhani',sans-serif;
+  min-height:100vh; display:flex; flex-direction:column; align-items:center;
+  overflow-x:hidden; position:relative;
+  font-variant-numeric: oldstyle-nums;
+}
+body::before {
+  content:''; position:fixed; inset:0;
+  background: linear-gradient(rgba(198,255,0,0.025) 1px,transparent 1px),
+              linear-gradient(90deg,rgba(198,255,0,0.025) 1px,transparent 1px);
+  background-size:48px 48px; pointer-events:none; z-index:0;
+}
+body::after {
+  content:''; position:fixed; inset:0;
+  background: radial-gradient(ellipse 55% 45% at 15% 85%,rgba(198,255,0,0.06) 0%,transparent 60%),
+              radial-gradient(ellipse 40% 50% at 85% 10%,rgba(61,142,255,0.05) 0%,transparent 60%);
+  pointer-events:none; z-index:0;
+}
+.layer{position:relative;z-index:2}
+
+/* ── HEADER ── */
+header {
+  width:100%; max-width:900px; padding:24px 24px 14px;
+  display:flex; align-items:flex-end; justify-content:space-between;
+  border-bottom:1px solid var(--border); position:relative; z-index:2;
+}
+.brand-title {
+  font-family:'Teko',sans-serif; font-size:clamp(1.8rem,5vw,3rem);
+  font-weight:600; letter-spacing:0.12em; line-height:1;
+  color:var(--lime); text-shadow:0 0 20px rgba(198,255,0,0.4);
+}
+.brand-sub { font-family:'JetBrains Mono',monospace; font-size:0.56rem; letter-spacing:0.35em; color:var(--muted); }
+.best-block { text-align:right; }
+.best-label { font-size:0.58rem; letter-spacing:0.25em; color:var(--muted); text-transform:uppercase; margin-bottom:2px; }
+.best-val { font-family:'Teko',sans-serif; font-size:1.4rem; color:var(--yellow); letter-spacing:0.08em; text-shadow:0 0 10px rgba(255,215,0,0.3); }
+
+main { width:100%; max-width:900px; padding:28px 24px; position:relative; z-index:2; }
+
+/* ════════════════════════════════
+   MENU
+════════════════════════════════ */
+#screen-menu { display:flex; flex-direction:column; align-items:center; gap:24px; }
+
+.menu-tagline { font-family:'Teko',sans-serif; font-size:1rem; letter-spacing:0.3em; color:var(--muted); text-transform:uppercase; }
+
+/* Player type toggle */
+.player-toggle {
+  display:flex; gap:0; width:100%; max-width:460px;
+}
+.ptog-btn {
+  flex:1; padding:14px 20px; text-align:center; cursor:pointer;
+  font-family:'Teko',sans-serif; font-size:1.15rem; letter-spacing:0.15em; text-transform:uppercase;
+  border:1px solid var(--border); background:var(--card); color:var(--muted);
+  transition:all 0.15s; position:relative; overflow:hidden;
+}
+.ptog-btn:first-child { border-radius:5px 0 0 5px; }
+.ptog-btn:last-child  { border-radius:0 5px 5px 0; border-left:none; }
+.ptog-btn::after {
+  content:''; position:absolute; bottom:0; left:0; right:0; height:3px;
+  background:var(--lime); transform:scaleX(0); transform-origin:left; transition:transform 0.2s;
+}
+.ptog-btn.active { color:var(--text); border-color:var(--lime); background:rgba(198,255,0,0.05); }
+.ptog-btn.active::after { transform:scaleX(1); }
+.ptog-btn .ptog-icon { font-size:1.4rem; display:block; margin-bottom:3px; }
+.ptog-btn .ptog-sub  { font-size:0.58rem; color:var(--muted); letter-spacing:0.15em; font-family:'JetBrains Mono',monospace; }
+
+/* AI difficulty (shown only in VS AI) */
+#ai-diff-row {
+  display:none; gap:8px; align-items:center; flex-wrap:wrap; justify-content:center;
+}
+#ai-diff-row.show { display:flex; }
+.ai-diff-label { font-family:'JetBrains Mono',monospace; font-size:0.62rem; letter-spacing:0.2em; color:var(--muted); text-transform:uppercase; }
+
+/* Mode cards */
+.mode-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; width:100%; max-width:680px; }
+.mode-card {
+  background:var(--card); border:1px solid var(--border); border-radius:6px;
+  padding:18px 12px; text-align:center; cursor:pointer; transition:all 0.18s; position:relative; overflow:hidden;
+}
+.mode-card::before {
+  content:''; position:absolute; bottom:0; left:0; right:0; height:3px;
+  background:var(--lime); transform:scaleX(0); transform-origin:left; transition:transform 0.25s;
+}
+.mode-card:hover::before,.mode-card.selected::before{transform:scaleX(1)}
+.mode-card:hover,.mode-card.selected{border-color:var(--lime);background:rgba(198,255,0,0.04);transform:translateY(-3px);box-shadow:0 8px 24px rgba(198,255,0,0.08)}
+.mode-card.selected{box-shadow:0 0 0 1px var(--lime),0 8px 24px rgba(198,255,0,0.12)}
+.mode-icon{font-size:1.8rem;margin-bottom:6px;display:block}
+.mode-name{font-family:'Teko',sans-serif;font-size:1.1rem;letter-spacing:0.15em;color:var(--text);text-transform:uppercase}
+.mode-desc{font-size:0.7rem;color:var(--muted);margin-top:3px;letter-spacing:0.04em;line-height:1.4}
+
+/* Duration row */
+.duration-row{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+.dur-label{font-family:'JetBrains Mono',monospace;font-size:0.62rem;letter-spacing:0.2em;color:var(--muted);text-transform:uppercase}
+.dur-btn{font-family:'Teko',sans-serif;font-size:1rem;letter-spacing:0.1em;padding:8px 18px;border:1px solid var(--border);border-radius:3px;background:transparent;color:var(--muted);cursor:pointer;transition:all 0.14s}
+.dur-btn:hover{border-color:var(--lime);color:var(--lime)}
+.dur-btn.selected{background:var(--lime);color:#000;border-color:var(--lime);box-shadow:0 0 14px rgba(198,255,0,0.25)}
+
+.start-btn {
+  font-family:'Teko',sans-serif; font-size:1.4rem; font-weight:600; letter-spacing:0.25em;
+  padding:15px 52px; background:var(--lime); color:#000; border:none; border-radius:4px;
+  cursor:pointer; text-transform:uppercase; transition:all 0.15s;
+  box-shadow:0 0 30px rgba(198,255,0,0.25);
+  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));
+}
+.start-btn:hover{background:var(--lime2);box-shadow:0 0 50px rgba(198,255,0,0.45);transform:translateY(-2px) scale(1.02)}
+.start-btn:active{transform:scale(0.97)}
+
+/* ════════════════════════════════
+   SOLO GAME
+════════════════════════════════ */
+#screen-game { display:none; flex-direction:column; align-items:center; gap:0; }
+
+.hud{width:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;margin-bottom:24px}
+.timer-wrap{display:flex;flex-direction:column;align-items:center;gap:4px;justify-self:center}
+.timer-ring{position:relative;width:96px;height:96px}
+.timer-svg{transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:var(--border2);stroke-width:6}
+.ring-fill{fill:none;stroke:var(--lime);stroke-width:6;stroke-linecap:round;stroke-dasharray:283;stroke-dashoffset:0;transition:stroke-dashoffset 0.9s linear,stroke 0.5s;filter:drop-shadow(0 0 4px rgba(198,255,0,0.5))}
+.ring-fill.warn{stroke:var(--yellow);filter:drop-shadow(0 0 4px rgba(255,215,0,0.5))}
+.ring-fill.danger{stroke:var(--red);filter:drop-shadow(0 0 6px rgba(255,53,53,0.6));animation:ring-pulse 0.5s ease-in-out infinite alternate}
+@keyframes ring-pulse{from{stroke-width:6}to{stroke-width:9}}
+.timer-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Teko',sans-serif;font-size:2.1rem;font-weight:500;color:var(--text)}
+.stat-block{display:flex;flex-direction:column;gap:8px}
+.stat-block.right{align-items:flex-end}
+.stat-item{display:flex;flex-direction:column}
+.stat-label{font-family:'JetBrains Mono',monospace;font-size:0.53rem;color:var(--muted);letter-spacing:0.2em;text-transform:uppercase}
+.stat-val{font-family:'Teko',sans-serif;font-size:1.9rem;line-height:1;letter-spacing:0.06em;color:var(--text)}
+.stat-val.pop{animation:stat-pop 0.25s ease}
+@keyframes stat-pop{0%{transform:scale(1)}50%{transform:scale(1.3)}100%{transform:scale(1)}}
+.stat-val.correct-c{color:var(--lime);text-shadow:0 0 10px rgba(198,255,0,0.4)}
+.stat-val.wrong-c{color:var(--red);text-shadow:0 0 10px rgba(255,53,53,0.4)}
+
+.question-box {
+  width:100%; background:var(--card); border:1px solid var(--border2); border-radius:8px;
+  padding:32px 28px 24px; text-align:center; position:relative; overflow:hidden; margin-bottom:14px;
+}
+.question-box::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--lime),var(--blue),var(--lime));background-size:200%;animation:shimmer 2s linear infinite}
+@keyframes shimmer{from{background-position:0%}to{background-position:200%}}
+.streak-bar{position:absolute;top:10px;right:14px;font-family:'JetBrains Mono',monospace;font-size:0.58rem;color:var(--muted);letter-spacing:0.15em}
+.streak-fire{color:var(--yellow);text-shadow:0 0 8px rgba(255,215,0,0.5)}
+.q-type-tag{font-family:'JetBrains Mono',monospace;font-size:0.58rem;letter-spacing:0.3em;color:var(--muted);text-transform:uppercase;margin-bottom:14px}
+.question-text{font-family:'Teko',sans-serif;font-size:clamp(3rem,10vw,5.5rem);font-weight:400;color:#fff;letter-spacing:0.04em;line-height:1;margin-bottom:4px;transition:all 0.15s}
+.question-text.shake{animation:q-shake 0.28s ease}
+.question-text.pop-in{animation:q-pop 0.22s cubic-bezier(0.34,1.56,0.64,1)}
+@keyframes q-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}
+@keyframes q-pop{from{transform:scale(0.7);opacity:0}to{transform:scale(1);opacity:1}}
+.q-equals{font-size:0.9rem;color:var(--muted);letter-spacing:0.3em;font-family:'JetBrains Mono',monospace;margin-bottom:18px}
+.answer-wrap{display:flex;gap:10px;max-width:420px;margin:0 auto}
+.answer-input{flex:1;background:var(--surface);border:2px solid var(--border2);border-radius:6px;padding:13px 16px;font-family:'Teko',sans-serif;font-size:2rem;color:#fff;letter-spacing:0.1em;text-align:center;outline:none;transition:all 0.15s;caret-color:var(--lime)}
+.answer-input:focus{border-color:var(--lime);box-shadow:0 0 0 3px rgba(198,255,0,0.1)}
+.answer-input.correct{border-color:var(--lime);background:rgba(198,255,0,0.06)}
+.answer-input.wrong{border-color:var(--red);background:rgba(255,53,53,0.06);animation:q-shake 0.28s ease}
+.answer-input::placeholder{color:var(--muted);font-size:1.3rem}
+.go-btn{font-family:'Teko',sans-serif;font-size:1.1rem;font-weight:600;letter-spacing:0.15em;padding:13px 20px;background:var(--lime);color:#000;border:none;border-radius:6px;cursor:pointer;transition:all 0.12s;box-shadow:0 0 16px rgba(198,255,0,0.2);white-space:nowrap}
+.go-btn:hover{box-shadow:0 0 28px rgba(198,255,0,0.4);transform:scale(1.04)}
+.go-btn:active{transform:scale(0.96)}
+.feedback-line{height:20px;margin-top:8px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase}
+.feedback-line.ok{color:var(--lime)}
+.feedback-line.err{color:var(--red)}
+.progress-rail{width:100%;height:3px;background:var(--border);border-radius:2px;margin-bottom:18px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--lime),var(--blue));border-radius:2px;transition:width 0.4s ease;box-shadow:0 0 8px rgba(198,255,0,0.4)}
+.history-row{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;min-height:26px;margin-top:8px}
+.hist-chip{width:20px;height:20px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:0.6rem;font-family:'JetBrains Mono',monospace;animation:chip-in 0.2s ease}
+@keyframes chip-in{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+.hist-chip.ok{background:rgba(198,255,0,0.15);color:var(--lime);border:1px solid rgba(198,255,0,0.3)}
+.hist-chip.err{background:rgba(255,53,53,0.12);color:var(--red);border:1px solid rgba(255,53,53,0.3)}
+
+/* ════════════════════════════════
+   VS AI GAME
+════════════════════════════════ */
+#screen-vsai { display:none; flex-direction:column; align-items:center; gap:0; }
+
+/* VS header bar */
+.vs-header {
+  width:100%; display:grid; grid-template-columns:1fr auto 1fr;
+  align-items:center; gap:12px; margin-bottom:16px;
+}
+.vs-player {
+  background:var(--card); border:1px solid var(--border2); border-radius:8px;
+  padding:14px 16px; position:relative; overflow:hidden; transition:border-color 0.3s,box-shadow 0.3s;
+}
+.vs-player.you { border-top:3px solid var(--lime); }
+.vs-player.ai  { border-top:3px solid var(--pink); }
+.vs-player.active-turn { box-shadow: 0 0 18px rgba(198,255,0,0.15); }
+.vs-player.ai.active-turn { box-shadow: 0 0 18px rgba(255,45,120,0.2); }
+
+.vsp-label { font-family:'JetBrains Mono',monospace; font-size:0.58rem; letter-spacing:0.25em; color:var(--muted); text-transform:uppercase; margin-bottom:4px; }
+.vsp-name { font-family:'Teko',sans-serif; font-size:1.1rem; letter-spacing:0.1em; color:var(--text); }
+.vsp-score { font-family:'Teko',sans-serif; font-size:3rem; line-height:1; font-weight:600; }
+.you .vsp-score { color:var(--lime); text-shadow:0 0 12px rgba(198,255,0,0.4); }
+.ai  .vsp-score { color:var(--pink); text-shadow:0 0 12px rgba(255,45,120,0.4); }
+.vsp-correct { font-family:'JetBrains Mono',monospace; font-size:0.6rem; color:var(--muted); margin-top:4px; }
+
+/* VS badge */
+.vs-badge {
+  font-family:'Teko',sans-serif; font-size:2rem; font-weight:700;
+  color:var(--yellow); text-shadow:0 0 14px rgba(255,215,0,0.5);
+  letter-spacing:0.05em; text-align:center;
+}
+
+/* Race progress bars */
+.race-bars {
+  width:100%; display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:16px;
+}
+.race-bar-wrap { display:flex; flex-direction:column; gap:4px; }
+.race-bar-wrap.right { align-items:flex-end; }
+.race-bar-label { font-family:'JetBrains Mono',monospace; font-size:0.55rem; color:var(--muted); letter-spacing:0.15em; text-transform:uppercase; }
+.race-bar { height:5px; background:var(--border); border-radius:3px; overflow:hidden; width:100%; }
+.race-fill { height:100%; border-radius:3px; transition:width 0.4s ease; }
+.race-fill.you { background:linear-gradient(90deg,var(--lime),var(--lime2)); box-shadow:0 0 6px rgba(198,255,0,0.4); }
+.race-fill.ai  { background:linear-gradient(90deg,var(--pink),#cc0055); box-shadow:0 0 6px rgba(255,45,120,0.4); }
+
+/* AI thinking indicator */
+.ai-thinking-box {
+  background:var(--card); border:1px solid rgba(255,45,120,0.2);
+  border-radius:6px; padding:10px 16px;
+  font-family:'JetBrains Mono',monospace; font-size:0.68rem;
+  color:var(--pink); letter-spacing:0.2em; text-transform:uppercase; text-align:center;
+  display:none;
+}
+.ai-thinking-box.show { display:block; animation:think-blink 0.8s steps(2) infinite; }
+@keyframes think-blink { 0%{opacity:1} 50%{opacity:0.4} 100%{opacity:1} }
+
+/* Turn indicator */
+.turn-flag {
+  text-align:center; font-family:'Teko',sans-serif; font-size:1.1rem;
+  letter-spacing:0.2em; text-transform:uppercase; margin-bottom:10px;
+  padding:7px 0; border-radius:4px;
+}
+.turn-flag.your-turn  { color:var(--lime); text-shadow:0 0 10px rgba(198,255,0,0.4); }
+.turn-flag.ai-turn    { color:var(--pink); text-shadow:0 0 10px rgba(255,45,120,0.4); }
+.turn-flag.both-turn  { color:var(--text); }
+
+/* ════════════════════════════════
+   RESULTS
+════════════════════════════════ */
+#screen-result { display:none; flex-direction:column; align-items:center; gap:20px; }
+
+.result-grade { font-family:'Teko',sans-serif; font-size:clamp(5rem,14vw,8rem); font-weight:600; line-height:0.9; letter-spacing:0.05em; animation:grade-in 0.6s cubic-bezier(0.34,1.56,0.64,1); }
+@keyframes grade-in{from{transform:scale(0.3) rotate(-10deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.grade-S{background:linear-gradient(135deg,var(--lime),#fff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(0 0 20px rgba(198,255,0,0.6))}
+.grade-A{color:var(--lime);text-shadow:0 0 20px rgba(198,255,0,0.5)}
+.grade-B{color:var(--blue);text-shadow:0 0 20px rgba(61,142,255,0.5)}
+.grade-C{color:var(--yellow);text-shadow:0 0 20px rgba(255,215,0,0.5)}
+.grade-D{color:var(--red);text-shadow:0 0 20px rgba(255,53,53,0.4)}
+.grade-WIN{background:linear-gradient(135deg,var(--lime),#fff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(0 0 20px rgba(198,255,0,0.7));animation:win-shimmer 1.5s ease-in-out infinite}
+@keyframes win-shimmer{0%,100%{filter:drop-shadow(0 0 18px rgba(198,255,0,0.5))}50%{filter:drop-shadow(0 0 50px rgba(0,229,255,0.7))}}
+.grade-LOSE{color:var(--pink);text-shadow:0 0 20px rgba(255,45,120,0.5)}
+.grade-DRAW{color:var(--yellow);text-shadow:0 0 20px rgba(255,215,0,0.5)}
+.grade-label{font-family:'JetBrains Mono',monospace;font-size:0.62rem;letter-spacing:0.3em;color:var(--muted);text-transform:uppercase;margin-top:6px;text-align:center}
+
+/* VS result layout */
+.vs-result-row {
+  display:grid; grid-template-columns:1fr auto 1fr; gap:12px; align-items:center;
+  width:100%; max-width:560px;
+}
+.vs-result-card {
+  background:var(--card); border:1px solid var(--border); border-radius:8px;
+  padding:18px 14px; text-align:center;
+}
+.vs-result-card.winner { border-color:var(--lime); box-shadow:0 0 20px rgba(198,255,0,0.12); }
+.vs-result-card.loser  { border-color:var(--border); opacity:0.7; }
+.vrc-name { font-family:'JetBrains Mono',monospace; font-size:0.6rem; color:var(--muted); letter-spacing:0.2em; text-transform:uppercase; margin-bottom:6px; }
+.vrc-score { font-family:'Teko',sans-serif; font-size:2.8rem; line-height:1; }
+.vrc-score.lime { color:var(--lime); }
+.vrc-score.pink { color:var(--pink); }
+.vrc-correct { font-size:0.65rem; color:var(--muted); margin-top:4px; }
+
+.vs-result-vs { font-family:'Teko',sans-serif; font-size:1.6rem; color:var(--yellow); text-align:center; }
+
+/* Solo stats */
+.stats-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; width:100%; max-width:520px; }
+@media(min-width:500px){.stats-grid{grid-template-columns:repeat(4,1fr)}}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:14px;text-align:center;animation:stat-card-in 0.4s ease both}
+.stat-card:nth-child(1){animation-delay:0.1s}.stat-card:nth-child(2){animation-delay:0.18s}
+.stat-card:nth-child(3){animation-delay:0.26s}.stat-card:nth-child(4){animation-delay:0.34s}
+@keyframes stat-card-in{from{transform:translateY(18px);opacity:0}to{transform:translateY(0);opacity:1}}
+.sc-val{font-family:'Teko',sans-serif;font-size:2rem;line-height:1;letter-spacing:0.06em}
+.sc-label{font-family:'JetBrains Mono',monospace;font-size:0.52rem;color:var(--muted);letter-spacing:0.2em;text-transform:uppercase;margin-top:3px}
+.sc-val.lime{color:var(--lime)}.sc-val.red{color:var(--red)}.sc-val.blue{color:var(--blue)}.sc-val.gold{color:var(--yellow)}
+
+.acc-bar-wrap{width:100%;max-width:520px;background:var(--card);border:1px solid var(--border);border-radius:6px;padding:14px 18px}
+.acc-bar-label{font-family:'JetBrains Mono',monospace;font-size:0.58rem;color:var(--muted);letter-spacing:0.2em;text-transform:uppercase;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.acc-pct{font-family:'Teko',sans-serif;font-size:1.3rem;color:var(--lime)}
+.acc-bar{height:7px;background:var(--border);border-radius:4px;overflow:hidden}
+.acc-fill{height:100%;background:linear-gradient(90deg,var(--lime),var(--blue));border-radius:4px;transition:width 1s ease;box-shadow:0 0 8px rgba(198,255,0,0.4)}
+
+.wrong-review{width:100%;max-width:520px;display:none;background:var(--card);border:1px solid rgba(255,53,53,0.2);border-radius:6px;padding:14px 18px}
+.wrong-review.has-items{display:block}
+.wr-title{font-family:'JetBrains Mono',monospace;font-size:0.58rem;color:var(--red);letter-spacing:0.25em;text-transform:uppercase;margin-bottom:10px}
+.wr-list{display:flex;flex-wrap:wrap;gap:7px}
+.wr-item{background:rgba(255,53,53,0.08);border:1px solid rgba(255,53,53,0.2);border-radius:4px;padding:5px 9px;font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--text)}
+.wr-item span{color:var(--red);margin-left:4px}.wr-item b{color:var(--lime)}
+
+.result-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.btn-main{font-family:'Teko',sans-serif;font-size:1.05rem;font-weight:600;letter-spacing:0.2em;padding:12px 28px;border-radius:4px;cursor:pointer;transition:all 0.14s;border:none;text-transform:uppercase}
+.btn-main.primary{background:var(--lime);color:#000;box-shadow:0 0 20px rgba(198,255,0,0.2);clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
+.btn-main.primary:hover{box-shadow:0 0 36px rgba(198,255,0,0.45);transform:translateY(-2px)}
+.btn-main.secondary{background:transparent;color:var(--muted);border:1px solid var(--border)}
+.btn-main.secondary:hover{border-color:var(--text);color:var(--text)}
+
+/* Particles */
+#particles{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.pt{position:absolute;border-radius:50%;animation:pt-fly var(--dur) ease-out forwards}
+@keyframes pt-fly{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}}
+
+@media(max-width:540px){
+  .mode-grid{grid-template-columns:1fr}
+  .hud{grid-template-columns:1fr 1fr;gap:10px}
+  .timer-wrap{display:none}
+  .vs-header{grid-template-columns:1fr 1fr;gap:8px}
+  .vs-badge{display:none}
+  .race-bars{grid-template-columns:1fr}
+  header{flex-direction:column;align-items:flex-start;gap:8px}
+}
+</style>
+</head>
+<body>
+
+<header class="layer">
+  <div>
+    <div class="brand-title">⚡ MATH SPEED</div>
+    <div class="brand-sub">how fast is your brain?</div>
+  </div>
+  <div class="best-block">
+    <div class="best-label">Best Score</div>
+    <div class="best-val" id="best-display">—</div>
+  </div>
+</header>
+
+<main class="layer">
+
+<!-- ═══════════════════ MENU ═══════════════════ -->
+<div id="screen-menu">
+
+  <div style="text-align:center">
+    <div class="menu-tagline">Choose Your Challenge</div>
+  </div>
+
+  <!-- Player Type Toggle -->
+  <div class="player-toggle">
+    <div class="ptog-btn active" id="ptog-solo" onclick="setPlayerType('solo')">
+      <span class="ptog-icon">🧠</span>
+      Solo Mode
+      <div class="ptog-sub">beat your own score</div>
+    </div>
+    <div class="ptog-btn" id="ptog-vsai" onclick="setPlayerType('vsai')">
+      <span class="ptog-icon">🤖</span>
+      VS AI
+      <div class="ptog-sub">race against the machine</div>
+    </div>
+  </div>
+
+  <!-- AI difficulty (VS AI only) -->
+  <div id="ai-diff-row">
+    <span class="ai-diff-label">AI Level:</span>
+    <button class="dur-btn" onclick="setAiDiff('easy',this)">Easy 🐌</button>
+    <button class="dur-btn selected" onclick="setAiDiff('medium',this)">Medium 🤖</button>
+    <button class="dur-btn" onclick="setAiDiff('hard',this)">Hard 🔥</button>
+    <button class="dur-btn" onclick="setAiDiff('insane',this)">Insane ⚡</button>
+  </div>
+
+  <!-- Math mode -->
+  <div class="mode-grid">
+    <div class="mode-card selected" onclick="selectMode('mixed',this)">
+      <span class="mode-icon">🔀</span>
+      <div class="mode-name">Mixed</div>
+      <div class="mode-desc">All ops, rising difficulty</div>
+    </div>
+    <div class="mode-card" onclick="selectMode('arithmetic',this)">
+      <span class="mode-icon">➕</span>
+      <div class="mode-name">Arithmetic</div>
+      <div class="mode-desc">Addition & subtraction</div>
+    </div>
+    <div class="mode-card" onclick="selectMode('multiply',this)">
+      <span class="mode-icon">✖️</span>
+      <div class="mode-name">Multiply</div>
+      <div class="mode-desc">Times tables up to 12×12</div>
+    </div>
+  </div>
+
+  <!-- Duration (solo only) -->
+  <div class="duration-row" id="dur-row">
+    <span class="dur-label">Time:</span>
+    <button class="dur-btn" onclick="selectDur(30,this)">30s</button>
+    <button class="dur-btn selected" onclick="selectDur(60,this)">60s</button>
+    <button class="dur-btn" onclick="selectDur(120,this)">2min</button>
+    <button class="dur-btn" onclick="selectDur(300,this)">5min</button>
+  </div>
+
+  <button class="start-btn" onclick="startFromMenu()">START →</button>
+</div>
+
+<!-- ═══════════════════ SOLO GAME ═══════════════════ -->
+<div id="screen-game">
+  <div class="hud">
+    <div class="stat-block">
+      <div class="stat-item"><span class="stat-label">Correct</span><span class="stat-val correct-c" id="hud-correct">0</span></div>
+      <div class="stat-item"><span class="stat-label">Wrong</span><span class="stat-val wrong-c" id="hud-wrong">0</span></div>
+    </div>
+    <div class="timer-wrap">
+      <svg class="timer-svg timer-ring" viewBox="0 0 100 100">
+        <circle class="ring-bg" cx="50" cy="50" r="45"/>
+        <circle class="ring-fill" id="ring" cx="50" cy="50" r="45"/>
+      </svg>
+      <div class="timer-num" id="timer-num">60</div>
+    </div>
+    <div class="stat-block right">
+      <div class="stat-item"><span class="stat-label">Score</span><span class="stat-val" id="hud-score">0</span></div>
+      <div class="stat-item"><span class="stat-label">Streak 🔥</span><span class="stat-val" id="hud-streak">0</span></div>
+    </div>
+  </div>
+  <div class="progress-rail"><div class="progress-fill" id="prog-fill" style="width:100%"></div></div>
+  <div class="question-box">
+    <div class="streak-bar" id="streak-bar"></div>
+    <div class="q-type-tag" id="q-type-tag">QUESTION</div>
+    <div class="question-text pop-in" id="question-text">—</div>
+    <div class="q-equals">= ?</div>
+    <div class="answer-wrap">
+      <input class="answer-input" id="answer-input" type="number" placeholder="..." autocomplete="off" inputmode="numeric" onkeydown="onKey(event)">
+      <button class="go-btn" onclick="submitAnswer()">GO</button>
+    </div>
+    <div class="feedback-line" id="feedback"></div>
+  </div>
+  <div class="history-row" id="history-row"></div>
+  <div style="text-align:center;margin-top:14px">
+    <button class="btn-main secondary" onclick="goMenu()" style="font-size:0.78rem;padding:8px 18px">QUIT</button>
+  </div>
+</div>
+
+<!-- ═══════════════════ VS AI GAME ═══════════════════ -->
+<div id="screen-vsai">
+
+  <!-- VS Header -->
+  <div class="vs-header">
+    <div class="vs-player you" id="vsp-you">
+      <div class="vsp-label">You</div>
+      <div class="vsp-name" id="vsp-you-name">Player</div>
+      <div class="vsp-score" id="vsp-you-score">0</div>
+      <div class="vsp-correct" id="vsp-you-correct">0 correct</div>
+    </div>
+    <div class="vs-badge">VS</div>
+    <div class="vs-player ai" id="vsp-ai">
+      <div class="vsp-label">AI</div>
+      <div class="vsp-name" id="vsp-ai-name">Robot</div>
+      <div class="vsp-score" id="vsp-ai-score">0</div>
+      <div class="vsp-correct" id="vsp-ai-correct">0 correct</div>
+    </div>
+  </div>
+
+  <!-- Race progress -->
+  <div class="race-bars">
+    <div class="race-bar-wrap">
+      <div class="race-bar-label">You — <span id="rb-you-pct">0%</span></div>
+      <div class="race-bar"><div class="race-fill you" id="rb-you" style="width:0%"></div></div>
+    </div>
+    <div class="race-bar-wrap right">
+      <div class="race-bar-label" style="text-align:right">AI — <span id="rb-ai-pct">0%</span></div>
+      <div class="race-bar"><div class="race-fill ai" id="rb-ai" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <!-- Turn / AI thinking -->
+  <div class="turn-flag your-turn" id="turn-flag">YOUR TURN → Answer fast!</div>
+  <div class="ai-thinking-box" id="ai-thinking">🤖 AI is calculating…</div>
+
+  <!-- Shared question box -->
+  <div class="question-box">
+    <div class="q-type-tag" id="vs-q-type-tag">QUESTION</div>
+    <div class="question-text pop-in" id="vs-question-text">—</div>
+    <div class="q-equals">= ?</div>
+    <div class="answer-wrap">
+      <input class="answer-input" id="vs-answer-input" type="number" placeholder="..." autocomplete="off" inputmode="numeric" onkeydown="vsOnKey(event)">
+      <button class="go-btn" onclick="vsSubmitAnswer()">GO</button>
+    </div>
+    <div class="feedback-line" id="vs-feedback"></div>
+  </div>
+
+  <!-- Shared history chips -->
+  <div class="history-row" id="vs-history-row"></div>
+
+  <div style="text-align:center;margin-top:14px">
+    <button class="btn-main secondary" onclick="goMenu()" style="font-size:0.78rem;padding:8px 18px">QUIT</button>
+  </div>
+</div>
+
+<!-- ═══════════════════ RESULT ═══════════════════ -->
+<div id="screen-result">
+  <div style="text-align:center">
+    <div class="result-grade" id="result-grade">S</div>
+    <div class="grade-label" id="grade-label">PERFECT!</div>
+  </div>
+
+  <!-- VS result layout (shown for vsai) -->
+  <div class="vs-result-row" id="vs-result-row" style="display:none">
+    <div class="vs-result-card" id="vrc-you">
+      <div class="vrc-name">You</div>
+      <div class="vrc-score lime" id="vrc-you-score">0</div>
+      <div class="vrc-correct" id="vrc-you-correct">0 correct</div>
+    </div>
+    <div class="vs-result-vs">VS</div>
+    <div class="vs-result-card" id="vrc-ai">
+      <div class="vrc-name">AI</div>
+      <div class="vrc-score pink" id="vrc-ai-score">0</div>
+      <div class="vrc-correct" id="vrc-ai-correct">0 correct</div>
+    </div>
+  </div>
+
+  <!-- Solo stats (shown for solo) -->
+  <div id="solo-result-stats">
+    <div class="stats-grid">
+      <div class="stat-card"><div class="sc-val lime" id="r-score">0</div><div class="sc-label">Score</div></div>
+      <div class="stat-card"><div class="sc-val lime" id="r-correct">0</div><div class="sc-label">Correct</div></div>
+      <div class="stat-card"><div class="sc-val red" id="r-wrong">0</div><div class="sc-label">Wrong</div></div>
+      <div class="stat-card"><div class="sc-val gold" id="r-streak">0</div><div class="sc-label">Best Streak</div></div>
+    </div>
+    <div style="margin-top:10px">
+      <div class="acc-bar-wrap">
+        <div class="acc-bar-label"><span>Accuracy</span><span class="acc-pct" id="r-acc">0%</span></div>
+        <div class="acc-bar"><div class="acc-fill" id="acc-fill" style="width:0%"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrong-review" id="wrong-review">
+    <div class="wr-title">// Review Wrong Answers</div>
+    <div class="wr-list" id="wr-list"></div>
+  </div>
+
+  <div class="result-btns">
+    <button class="btn-main primary" onclick="startFromMenu()">⚡ PLAY AGAIN</button>
+    <button class="btn-main secondary" onclick="goMenu()">CHANGE MODE</button>
+  </div>
+</div>
+
+</main>
+
+<div id="particles"></div>
+
+<script>
+// ══════════════════════════════════════════
+//  CONFIG
+// ══════════════════════════════════════════
+const CFG = {
+  mode: 'mixed',
+  duration: 60,
+  playerType: 'solo',  // 'solo' | 'vsai'
+  aiDiff: 'medium',
+};
+
+// AI speeds: seconds to answer each question (mean, variance)
+const AI_SPEED = {
+  easy:   { mean: 5.5, var: 2.5 },
+  medium: { mean: 3.2, var: 1.5 },
+  hard:   { mean: 1.8, var: 0.8 },
+  insane: { mean: 0.7, var: 0.3 },
+};
+
+// Solo state
+const ST = {
+  timeLeft: 60, score: 0, correct: 0, wrong: 0,
+  streak: 0, bestStreak: 0,
+  timerInterval: null, question: null,
+  wrongAnswers: [], history: [],
+  answeredCount: 0, running: false,
+};
+
+// VS AI state
+const VS = {
+  // Shared question pool (same for both)
+  questions: [],
+  qIdx: 0,           // current question index
+  totalQ: 20,        // total questions to win
+
+  // Player
+  youCorrect: 0,
+  youScore: 0,
+  youWrong: 0,
+
+  // AI
+  aiCorrect: 0,
+  aiScore: 0,
+
+  aiTimer: null,     // setTimeout for next AI answer
+  running: false,
+  over: false,
+};
+
+let bestScore = parseInt(localStorage.getItem('mathspeed_best') || '0');
+
+// ══════════════════════════════════════════
+//  MENU
+// ══════════════════════════════════════════
+function setPlayerType(type) {
+  CFG.playerType = type;
+  document.getElementById('ptog-solo').classList.toggle('active', type === 'solo');
+  document.getElementById('ptog-vsai').classList.toggle('active', type === 'vsai');
+  document.getElementById('ai-diff-row').classList.toggle('show', type === 'vsai');
+  document.getElementById('dur-row').style.display = type === 'solo' ? 'flex' : 'none';
+}
+
+function setAiDiff(diff, btn) {
+  CFG.aiDiff = diff;
+  document.querySelectorAll('#ai-diff-row .dur-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+
+function selectMode(mode, el) {
+  CFG.mode = mode;
+  document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function selectDur(sec, el) {
+  CFG.duration = sec;
+  document.querySelectorAll('#dur-row .dur-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function updateBestDisplay() {
+  document.getElementById('best-display').textContent = bestScore > 0 ? bestScore : '—';
+}
+updateBestDisplay();
+
+function startFromMenu() {
+  if (CFG.playerType === 'vsai') startVsAI();
+  else startSolo();
+}
+
+// ══════════════════════════════════════════
+//  QUESTION GENERATION
+// ══════════════════════════════════════════
+function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+const OP_LABELS = { '+':'ADDITION', '-':'SUBTRACTION', '×':'MULTIPLY', '÷':'DIVISION' };
+
+function makeQuestion(diff = 2) {
+  if (CFG.mode === 'arithmetic') return makeArith(diff);
+  if (CFG.mode === 'multiply')   return makeMultiply(diff);
+  const ops = diff < 2 ? ['+','-'] : diff < 3 ? ['+','-','×'] : ['+','-','×','÷'];
+  const op = ops[rand(0, ops.length-1)];
+  if (op === '+' || op === '-') return makeArith(diff);
+  if (op === '×') return makeMultiply(diff);
+  return makeDivide(diff);
+}
+
+function makeArith(diff) {
+  const max = 10 * diff, op = Math.random() < 0.5 ? '+' : '-';
+  let a, b, answer;
+  if (op === '+') { a = rand(1, max); b = rand(1, max); answer = a + b; }
+  else { a = rand(Math.ceil(max/2), max); b = rand(1, a); answer = a - b; }
+  return { text: `${a} ${op} ${b}`, answer, op };
+}
+
+function makeMultiply(diff) {
+  const a = rand(2, Math.min(12, 4 + diff*2)), b = rand(2, Math.min(12, 4 + diff));
+  return { text: `${a} × ${b}`, answer: a * b, op: '×' };
+}
+
+function makeDivide(diff) {
+  const b = rand(2, 12), answer = rand(1, Math.min(12, 3 + diff*2));
+  return { text: `${b * answer} ÷ ${b}`, answer, op: '÷' };
+}
+
+// Pre-generate a pool of questions for VS mode
+function generatePool(n) {
+  const pool = [];
+  for (let i = 0; i < n; i++) {
+    const diff = 1 + Math.floor((i / n) * 4);
+    pool.push(makeQuestion(diff));
+  }
+  return pool;
+}
+
+// ══════════════════════════════════════════
+//  SCREEN HELPER
+// ══════════════════════════════════════════
+function showScreen(id) {
+  ['screen-menu','screen-game','screen-vsai','screen-result'].forEach(s => {
+    document.getElementById(s).style.display = s === id ? 'flex' : 'none';
+  });
+}
+
+// ══════════════════════════════════════════
+//  SOLO GAME
+// ══════════════════════════════════════════
+function startSolo() {
+  ST.timeLeft = CFG.duration; ST.score = 0; ST.correct = 0; ST.wrong = 0;
+  ST.streak = 0; ST.bestStreak = 0; ST.wrongAnswers = []; ST.history = [];
+  ST.answeredCount = 0; ST.running = true;
+  clearInterval(ST.timerInterval);
+
+  showScreen('screen-game');
+  updateSoloHUD();
+  document.getElementById('history-row').innerHTML = '';
+  document.getElementById('prog-fill').style.width = '100%';
+  initRing();
+  soloLoadQuestion();
+  document.getElementById('answer-input').focus();
+  ST.timerInterval = setInterval(soloTick, 1000);
+}
+
+function soloTick() {
+  ST.timeLeft--;
+  updateTimer();
+  if (ST.timeLeft <= 0) soloEndGame();
+}
+
+function updateTimer() {
+  const t = ST.timeLeft;
+  document.getElementById('timer-num').textContent = t > 99 ? Math.floor(t/60)+'m'+String(t%60).padStart(2,'0') : t;
+  document.getElementById('prog-fill').style.width = (ST.timeLeft / CFG.duration * 100) + '%';
+  const pct = ST.timeLeft / CFG.duration;
+  document.getElementById('ring').style.strokeDashoffset = 283 * (1 - pct);
+  const ring = document.getElementById('ring');
+  ring.className = pct <= 0.15 ? 'ring-fill danger' : pct <= 0.3 ? 'ring-fill warn' : 'ring-fill';
+}
+
+function initRing() {
+  document.getElementById('ring').style.strokeDashoffset = 0;
+  document.getElementById('ring').className = 'ring-fill';
+}
+
+function soloLoadQuestion() {
+  const elapsed = CFG.duration - ST.timeLeft;
+  const diff = 1 + Math.floor((elapsed / CFG.duration) * 4);
+  ST.question = makeQuestion(diff);
+  const el = document.getElementById('question-text');
+  el.textContent = ST.question.text;
+  el.className = 'question-text pop-in';
+  document.getElementById('q-type-tag').textContent = OP_LABELS[ST.question.op] || 'QUESTION';
+  document.getElementById('answer-input').value = '';
+  document.getElementById('answer-input').classList.remove('correct','wrong');
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('feedback').className = 'feedback-line';
+  setTimeout(() => el.classList.remove('pop-in'), 250);
+  document.getElementById('answer-input').focus();
+}
+
+function onKey(e) { if (e.key === 'Enter') submitAnswer(); }
+
+function submitAnswer() {
+  if (!ST.running) return;
+  const raw = document.getElementById('answer-input').value.trim();
+  if (raw === '') return;
+  const given = parseInt(raw);
+  const correct = ST.question.answer;
+  const inputEl = document.getElementById('answer-input');
+  const fb = document.getElementById('feedback');
+  const qEl = document.getElementById('question-text');
+
+  ST.answeredCount++;
+  if (given === correct) {
+    ST.correct++; ST.streak++;
+    if (ST.streak > ST.bestStreak) ST.bestStreak = ST.streak;
+    const pts = 10 + Math.min(ST.streak-1, 5)*2;
+    ST.score += pts;
+    inputEl.classList.add('correct');
+    fb.textContent = ST.streak >= 3 ? `+${pts} 🔥 STREAK ×${ST.streak}` : `+${pts} CORRECT`;
+    fb.className = 'feedback-line ok';
+    ST.history.push('ok');
+    addChipTo('history-row','ok');
+    spawnParticles(true);
+    setTimeout(() => { inputEl.classList.remove('correct'); soloLoadQuestion(); }, 180);
+  } else {
+    ST.wrong++; ST.streak = 0;
+    ST.wrongAnswers.push({ q: ST.question.text, given, correct });
+    inputEl.classList.add('wrong');
+    qEl.classList.add('shake');
+    fb.textContent = `✗ WRONG — answer was ${correct}`;
+    fb.className = 'feedback-line err';
+    ST.history.push('err');
+    addChipTo('history-row','err');
+    spawnParticles(false);
+    setTimeout(() => {
+      inputEl.classList.remove('wrong'); qEl.classList.remove('shake');
+      inputEl.value = ''; inputEl.focus();
+    }, 350);
+  }
+  updateSoloHUD();
+}
+
+function updateSoloHUD() {
+  setText('hud-correct', ST.correct);
+  setText('hud-wrong', ST.wrong);
+  setText('hud-score', ST.score);
+  setText('hud-streak', ST.streak);
+  const sb = document.getElementById('streak-bar');
+  sb.innerHTML = ST.streak >= 3 ? `<span class="streak-fire">🔥 ×${ST.streak}</span>` : '';
+}
+
+function addChipTo(rowId, type) {
+  const row = document.getElementById(rowId);
+  const chip = document.createElement('div');
+  chip.className = `hist-chip ${type}`;
+  chip.textContent = type === 'ok' ? '✓' : '✗';
+  row.appendChild(chip);
+  while (row.children.length > 30) row.removeChild(row.firstChild);
+}
+
+function setText(id, val) {
+  const el = document.getElementById(id);
+  el.textContent = val;
+  el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+}
+
+function soloEndGame() {
+  ST.running = false; clearInterval(ST.timerInterval);
+  if (ST.score > bestScore) {
+    bestScore = ST.score; localStorage.setItem('mathspeed_best', bestScore); updateBestDisplay();
+  }
+  showSoloResult();
+}
+
+function showSoloResult() {
+  showScreen('screen-result');
+  document.getElementById('vs-result-row').style.display = 'none';
+  document.getElementById('solo-result-stats').style.display = 'block';
+
+  document.getElementById('r-score').textContent = ST.score;
+  document.getElementById('r-correct').textContent = ST.correct;
+  document.getElementById('r-wrong').textContent = ST.wrong;
+  document.getElementById('r-streak').textContent = ST.bestStreak;
+
+  const total = ST.correct + ST.wrong;
+  const acc = total > 0 ? Math.round(ST.correct / total * 100) : 0;
+  document.getElementById('r-acc').textContent = acc + '%';
+  setTimeout(() => { document.getElementById('acc-fill').style.width = acc + '%'; }, 200);
+
+  const { grade, label } = calcGrade(acc, ST.correct, CFG.duration);
+  const gradeEl = document.getElementById('result-grade');
+  gradeEl.textContent = grade;
+  gradeEl.className = `result-grade grade-${grade}`;
+  document.getElementById('grade-label').textContent = label;
+
+  const wr = document.getElementById('wrong-review');
+  if (ST.wrongAnswers.length) {
+    wr.classList.add('has-items');
+    document.getElementById('wr-list').innerHTML = ST.wrongAnswers.slice(-12).map(w =>
+      `<div class="wr-item">${w.q} =<span>${w.given}</span> → <b>${w.correct}</b></div>`
+    ).join('');
+  } else { wr.classList.remove('has-items'); }
+
+  if (grade === 'S' || grade === 'A') spawnParticles(true, 40);
+}
+
+function calcGrade(acc, correct, dur) {
+  const apm = correct / (dur / 60);
+  if (acc === 100 && apm >= 20) return { grade:'S', label:'PERFECT SCORE!' };
+  if (acc >= 95 && apm >= 15) return { grade:'A', label:'EXCELLENT!' };
+  if (acc >= 80 && apm >= 10) return { grade:'B', label:'GOOD JOB!' };
+  if (acc >= 65) return { grade:'C', label:'KEEP PRACTICING' };
+  return { grade:'D', label:'NEEDS IMPROVEMENT' };
+}
+
+// ══════════════════════════════════════════
+//  VS AI GAME
+// ══════════════════════════════════════════
+function startVsAI() {
+  // Reset VS state
+  VS.questions = generatePool(VS.totalQ);
+  VS.qIdx = 0;
+  VS.youCorrect = 0; VS.youScore = 0; VS.youWrong = 0;
+  VS.aiCorrect = 0; VS.aiScore = 0;
+  VS.running = true; VS.over = false;
+  clearTimeout(VS.aiTimer);
+
+  // AI name based on difficulty
+  const aiNames = { easy:'Calcubot Jr', medium:'MathBot 3000', hard:'DeepCalc', insane:'Omega AI' };
+  document.getElementById('vsp-ai-name').textContent = aiNames[CFG.aiDiff];
+
+  showScreen('screen-vsai');
+  document.getElementById('vs-history-row').innerHTML = '';
+  updateVsHUD();
+  vsLoadQuestion();
+  document.getElementById('vs-answer-input').focus();
+
+  // Schedule first AI move
+  scheduleAiMove();
+}
+
+function vsLoadQuestion() {
+  if (VS.qIdx >= VS.totalQ) return;
+  const q = VS.questions[VS.qIdx];
+  const el = document.getElementById('vs-question-text');
+  el.textContent = q.text;
+  el.className = 'question-text pop-in';
+  document.getElementById('vs-q-type-tag').textContent = OP_LABELS[q.op] || 'QUESTION';
+  document.getElementById('vs-answer-input').value = '';
+  document.getElementById('vs-answer-input').classList.remove('correct','wrong');
+  document.getElementById('vs-feedback').textContent = '';
+  document.getElementById('vs-feedback').className = 'feedback-line';
+  setTimeout(() => el.classList.remove('pop-in'), 250);
+
+  // Show "your turn" flag
+  setTurnFlag('your-turn');
+  document.getElementById('vs-answer-input').focus();
+}
+
+function vsOnKey(e) { if (e.key === 'Enter') vsSubmitAnswer(); }
+
+function vsSubmitAnswer() {
+  if (!VS.running || VS.over) return;
+  const raw = document.getElementById('vs-answer-input').value.trim();
+  if (raw === '') return;
+  const given = parseInt(raw);
+  const q = VS.questions[VS.qIdx];
+  const correct = q.answer;
+  const inputEl = document.getElementById('vs-answer-input');
+  const fb = document.getElementById('vs-feedback');
+  const qEl = document.getElementById('vs-question-text');
+
+  if (given === correct) {
+    VS.youCorrect++;
+    VS.youScore += 10;
+    inputEl.classList.add('correct');
+    fb.textContent = `✓ +10 CORRECT`;
+    fb.className = 'feedback-line ok';
+    addChipTo('vs-history-row','ok');
+    spawnParticles(true);
+    updateVsHUD();
+
+    // Check win
+    if (VS.youCorrect >= VS.totalQ) { vsEndGame('you'); return; }
+
+    // Next question
+    VS.qIdx++;
+    clearTimeout(VS.aiTimer); // Cancel AI current timer, reschedule for new question
+    setTimeout(() => { inputEl.classList.remove('correct'); vsLoadQuestion(); scheduleAiMove(); }, 200);
+  } else {
+    VS.youWrong++;
+    inputEl.classList.add('wrong');
+    qEl.classList.add('shake');
+    fb.textContent = `✗ WRONG — was ${correct}`;
+    fb.className = 'feedback-line err';
+    addChipTo('vs-history-row','err');
+    spawnParticles(false);
+    setTimeout(() => {
+      inputEl.classList.remove('wrong'); qEl.classList.remove('shake');
+      inputEl.value = ''; inputEl.focus();
+    }, 350);
+  }
+}
+
+// AI answering logic
+function scheduleAiMove() {
+  if (VS.over) return;
+  const sp = AI_SPEED[CFG.aiDiff];
+  // Gaussian-ish delay: mean +/- var
+  const delay = Math.max(0.3, sp.mean + (Math.random() - 0.5) * 2 * sp.var);
+  VS.aiTimer = setTimeout(() => aiAnswers(), delay * 1000);
+}
+
+function aiAnswers() {
+  if (VS.over || !VS.running) return;
+
+  // AI always gets it right (hard/insane) or sometimes wrong (easy/medium)
+  const errorRate = { easy:0.22, medium:0.10, hard:0.03, insane:0 }[CFG.aiDiff];
+  const aiCorrectNow = Math.random() > errorRate;
+
+  // Show AI thinking flash
+  setTurnFlag('ai-turn');
+  const thinking = document.getElementById('ai-thinking');
+  thinking.classList.add('show');
+
+  setTimeout(() => {
+    thinking.classList.remove('show');
+    setTurnFlag('your-turn');
+
+    if (aiCorrectNow) {
+      VS.aiCorrect++;
+      VS.aiScore += 10;
+      updateVsHUD();
+      addChipTo('vs-history-row','ai-ok'); // optional chip differentiation
+
+      if (VS.aiCorrect >= VS.totalQ) { vsEndGame('ai'); return; }
+      scheduleAiMove();
+    } else {
+      // AI got it wrong, just retry on same question
+      scheduleAiMove();
+    }
+  }, 300);
+}
+
+function setTurnFlag(cls) {
+  const el = document.getElementById('turn-flag');
+  el.className = `turn-flag ${cls}`;
+  if (cls === 'your-turn') el.textContent = '▶ YOUR TURN — type your answer!';
+  else if (cls === 'ai-turn') el.textContent = '🤖 AI IS ANSWERING…';
+}
+
+function updateVsHUD() {
+  const total = VS.totalQ;
+
+  document.getElementById('vsp-you-score').textContent = VS.youScore;
+  document.getElementById('vsp-you-correct').textContent = `${VS.youCorrect} / ${total} correct`;
+  document.getElementById('vsp-ai-score').textContent = VS.aiScore;
+  document.getElementById('vsp-ai-correct').textContent = `${VS.aiCorrect} / ${total} correct`;
+
+  const youPct = Math.round(VS.youCorrect / total * 100);
+  const aiPct  = Math.round(VS.aiCorrect  / total * 100);
+  document.getElementById('rb-you').style.width = youPct + '%';
+  document.getElementById('rb-ai').style.width  = aiPct  + '%';
+  document.getElementById('rb-you-pct').textContent = youPct + '%';
+  document.getElementById('rb-ai-pct').textContent  = aiPct  + '%';
+}
+
+function vsEndGame(winner) {
+  VS.over = true; VS.running = false;
+  clearTimeout(VS.aiTimer);
+  showVsResult(winner);
+}
+
+function showVsResult(winner) {
+  showScreen('screen-result');
+  document.getElementById('vs-result-row').style.display = 'grid';
+  document.getElementById('solo-result-stats').style.display = 'none';
+  document.getElementById('wrong-review').classList.remove('has-items');
+
+  const gradeEl = document.getElementById('result-grade');
+  const labelEl = document.getElementById('grade-label');
+  const aiNames = { easy:'Calcubot Jr', medium:'MathBot 3000', hard:'DeepCalc', insane:'Omega AI' };
+
+  if (winner === 'you') {
+    gradeEl.textContent = '🏆 WIN';
+    gradeEl.className = 'result-grade grade-WIN';
+    labelEl.textContent = `You beat ${aiNames[CFG.aiDiff]}!`;
+    spawnParticles(true, 50);
+  } else {
+    gradeEl.textContent = 'LOSE';
+    gradeEl.className = 'result-grade grade-LOSE';
+    labelEl.textContent = `${aiNames[CFG.aiDiff]} was faster…`;
+    spawnParticles(false, 20);
+  }
+
+  document.getElementById('vrc-you-score').textContent = VS.youScore;
+  document.getElementById('vrc-ai-score').textContent  = VS.aiScore;
+  document.getElementById('vrc-you-correct').textContent = `${VS.youCorrect}/${VS.totalQ} correct`;
+  document.getElementById('vrc-ai-correct').textContent  = `${VS.aiCorrect}/${VS.totalQ} correct`;
+
+  const youCard = document.getElementById('vrc-you');
+  const aiCard  = document.getElementById('vrc-ai');
+  youCard.className = `vs-result-card ${winner==='you'?'winner':'loser'}`;
+  aiCard.className  = `vs-result-card ${winner==='ai' ?'winner':'loser'}`;
+}
+
+// ══════════════════════════════════════════
+//  PARTICLES
+// ══════════════════════════════════════════
+function spawnParticles(correct, count = 12) {
+  const container = document.getElementById('particles');
+  const colors = correct ? ['#c6ff00','#00e5ff','#fff','#a8db00'] : ['#ff3535','#ff8040','#ffd700'];
+  const cx = window.innerWidth / 2, cy = window.innerHeight * 0.4;
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement('div');
+    p.className = 'pt';
+    const sz = 4 + Math.random() * 7;
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 60 + Math.random() * 180;
+    const dur = 0.7 + Math.random() * 0.6;
+    p.style.cssText = `width:${sz}px;height:${sz}px;border-radius:50%;background:${colors[Math.floor(Math.random()*colors.length)]};left:${cx}px;top:${cy}px;--dx:${Math.cos(angle)*dist}px;--dy:${Math.sin(angle)*dist-40}px;--dur:${dur}s;animation-delay:${Math.random()*0.08}s;`;
+    container.appendChild(p);
+    setTimeout(() => p.remove(), (dur+0.1)*1000);
+  }
+}
+
+// ══════════════════════════════════════════
+//  NAV
+// ══════════════════════════════════════════
+function goMenu() {
+  clearInterval(ST.timerInterval);
+  clearTimeout(VS.aiTimer);
+  ST.running = false; VS.running = false; VS.over = true;
+  showScreen('screen-menu');
+}
+
+// init
+showScreen('screen-menu');
+</script>
+</body>
+</html>

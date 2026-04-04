@@ -1,0 +1,308 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Test - Doppi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-variant-numeric: oldstyle-nums;
+        }
+        .glass-card {
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(6, 182, 212, 0.12);
+        }
+        .gradient-btn {
+            background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);
+        }
+        .input-field {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(6, 182, 212, 0.2);
+            color: white;
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: rgba(6, 182, 212, 0.5);
+            box-shadow: 0 0 12px rgba(6, 182, 212, 0.2);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-b from-slate-950 to-slate-900 text-slate-100 min-h-screen pt-20">
+
+    {% include "header.html" %}
+
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        <!-- Header -->
+
+        <div class="mb-8">
+            <h1 class="text-4xl font-bold mb-2 bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">
+                Create Test
+            </h1>
+            <p class="text-slate-400">Create a new test and submit it for moderation</p>
+        </div>
+
+        <form id="testForm" class="space-y-8">
+            <!-- Test Info -->
+            <div class="glass-card p-6 border border-cyan-500/20">
+                <h2 class="text-xl font-semibold mb-4 text-cyan-400">Test Information</h2>
+                
+                <div class="mb-4">
+                    <label class="block text-sm text-slate-300 mb-2">Test Title *</label>
+                    <input 
+                        type="text" 
+                        id="testTitle" 
+                        placeholder="Enter test title" 
+                        required
+                        class="w-full input-field px-4 py-3 rounded-lg"
+                    >
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-sm text-slate-300 mb-2">Description</label>
+                    <textarea 
+                        id="testDesc" 
+                        placeholder="Describe what this test covers..." 
+                        class="w-full input-field px-4 py-3 rounded-lg h-24"
+                    ></textarea>
+                </div>
+            </div>
+
+            <!-- Questions Section -->
+            <div class="glass-card p-6 border border-cyan-500/20">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-semibold text-cyan-400">Questions</h2>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="addRandomQuestions()" class="gradient-btn text-white px-4 py-2 rounded-lg text-sm font-medium">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="inline mr-1"><path d="M9 19H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4m0 0a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2m9-18h-4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2z"/></svg>
+                            Random Questions
+                        </button>
+                        <button type="button" onclick="addQuestion()" class="gradient-btn text-white px-4 py-2 rounded-lg text-sm font-medium">
+                            + Add Question
+                        </button>
+                    </div>
+                </div>
+
+                <div id="questionsContainer" class="space-y-4">
+                    <!-- Questions will be added here -->
+                </div>
+
+                <p class="text-sm text-slate-500 mt-4">Minimum 2 questions required</p>
+            </div>
+
+            <!-- Random Question Pool -->
+            <div class="glass-card p-6 border border-blue-500/20">
+                <h2 class="text-xl font-semibold mb-4 text-blue-400">Random Question Pool</h2>
+                <p class="text-slate-400 text-sm mb-4">Add questions to the pool, then use "Random Questions" button to select a subset</p>
+
+                <div id="poolContainer" class="space-y-3">
+                    <!-- Pool questions will appear here -->
+                </div>
+
+                <button type="button" onclick="addToPool()" class="mt-4 w-full bg-blue-600/20 hover:bg-blue-600/30 text-blue-400 py-2 rounded-lg transition">
+                    + Add Question to Pool
+                </button>
+            </div>
+
+            <!-- Submit -->
+            <button type="submit" class="gradient-btn text-white w-full py-3 rounded-lg font-semibold text-lg hover:shadow-lg hover:shadow-cyan-500/50 transition">
+                Submit Test for Review
+            </button>
+        </form>
+    </div>
+
+    <script>
+        let questionCount = 0;
+        let poolQuestions = [];
+
+        const randomPool = [
+            { text: "What is 2 + 2?", options: ["3", "4", "5", "6"], answer: "4" },
+            { text: "What is the capital of France?", options: ["London", "Berlin", "Paris", "Madrid"], answer: "Paris" },
+            { text: "What is 10 * 5?", options: ["50", "40", "60", "55"], answer: "50" },
+            { text: "What is the largest planet?", options: ["Venus", "Mars", "Jupiter", "Saturn"], answer: "Jupiter" },
+            { text: "What is 100 / 2?", options: ["40", "50", "60", "70"], answer: "50" },
+            { text: "What is the smallest prime number?", options: ["1", "2", "3", "4"], answer: "2" },
+            { text: "What color is the sky?", options: ["Red", "Blue", "Green", "Yellow"], answer: "Blue" },
+            { text: "What is 15 + 25?", options: ["30", "40", "50", "35"], answer: "40" },
+            { text: "What is the boiling point of water?", options: ["50°C", "100°C", "150°C", "200°C"], answer: "100°C" },
+            { text: "Who wrote Romeo and Juliet?", options: ["Marlowe", "Milton", "Shakespeare", "Bacon"], answer: "Shakespeare" },
+        ];
+
+        function addQuestion() {
+            questionCount++;
+            const html = `
+                <div class="bg-slate-800/50 p-4 rounded-lg border border-slate-700 question-item" id="q${questionCount}">
+                    <div class="flex justify-between items-start mb-3">
+                        <h3 class="font-semibold text-cyan-400">Question ${questionCount}</h3>
+                        <button type="button" onclick="removeQuestion(${questionCount})" class="text-red-400 hover:text-red-300">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6l-12 12M6 6l12 12"/></svg>
+                        </button>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="block text-sm text-slate-400 mb-1">Question Text *</label>
+                        <input type="text" placeholder="Enter the question" class="w-full input-field px-3 py-2 rounded question-text" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="block text-sm text-slate-400 mb-1">Options (comma-separated) *</label>
+                        <input type="text" placeholder="Option 1, Option 2, Option 3, Option 4" class="w-full input-field px-3 py-2 rounded question-options" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="flex items-center gap-2">
+                            <input type="checkbox" class="question-multiple" id="multi-${questionCount}">
+                            <label for="multi-${questionCount}" class="text-sm text-slate-400">Multiple correct answers allowed</label>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1">If checked, enter multiple answers separated by commas</p>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="block text-sm text-slate-400 mb-1">Correct Answer(s) *</label>
+                        <input type="text" placeholder="Enter the correct option(s) - use commas for multiple" class="w-full input-field px-3 py-2 rounded question-answer" required>
+                    </div>
+
+                    <button type="button" onclick="addToPoolFromQuestion(${questionCount})" class="text-sm text-blue-400 hover:text-blue-300">
+                        → Add to Random Pool
+                    </button>
+                </div>
+            `;
+            document.getElementById('questionsContainer').insertAdjacentHTML('beforeend', html);
+        }
+
+        function removeQuestion(id) {
+            document.getElementById(`q${id}`)?.remove();
+        }
+
+        function addToPool() {
+            const size = randomPool.length;
+            const idx = Math.floor(Math.random() * size);
+            const q = randomPool[idx];
+            
+            poolQuestions.push(q);
+            renderPool();
+        }
+
+        function addToPoolFromQuestion(id) {
+            const elem = document.getElementById(`q${id}`);
+            const text = elem.querySelector('.question-text').value;
+            const options = elem.querySelector('.question-options').value.split(',').map(o => o.trim());
+            const answer = elem.querySelector('.question-answer').value;
+
+            if (!text || !answer || options.length < 2) {
+                alert('Fill all fields first');
+                return;
+            }
+
+            poolQuestions.push({ text, options, answer });
+            renderPool();
+        }
+
+        function renderPool() {
+            const html = poolQuestions.map((q, i) => `
+                <div class="bg-blue-900/20 p-3 rounded border border-blue-500/30">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-sm font-medium text-blue-300">${q.text}</p>
+                            <p class="text-xs text-slate-400 mt-1">Answer: ${q.answer}</p>
+                        </div>
+                        <button type="button" onclick="removeFromPool(${i})" class="text-red-400 hover:text-red-300">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6l-12 12M6 6l12 12"/></svg>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            document.getElementById('poolContainer').innerHTML = html;
+        }
+
+        function removeFromPool(idx) {
+            poolQuestions.splice(idx, 1);
+            renderPool();
+        }
+
+        function addRandomQuestions() {
+            if (poolQuestions.length < 2) {
+                alert('Add at least 2 questions to the pool first');
+                return;
+            }
+
+            const count = prompt(`How many questions? (max ${poolQuestions.length})`, Math.min(5, poolQuestions.length));
+            if (!count) return;
+
+            const num = Math.min(parseInt(count), poolQuestions.length);
+            const selected = [...poolQuestions].sort(() => Math.random() - 0.5).slice(0, num);
+
+            // Add selected questions to form
+            selected.forEach(q => {
+                questionCount++;
+                const html = `
+                    <div class="bg-slate-800/50 p-4 rounded-lg border border-green-500/30 border-l-4 question-item" id="q${questionCount}">
+                        <div class="flex justify-between items-start mb-3">
+                            <h3 class="font-semibold text-green-400">Question ${questionCount} (Random)</h3>
+                            <button type="button" onclick="removeQuestion(${questionCount})" class="text-red-400 hover:text-red-300">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6l-12 12M6 6l12 12"/></svg>
+                            </button>
+                        </div>
+                        <input type="hidden" class="question-text" value="${q.text}">
+                        <input type="hidden" class="question-options" value="${q.options.join(', ')}">
+                        <input type="hidden" class="question-answer" value="${q.answer}">
+                        <p class="text-white mb-2">${q.text}</p>
+                        <p class="text-sm text-slate-400">Options: ${q.options.join(', ')}</p>
+                    </div>
+                `;
+                document.getElementById('questionsContainer').insertAdjacentHTML('beforeend', html);
+            });
+        }
+
+        document.getElementById('testForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const questions = [];
+            document.querySelectorAll('.question-item').forEach(item => {
+                const text = item.querySelector('.question-text').value;
+                const options = item.querySelector('.question-options').value.split(',').map(o => o.trim());
+                const answer = item.querySelector('.question-answer').value;
+                const isMultiple = item.querySelector('.question-multiple').checked;
+
+                if (text && options.length > 0 && answer) {
+                    questions.push({ text, options, correct_answer: answer, is_multiple: isMultiple });
+                }
+            });
+
+            if (questions.length < 2) {
+                alert('Add at least 2 questions');
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/create-test-request', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        title: document.getElementById('testTitle').value,
+                        description: document.getElementById('testDesc').value,
+                        questions
+                    })
+                });
+
+                const data = await res.json();
+                if (res.ok) {
+                    alert('✅ Test submitted for review! Managers will review it soon.');
+                    window.location.href = '/Tests';
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (error) {
+                console.error(error);
+                alert('Error submitting test');
+            }
+        });
+
+        // Add initial question
+        addQuestion();
+    </script>
+</body>
+</html>
