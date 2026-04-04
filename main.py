@@ -1175,6 +1175,7 @@ def init_captcha():
 @app.route('/api/verify-captcha', methods=['POST'])
 def verify_captcha():
     global before_url_captcha
+    before_url_captcha = None
     data = request.get_json()
     session_id = data.get('session_id')
 
