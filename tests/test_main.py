@@ -1,5 +1,5 @@
 import os
 def test_login():
-  cd ../../
-  pip install -r req.txt
+  
+  os.system("cd ../../ && pip install -r req.txt")
   return 
