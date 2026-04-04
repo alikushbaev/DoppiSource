@@ -44,7 +44,7 @@ app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 app.secret_key = os.environ.get("SECRET_KEY", os.urandom(24))
 # limit size upload file
 app.config["MAX_CONTENT_LENGTH"] = 1000 * 1024 * 1024  # 1000 MB (was labeled as 16 MB in comment)
-
+before_url_captcha = None
 # OAuth credentials - should be in environment variables
 CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID")
 REDIRECT_URI = os.environ.get("REDIRECT_URI", "http://localhost:5000/login/callback")
