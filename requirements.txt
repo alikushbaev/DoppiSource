@@ -32,5 +32,4 @@ googletrans==4.0.0rc1
 nodriver==0.48.1
 proxy_tools==0.1.0
 urllib3==2.6.3
-ursina==8.2.0
 uvicorn==0.42.0
